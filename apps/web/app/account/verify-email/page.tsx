@@ -76,7 +76,7 @@ function VerifyEmailContent() {
         {message && <p className="text-on-surface-variant mt-3 text-xs">{message}</p>}
 
         <p className="text-on-surface-variant mt-6 text-xs">
-          Support: help@infinityradius.com &middot; +255 747 730 270
+          Support: help@infinitybilling.co.tz &middot; +255 747 730 270
         </p>
       </div>
     </AccountStatusShell>

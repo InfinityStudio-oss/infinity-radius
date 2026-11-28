@@ -9,8 +9,8 @@ would hurt readability more than it helps.
 
 import html
 
-SUPPORT_EMAIL = "help@infinityradius.com"
-GENERAL_EMAIL = "info@infinityradius.com"
+SUPPORT_EMAIL = "help@infinitybilling.co.tz"
+GENERAL_EMAIL = "info@infinitybilling.co.tz"
 PHONE_DISPLAY = "+255 747 730 270"
 
 

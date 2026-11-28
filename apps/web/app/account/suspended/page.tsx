@@ -26,7 +26,7 @@ export default async function SuspendedPage() {
           restricted. Please contact support if you have questions about this.
         </p>
         <p className="text-on-surface-variant mt-6 text-xs">
-          Support: help@infinityradius.com &middot; +255 747 730 270
+          Support: help@infinitybilling.co.tz &middot; +255 747 730 270
         </p>
       </div>
     </AccountStatusShell>

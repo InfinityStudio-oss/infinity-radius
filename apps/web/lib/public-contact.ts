@@ -4,8 +4,8 @@
  * /terms. Update here to change everywhere.
  */
 export const PUBLIC_CONTACT = {
-  generalEmail: "info@infinityradius.com",
-  supportEmail: "help@infinityradius.com",
+  generalEmail: "info@infinitybilling.co.tz",
+  supportEmail: "help@infinitybilling.co.tz",
   phoneDisplay: "+255 747 730 270",
   phoneHref: "tel:+255747730270",
 } as const;
