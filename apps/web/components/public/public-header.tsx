@@ -35,7 +35,7 @@ export function PublicHeader() {
         <Link
           href="/"
           className="flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-          aria-label="Infinity Radius home"
+          aria-label="Infinity Billing home"
         >
           <PublicLogo priority />
         </Link>

@@ -18,7 +18,7 @@ export const payouts: DocsCategory = {
         {
           type: "callout",
           tone: "info",
-          text: "Payout processing is managed by Infinity Radius. API credentials are not required for tenant users.",
+          text: "Payout processing is managed by Infinity Billing. API credentials are not required for tenant users.",
         },
         {
           type: "p",

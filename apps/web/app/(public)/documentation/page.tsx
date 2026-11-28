@@ -5,13 +5,14 @@ import { DocsLayout } from "@/components/docs/docs-layout";
 import { DOCS_CATEGORIES } from "@/content/docs";
 import { PUBLIC_CONTACT } from "@/lib/public-contact";
 
-const TITLE = "Infinity Radius Documentation";
+const TITLE = "Infinity Billing Documentation";
 
 export const metadata: Metadata = {
   title: "Documentation",
   description:
-    "Documentation for Infinity Radius: setting up routers, packages and vouchers, the captive portal, collections, wallets, and payouts.",
-  openGraph: { title: TITLE },
+    "Documentation for Infinity Billing: setting up routers, packages and vouchers, the captive portal, collections, wallets, and payouts.",
+  alternates: { canonical: "/documentation" },
+  openGraph: { title: TITLE, url: "/documentation" },
 };
 
 export default function DocumentationHubPage() {
@@ -21,7 +22,7 @@ export default function DocumentationHubPage() {
         Documentation
       </p>
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-        Set up and operate Infinity Radius
+        Set up and operate Infinity Billing
       </h1>
       <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
         Practical guides for ISP owners, WISP owners, hotspot operators, tenant admins, network
@@ -57,7 +58,7 @@ export default function DocumentationHubPage() {
       <div className="mt-14 rounded-xl border border-slate-200 bg-slate-50 p-6">
         <p className="text-sm font-semibold text-slate-900">Can&apos;t find what you need?</p>
         <p className="mt-1.5 text-sm text-slate-600">
-          Reach Infinity Radius support at{" "}
+          Reach Infinity Billing support at{" "}
           <a
             href={`mailto:${PUBLIC_CONTACT.supportEmail}`}
             className="text-blue-600 hover:underline"

@@ -51,11 +51,11 @@ function VerifyEmailContent() {
         </span>
         <h1 className="text-on-surface mt-4 text-lg font-semibold">Account Created</h1>
         <p className="text-on-surface-variant mt-2 text-sm leading-relaxed">
-          Please check your email to verify your Infinity Radius account.
+          Please check your email to verify your Infinity Billing account.
         </p>
         <p className="text-on-surface-variant mt-3 text-sm leading-relaxed">
           Your business details have also been submitted for platform review. You will be able
-          to access the tenant dashboard once your email is verified and the Infinity Radius
+          to access the tenant dashboard once your email is verified and the Infinity Billing
           team approves your business.
         </p>
 

@@ -1,5 +1,5 @@
 /**
- * Single source of truth for Infinity Radius's public-facing contact
+ * Single source of truth for Infinity Billing's public-facing contact
  * details, referenced by the footer, /contact, /support, /privacy, and
  * /terms. Update here to change everywhere.
  */

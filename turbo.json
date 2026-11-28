@@ -9,7 +9,9 @@
         "NEXT_PUBLIC_SUPABASE_URL",
         "NEXT_PUBLIC_SUPABASE_ANON_KEY",
         "NEXT_PUBLIC_API_BASE_URL",
-        "NEXT_PUBLIC_APP_ENV"
+        "NEXT_PUBLIC_APP_ENV",
+        "NEXT_PUBLIC_SITE_URL",
+        "LEGACY_DOMAIN_REDIRECT"
       ]
     },
     "dev": {

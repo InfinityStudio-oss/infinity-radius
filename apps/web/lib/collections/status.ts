@@ -84,7 +84,7 @@ const PRESENTATION: Record<CollectionStatus, CollectionStatusPresentation> = {
   REQUIRES_REVIEW: {
     label: "Checking",
     message:
-      "Provider confirmation is taking longer than usual. Infinity Radius is still checking this payment automatically.",
+      "Provider confirmation is taking longer than usual. Infinity Billing is still checking this payment automatically.",
     tone: "attention",
     variant: "warning",
     isPolling: true,
@@ -149,7 +149,7 @@ const PRESENTATION: Record<CollectionStatus, CollectionStatusPresentation> = {
   AMBIGUOUS: {
     label: "Checking",
     message:
-      "Infinity Radius received an unexpected provider response. The payment is being checked automatically. Do not create a duplicate request.",
+      "Infinity Billing received an unexpected provider response. The payment is being checked automatically. Do not create a duplicate request.",
     tone: "attention",
     variant: "warning",
     isPolling: true,
@@ -164,7 +164,7 @@ const PRESENTATION: Record<CollectionStatus, CollectionStatusPresentation> = {
 const UNKNOWN: CollectionStatusPresentation = {
   label: "Needs review",
   message:
-    "This payment is in a state Infinity Radius is still checking. Do not create a duplicate request.",
+    "This payment is in a state Infinity Billing is still checking. Do not create a duplicate request.",
   tone: "unknown",
   variant: "warning",
   isPolling: true,

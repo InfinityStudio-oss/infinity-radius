@@ -14,7 +14,8 @@ import {
 export const metadata: Metadata = {
   title: "Solutions",
   description:
-    "Infinity Radius solutions for ISPs, WISPs, hotspot operators, apartment and hotel WiFi, campuses, restaurants and cafes, property managers, and public WiFi operators.",
+    "Infinity Billing solutions for ISPs, WISPs, hotspot operators, apartment and hotel WiFi, campuses, restaurants and cafes, property managers, and public WiFi operators.",
+  alternates: { canonical: "/solutions" },
 };
 
 const AUDIENCES = [
@@ -74,7 +75,7 @@ export default function SolutionsPage() {
           Built for how you operate your network.
         </h1>
         <p className="mt-4 text-base leading-relaxed text-slate-600">
-          Infinity Radius adapts to a range of ISP and WiFi operator business models, from
+          Infinity Billing adapts to a range of ISP and WiFi operator business models, from
           large-scale network operators to single-site hotspot businesses.
         </p>
       </div>

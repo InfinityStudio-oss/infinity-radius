@@ -1,4 +1,4 @@
-# Infinity Radius
+# Infinity Billing
 
 Multi-Tenant ISP Billing & WiFi Management Platform. Initial market: Tanzania
 (currency **TZS**, timezone `Africa/Dar_es_Salaam`, locale `en-TZ`).
@@ -224,7 +224,7 @@ Selcom Disbursement architecture (`apps/api/app/services/payouts.py`,
 `two_factor.py`, `settlement_config.py`): a full maker-checker withdrawal
 lifecycle (`withdrawals`/`withdrawal_destinations`/`withdrawal_events`,
 9-state status machine, row-locked at every step) gated behind two
-independent switches — never assumed on — because Infinity Radius must
+independent switches — never assumed on — because Infinity Billing must
 never assume it legally/commercially holds a tenant's funds. Per-tenant
 `settlement_mode` (`direct_merchant_settlement`, the default meaning
 Infinity holds nothing, vs `platform_managed_wallet`) plus a platform-wide

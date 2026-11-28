@@ -112,7 +112,7 @@ def withdrawal_otp_email(
     never persisted (see app/services/payouts.py's EmailEvent write,
     which never includes the code), and this function's return value must
     never be logged either."""
-    subject = "Infinity Radius Withdrawal Verification Code"
+    subject = "Infinity Billing Withdrawal Verification Code"
     minutes = max(1, ttl_seconds // 60)
     otp_display = " ".join(otp)  # "1 2 3 4 5 6" — easier to read/type correctly
     body = f"""\
@@ -131,7 +131,7 @@ def withdrawal_otp_email(
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #eef2f7;padding-top:18px;">
   <tr>
     <td style="color:#64748b;font-size:13px;line-height:1.6;">
-      &#128274;&nbsp; Infinity Radius will never ask you for this code by phone, chat, or email.
+      &#128274;&nbsp; Infinity Billing will never ask you for this code by phone, chat, or email.
       If you did not request this withdrawal, contact support immediately and do not share this
       code with anyone.
     </td>

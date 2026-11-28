@@ -4,7 +4,7 @@ export interface LogoMarkProps {
   className?: string;
 }
 
-/** The Infinity Radius brand mark: radiating signal arcs over an infinity core. */
+/** The Infinity Billing brand mark: radiating signal arcs over an infinity core. */
 export function LogoMark({ className }: LogoMarkProps) {
   return (
     <svg
@@ -14,7 +14,7 @@ export function LogoMark({ className }: LogoMarkProps) {
       fill="none"
       className={className}
       role="img"
-      aria-label="Infinity Radius"
+      aria-label="Infinity Billing"
     >
       <defs>
         <linearGradient id="ir-logo-bg" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -68,7 +68,7 @@ export interface LogoProps {
   subtitle?: string;
 }
 
-/** Full lockup: brand mark + "Infinity Radius" wordmark, optionally with a
+/** Full lockup: brand mark + "Infinity Billing" wordmark, optionally with a
  * product tagline underneath. */
 export function Logo({ className, markClassName, wordmarkClassName, subtitle }: LogoProps) {
   return (
@@ -81,7 +81,7 @@ export function Logo({ className, markClassName, wordmarkClassName, subtitle }: 
             wordmarkClassName,
           )}
         >
-          Infinity Radius
+          Infinity Billing
         </span>
         {subtitle && (
           <span className="text-on-surface-variant font-mono text-[0.625rem] font-semibold uppercase leading-tight tracking-wider">

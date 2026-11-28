@@ -35,7 +35,7 @@ async def register(
             tenant_id=result.tenant_id,
             status="submitted",
             message=(
-                "Account created. Please check your email to verify your Infinity Radius "
+                "Account created. Please check your email to verify your Infinity Billing "
                 "account. Your business details have also been submitted for platform review."
             ),
         )

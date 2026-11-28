@@ -18,19 +18,19 @@ export const collections: DocsCategory = {
         {
           type: "callout",
           tone: "info",
-          text: "Payment provider integration is managed by Infinity Radius. Tenant users do not need API credentials.",
+          text: "Payment provider integration is managed by Infinity Billing. Tenant users do not need API credentials.",
         },
         {
           type: "p",
-          text: "Infinity Radius handles customer payment collections centrally on behalf of every tenant. You don't need to set up or manage a separate payment integration — collections are enabled automatically once your tenant account is active.",
+          text: "Infinity Billing handles customer payment collections centrally on behalf of every tenant. You don't need to set up or manage a separate payment integration — collections are enabled automatically once your tenant account is active.",
         },
         {
           type: "steps",
           items: [
             "Customer chooses a package on the captive portal.",
             "Customer enters their phone number.",
-            "Infinity Radius initiates a payment request to the customer.",
-            "Infinity Radius verifies the payment once the customer confirms it.",
+            "Infinity Billing initiates a payment request to the customer.",
+            "Infinity Billing verifies the payment once the customer confirms it.",
             "The transaction becomes Success and the package activates.",
             "Network access is enabled for the customer's device.",
           ],

@@ -1,5 +1,5 @@
 /**
- * Shared ESLint flat-config base for Infinity Radius JS/TS packages.
+ * Shared ESLint flat-config base for Infinity Billing JS/TS packages.
  * App-level configs (e.g. apps/web/eslint.config.mjs) spread this in and
  * layer framework-specific rules (Next.js, React) on top.
  */

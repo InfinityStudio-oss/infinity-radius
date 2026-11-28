@@ -9,41 +9,41 @@ export interface PublicLogoProps {
   priority?: boolean;
 }
 
-const FULL_ASPECT = 552 / 568;
 const MARK_ASPECT = 413 / 464;
 
 /**
- * Real Infinity Radius brand assets (apps/web/public/brand/), scoped to the
- * public marketing site only. The shared packages/ui Logo (invented SVG
- * mark) stays untouched — it's still used by the Tenant Dashboard and
- * Super Admin sidebars, which are out of scope for this redesign.
+ * Infinity Billing brand: the shield mark (apps/web/public/brand/, no
+ * baked-in text) plus a live-text wordmark. The old full-lockup PNG has
+ * the previous "Infinity Billing" name rendered into the image, so it is no
+ * longer used on the site (kept on disk only because already-sent emails
+ * reference it).
  */
-export function PublicLogo({ className, variant = "full", priority }: PublicLogoProps) {
-  if (variant === "mark") {
-    return (
-      <span className={cn("relative inline-block h-9 w-auto", className)} style={{ aspectRatio: MARK_ASPECT }}>
-        <Image
-          src="/brand/infinity-radius-mark.png"
-          alt="Infinity Radius"
-          fill
-          priority={priority}
-          className="object-contain"
-          sizes="36px"
-        />
-      </span>
-    );
-  }
-
+function BrandMark({ priority, className }: { priority?: boolean; className?: string }) {
   return (
-    <span className={cn("relative inline-block h-10 w-auto", className)} style={{ aspectRatio: FULL_ASPECT }}>
+    <span className={cn("relative inline-block h-9 w-auto", className)} style={{ aspectRatio: MARK_ASPECT }}>
       <Image
-        src="/brand/infinity-radius-logo-full.png"
-        alt="Infinity Radius"
+        src="/brand/infinity-billing-mark.png"
+        alt="Infinity Billing"
         fill
         priority={priority}
         className="object-contain"
-        sizes="180px"
+        sizes="36px"
       />
+    </span>
+  );
+}
+
+export function PublicLogo({ className, variant = "full", priority }: PublicLogoProps) {
+  if (variant === "mark") {
+    return <BrandMark priority={priority} className={className} />;
+  }
+
+  return (
+    <span className={cn("inline-flex h-10 items-center gap-2", className)}>
+      <BrandMark priority={priority} className="h-full" />
+      <span className="text-lg font-bold leading-none tracking-tight text-blue-700">
+        Infinity Billing
+      </span>
     </span>
   );
 }

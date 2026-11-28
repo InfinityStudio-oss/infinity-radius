@@ -24,7 +24,7 @@ export default async function RejectedPage() {
         </span>
         <h1 className="text-on-surface mt-4 text-lg font-semibold">Application Not Approved</h1>
         <p className="text-on-surface-variant mt-2 text-sm leading-relaxed">
-          After review, we&apos;re unable to approve your Infinity Radius business application at
+          After review, we&apos;re unable to approve your Infinity Billing business application at
           this time.
         </p>
 

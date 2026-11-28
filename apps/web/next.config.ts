@@ -18,9 +18,41 @@ const securityHeaders = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
 ];
 
+// Brand migration: Infinity Radius (infinityradius.com) → Infinity Billing
+// (www.infinitybilling.co.tz). The old-domain 301 is OFF unless
+// LEGACY_DOMAIN_REDIRECT=true is set in Vercel at BUILD time — flip it only
+// once www.infinitybilling.co.tz is attached, serving, and Supabase/CORS
+// accept it. Only the two legacy hosts match, so the new domain can never
+// loop. /captive-portal and /portal are deliberately excluded: MikroTik
+// walled gardens on existing routers still allow only the old hostname.
+const NEW_ORIGIN = "https://www.infinitybilling.co.tz";
+const LEGACY_HOSTS = ["www.infinityradius.com", "infinityradius.com"];
+const LEGACY_REDIRECT_ENABLED = process.env.LEGACY_DOMAIN_REDIRECT === "true";
+
+function legacyDomainRedirects() {
+  if (!LEGACY_REDIRECT_ENABLED) return [];
+  return LEGACY_HOSTS.flatMap((host) => [
+    {
+      source: "/",
+      has: [{ type: "host" as const, value: host }],
+      destination: `${NEW_ORIGIN}/`,
+      statusCode: 301 as const,
+    },
+    {
+      source: "/:path((?!captive-portal(?:/|$)|portal(?:/|$)).+)",
+      has: [{ type: "host" as const, value: host }],
+      destination: `${NEW_ORIGIN}/:path`,
+      statusCode: 301 as const,
+    },
+  ]);
+}
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   transpilePackages: ["@infinity-radius/ui", "@infinity-radius/types"],
+  async redirects() {
+    return legacyDomainRedirects();
+  },
   async headers() {
     return [
       {

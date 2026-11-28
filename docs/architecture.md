@@ -259,7 +259,7 @@ client.py          # SelcomClient facade — .disbursement
 disbursement.py    # create_disbursement / query_disbursement
 authentication.py  # outbound request auth — TODO(selcom-docs)
 signatures.py      # outbound request signing + inbound webhook verification — TODO(selcom-docs)
-schemas.py         # Infinity Radius's own field names, not Selcom's wire format
+schemas.py         # Infinity Billing's own field names, not Selcom's wire format
 exceptions.py      # SelcomNotConfiguredError vs SelcomNotImplementedError, etc.
 config.py          # SelcomConfig + selcom_config_from_settings()
 ```
@@ -392,7 +392,7 @@ as an immutable `ADJUSTMENT` ledger entry attributed to the acting admin.
 
 ## Selcom Disbursement architecture
 
-Whether — and how — Infinity Radius ever disburses a tenant's funds is
+Whether — and how — Infinity Billing ever disburses a tenant's funds is
 gated by two independent switches, because the platform must never assume
 it legally or commercially holds tenant money:
 
@@ -402,7 +402,7 @@ it legally or commercially holds tenant money:
    `/api/v1/tenants/{tenant_id}/settlement-config`). A tenant with no
    explicit row is **`direct_merchant_settlement`** — the safe default:
    Selcom settles directly with the tenant's own merchant account, and
-   Infinity Radius's wallet is informational only.
+   Infinity Billing's wallet is informational only.
    `PayoutService.request_withdrawal` refuses to run for any tenant not
    explicitly switched to **`platform_managed_wallet`**.
 2. **`Settings.selcom_disbursement_enabled`** (`app/core/config.py`,
@@ -966,7 +966,7 @@ The four decisions needed:
 | C | Maximum a tenant may withdraw in one day (sum) | `WITHDRAWAL_DAILY_LIMIT_TZS` |
 | D | Maximum withdrawals a tenant may make in one day (count) | `WITHDRAWAL_DAILY_COUNT_LIMIT` |
 
-**OPTIONAL STARTING PROPOSAL — Infinity Radius internal risk-control
+**OPTIONAL STARTING PROPOSAL — Infinity Billing internal risk-control
 suggestion only, NOT a Selcom limit, NOT active, NOT in Railway, and
 requires explicit operator approval before it becomes any of those:**
 
@@ -1204,8 +1204,8 @@ until the fix shipped:
 
 | Identifier | Who generates it | Where it appears | Role |
 |---|---|---|---|
-| `order_id` (our `transactions.reference`, `col-…`) | **Infinity Radius** | sent to create-order-minimal, **echoed back** by order-status | **The correlation key** — compared for exact equality |
-| local request transid (`transactions.collection_transid`, `txn-…`) | **Infinity Radius** | sent to wallet-payment | Our own request identifier. **Selcom never echoes it back.** Never overwritten by any provider response |
+| `order_id` (our `transactions.reference`, `col-…`) | **Infinity Billing** | sent to create-order-minimal, **echoed back** by order-status | **The correlation key** — compared for exact equality |
+| local request transid (`transactions.collection_transid`, `txn-…`) | **Infinity Billing** | sent to wallet-payment | Our own request identifier. **Selcom never echoes it back.** Never overwritten by any provider response |
 | provider/channel transid (order-status `data.transid`, e.g. `DIK1X2R6BW`) | **the payment channel** (M-Pesa/Tigo/Airtel) | order-status, on COMPLETED only | **Evidence/receipt** — stored in `provider_reference`, never compared |
 
 Selcom's docs define the response field exactly as *"Unique transaction
@@ -1265,7 +1265,7 @@ point (correct), but the order would have sat `PENDING` indefinitely.
   over a transaction previously flagged for review.
 - A genuinely unrecognized `payment_status` still becomes `AMBIGUOUS` —
   never silently collapsed into `PENDING`, never credited.
-- Added `CollectionStatus.REQUIRES_REVIEW`: an **Infinity Radius
+- Added `CollectionStatus.REQUIRES_REVIEW`: an **Infinity Billing
   operational flag**, not a Selcom status. Once a still-PENDING/
   INPROGRESS order outlives `SELCOM_COLLECTION_PENDING_REVIEW_MINUTES`
   (default 30, `0` disables), it is flagged once, audit-logged, and left
@@ -1468,7 +1468,7 @@ decisions: `POST /api/v1/admin/tenants/{id}/collection` and `/payout`
 (`AdminTenantService.set_collection_enabled`/`set_payout_enabled`), each
 its own audit action (`TENANT_COLLECTION_ENABLED`/`_DISABLED`,
 `TENANT_PAYOUT_ENABLED`/`_DISABLED`) and never touching a wallet balance
-or ledger entry. Infinity Radius still centrally manages Collections and
+or ledger entry. Infinity Billing still centrally manages Collections and
 Payouts once enabled — tenants are never asked for payment-provider
 credentials — but "approved" and "financially live" are not the same
 switch. Every transition (approval included) writes an `audit_logs`

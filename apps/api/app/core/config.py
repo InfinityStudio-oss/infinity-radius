@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     )
 
     # --- Application ---
-    app_name: str = "Infinity Radius API"
+    app_name: str = "Infinity Billing API"
     environment: Literal["development", "staging", "production"] = "development"
     api_v1_prefix: str = "/api/v1"
     cors_allow_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
@@ -79,7 +79,7 @@ class Settings(BaseSettings):
     # app/integrations/resend/exceptions.py. ---
     resend_api_key: str | None = None
     resend_from_email: str | None = None
-    resend_from_name: str = "Infinity Radius"
+    resend_from_name: str = "Infinity Billing"
     # Recipient for "new tenant awaiting approval" notifications.
     super_admin_review_email: str | None = None
 

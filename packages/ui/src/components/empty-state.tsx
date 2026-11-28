@@ -11,7 +11,7 @@ export interface EmptyStateProps {
 
 /**
  * Standard "no data yet" panel. Use this instead of seeding fake rows —
- * every list/table/dashboard in Infinity Radius must be able to render
+ * every list/table/dashboard in Infinity Billing must be able to render
  * this state honestly when the underlying query returns nothing.
  */
 export function EmptyState({ icon, title, description, action, className }: EmptyStateProps) {

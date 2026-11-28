@@ -327,7 +327,7 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
         <h2 className="text-on-surface text-sm font-semibold">Financial Access</h2>
         <p className="text-on-surface-variant mt-1 text-xs">
           Independent of approval status — enabling business access does not enable Collections
-          or Payouts. Infinity Radius centrally manages both; tenants never configure
+          or Payouts. Infinity Billing centrally manages both; tenants never configure
           payment-provider credentials.
         </p>
         <div className="mt-3 divide-y divide-outline-variant/30">

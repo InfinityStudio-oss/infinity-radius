@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "@/components/public/legal-page";
 import { PUBLIC_CONTACT } from "@/lib/public-contact";
 
-const TITLE = "Infinity Radius Privacy Policy";
+const TITLE = "Infinity Billing Privacy Policy";
 const EFFECTIVE_DATE = "September 13, 2026";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: TITLE,
+  alternates: { canonical: "/privacy" },
 };
 
 const SECTIONS: LegalSection[] = [
@@ -16,7 +17,7 @@ const SECTIONS: LegalSection[] = [
     heading: "Introduction",
     body: (
       <p>
-        This Privacy Policy explains how Infinity Radius (&quot;Infinity Radius&quot;,
+        This Privacy Policy explains how Infinity Billing (&quot;Infinity Billing&quot;,
         &quot;we&quot;, &quot;us&quot;) collects, uses, discloses, and protects information in
         connection with our multi-tenant ISP billing, hotspot, RADIUS, and network management
         platform (the &quot;Service&quot;). It applies to internet service providers, WiFi
@@ -80,7 +81,7 @@ const SECTIONS: LegalSection[] = [
       <p>
         Tenants use the Service to manage their own end customers — for example, subscriber
         records, voucher usage, and hotspot session activity. This data is entered, generated, or
-        uploaded by tenants and is processed by Infinity Radius on the tenant&apos;s behalf as
+        uploaded by tenants and is processed by Infinity Billing on the tenant&apos;s behalf as
         part of operating the Service.
       </p>
     ),
@@ -94,7 +95,7 @@ const SECTIONS: LegalSection[] = [
         as amounts, timestamps, references, and status, so that tenants can reconcile and report
         on their business activity. Sensitive payment credentials (such as full card or mobile
         money account details) are handled by our payment processing partners, not stored
-        directly by Infinity Radius except as necessary to operate collections and payouts.
+        directly by Infinity Billing except as necessary to operate collections and payouts.
       </p>
     ),
   },
@@ -133,7 +134,7 @@ const SECTIONS: LegalSection[] = [
   },
   {
     id: "how-infinity-radius-uses-information",
-    heading: "How Infinity Radius Uses Information",
+    heading: "How Infinity Billing Uses Information",
     body: (
       <p>
         We use collected information to provide, maintain, and improve the Service; to process
@@ -149,7 +150,7 @@ const SECTIONS: LegalSection[] = [
     heading: "Multi-Tenant Data Isolation",
     body: (
       <p>
-        Infinity Radius is a multi-tenant platform. Each tenant&apos;s business, customer,
+        Infinity Billing is a multi-tenant platform. Each tenant&apos;s business, customer,
         network, and financial data is logically separated from other tenants through
         tenant-scoped access controls and database-level isolation policies. Tenant staff users
         can access data only within the tenant workspace(s) they are authorized for.
@@ -162,7 +163,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         Customer collections and business payouts on the platform are processed through
-        integrated payment processing partners. Infinity Radius centrally manages the collections
+        integrated payment processing partners. Infinity Billing centrally manages the collections
         and payout relationship on behalf of tenants; individual tenants do not need to establish
         their own separate payment integrations to accept customer payments through the Service.
       </p>
@@ -239,7 +240,7 @@ const SECTIONS: LegalSection[] = [
         hotspot and network customers that they collect, enter, or process through the Service
         (for example, subscriber names and phone numbers). Tenants are responsible for ensuring
         they have an appropriate legal basis and provide appropriate notices to their own
-        customers under applicable law. Infinity Radius processes that data on the tenant&apos;s
+        customers under applicable law. Infinity Billing processes that data on the tenant&apos;s
         behalf as their service provider.
       </p>
     ),
@@ -303,7 +304,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      intro="This policy describes how Infinity Radius handles information in connection with our ISP billing, hotspot, and network management platform."
+      intro="This policy describes how Infinity Billing handles information in connection with our ISP billing, hotspot, and network management platform."
       effectiveDate={EFFECTIVE_DATE}
       sections={SECTIONS}
     />

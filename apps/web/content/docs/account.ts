@@ -73,7 +73,7 @@ export const account: DocsCategory = {
         {
           type: "list",
           items: [
-            "Use a unique, strong password for your Infinity Radius account.",
+            "Use a unique, strong password for your Infinity Billing account.",
             "Enable two-factor authentication for sensitive actions where available, especially for payout approvals.",
             "Remove staff access promptly when someone leaves your organization.",
             "Never share your login credentials between staff members.",

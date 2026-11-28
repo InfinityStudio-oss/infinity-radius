@@ -5,7 +5,7 @@ export const gettingStarted: DocsCategory = {
   slug: "getting-started",
   title: "Getting Started",
   navLabel: "Getting Started",
-  description: "What Infinity Radius is, how tenant accounts get set up, and how to go live.",
+  description: "What Infinity Billing is, how tenant accounts get set up, and how to go live.",
   icon: Rocket,
   audience: ["ISP Owners", "WISP Owners", "Hotspot Operators", "Tenant Admins"],
   updated: "2026-09-13",
@@ -17,7 +17,7 @@ export const gettingStarted: DocsCategory = {
       blocks: [
         {
           type: "p",
-          text: "Infinity Radius is a multi-tenant platform for ISPs, WISPs, and hotspot operators. Each business runs in its own isolated tenant workspace covering network operations, customer management, billing and vouchers, collections, tenant wallets, payouts, and reporting.",
+          text: "Infinity Billing is a multi-tenant platform for ISPs, WISPs, and hotspot operators. Each business runs in its own isolated tenant workspace covering network operations, customer management, billing and vouchers, collections, tenant wallets, payouts, and reporting.",
         },
         {
           type: "list",
@@ -31,7 +31,7 @@ export const gettingStarted: DocsCategory = {
         },
         {
           type: "p",
-          text: "Infinity Radius defaults to Tanzania: currency is TZS, and dates and session windows use the Africa/Dar_es_Salaam timezone.",
+          text: "Infinity Billing defaults to Tanzania: currency is TZS, and dates and session windows use the Africa/Dar_es_Salaam timezone.",
         },
       ],
     },
@@ -47,7 +47,7 @@ export const gettingStarted: DocsCategory = {
         {
           type: "callout",
           tone: "note",
-          text: "To start onboarding today, contact the Infinity Radius team using the details on the Contact page.",
+          text: "To start onboarding today, contact the Infinity Billing team using the details on the Contact page.",
         },
       ],
     },
@@ -57,7 +57,7 @@ export const gettingStarted: DocsCategory = {
       blocks: [
         {
           type: "p",
-          text: "Before a tenant workspace is activated, the Infinity Radius team reviews the submitted business details. This step confirms the business is a legitimate ISP, WISP, or hotspot operator before enabling collections and payouts for the account.",
+          text: "Before a tenant workspace is activated, the Infinity Billing team reviews the submitted business details. This step confirms the business is a legitimate ISP, WISP, or hotspot operator before enabling collections and payouts for the account.",
         },
       ],
     },
@@ -70,7 +70,7 @@ export const gettingStarted: DocsCategory = {
           items: [
             "Go to Sign In and enter the email and password provided when your account was set up.",
             "On first login, you'll land on your tenant Dashboard, which summarizes online users, today's collections, active vouchers, and router status.",
-            "If you don't have credentials yet, contact your tenant owner or Infinity Radius support.",
+            "If you don't have credentials yet, contact your tenant owner or Infinity Billing support.",
           ],
         },
       ],

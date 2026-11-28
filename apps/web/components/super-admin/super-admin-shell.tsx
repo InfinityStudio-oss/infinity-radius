@@ -16,7 +16,7 @@ export function SuperAdminShell({ children }: { children: ReactNode }) {
         sidebar={
           <Sidebar
             brand={
-              <Link href="/" className="flex items-center" aria-label="Return to the Infinity Radius website">
+              <Link href="/" className="flex items-center" aria-label="Return to the Infinity Billing website">
                 <PublicLogo variant="full" priority className="h-11" />
               </Link>
             }

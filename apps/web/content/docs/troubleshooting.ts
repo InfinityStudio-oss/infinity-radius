@@ -21,7 +21,7 @@ export const troubleshooting: DocsCategory = {
           items: [
             "Check the router has power and a working internet connection.",
             "Check the WireGuard tunnel is applied and active.",
-            "Re-check the router's configuration against what Infinity Radius generated for it.",
+            "Re-check the router's configuration against what Infinity Billing generated for it.",
             "Check Network → Diagnostics for the router's last-seen status.",
           ],
         },
@@ -117,7 +117,7 @@ export const troubleshooting: DocsCategory = {
       blocks: [
         {
           type: "p",
-          text: `For issues not covered here, reach Infinity Radius support at ${PUBLIC_CONTACT.supportEmail} or ${PUBLIC_CONTACT.phoneDisplay}.`,
+          text: `For issues not covered here, reach Infinity Billing support at ${PUBLIC_CONTACT.supportEmail} or ${PUBLIC_CONTACT.phoneDisplay}.`,
         },
       ],
     },

@@ -57,7 +57,7 @@ export function PublicFooter() {
       <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-y-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-8">
           <div className="sm:col-span-2 lg:col-span-1">
-            <Link href="/" className="inline-flex items-center" aria-label="Infinity Radius home">
+            <Link href="/" className="inline-flex items-center" aria-label="Infinity Billing home">
               <PublicLogo />
             </Link>
             <p className="text-on-surface-variant mt-4 max-w-xs text-sm leading-relaxed">
@@ -119,7 +119,7 @@ export function PublicFooter() {
 
         <div className="border-outline-variant/40 mt-12 flex flex-col gap-3 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-on-surface-variant text-xs">
-            &copy; {year} Infinity Radius. All rights reserved.
+            &copy; {year} Infinity Billing. All rights reserved.
           </p>
           <div className="flex items-center gap-4">
             <Link

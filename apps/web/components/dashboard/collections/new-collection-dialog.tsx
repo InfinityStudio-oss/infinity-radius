@@ -356,7 +356,7 @@ function TrackingStep({
           <dd className="text-on-surface font-mono">{live.payer_phone_masked ?? "—"}</dd>
         </div>
         <div className="flex justify-between gap-4">
-          <dt className="text-on-surface-variant">Infinity Radius Order ID</dt>
+          <dt className="text-on-surface-variant">Infinity Billing Order ID</dt>
           <dd className="text-on-surface break-all font-mono text-xs">{live.reference}</dd>
         </div>
         {presentation.isPaid && live.provider_reference && (
@@ -381,7 +381,7 @@ function TrackingStep({
 /**
  * Polls this one transaction's local state while it is non-terminal.
  *
- * Reads Infinity Radius only — the browser never contacts Selcom, and this
+ * Reads Infinity Billing only — the browser never contacts Selcom, and this
  * never asks the backend to re-query the provider. Backend worker
  * reconciliation is what actually advances the status; this just observes
  * it. Polling stops as soon as the status is terminal and is cleaned up on

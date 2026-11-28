@@ -5,7 +5,8 @@ import { PUBLIC_CONTACT } from "@/lib/public-contact";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Get in touch with the Infinity Radius team.",
+  description: "Get in touch with the Infinity Billing team.",
+  alternates: { canonical: "/contact" },
 };
 
 const CONNECT_ROWS = [

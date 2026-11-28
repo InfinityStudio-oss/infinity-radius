@@ -10,7 +10,7 @@ export default function SuperAdminOverviewPage() {
       <PageHeader
         size="large"
         title="Command Center"
-        description="Monitor tenant activity, network infrastructure, RADIUS sessions, collections and settlement operations across the Infinity Radius platform."
+        description="Monitor tenant activity, network infrastructure, RADIUS sessions, collections and settlement operations across the Infinity Billing platform."
         titleClassName="text-[1.5rem] sm:text-[1.875rem] lg:text-[2.25rem] leading-[1.1]"
         descriptionClassName="text-sm sm:text-base max-w-2xl"
       />

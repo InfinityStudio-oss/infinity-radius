@@ -5,7 +5,7 @@ export const wireguard: DocsCategory = {
   slug: "wireguard",
   title: "WireGuard Setup",
   navLabel: "WireGuard Setup",
-  description: "Secure private networking between your routers and Infinity Radius.",
+  description: "Secure private networking between your routers and Infinity Billing.",
   icon: Lock,
   audience: ["Network Technicians"],
   updated: "2026-09-13",
@@ -17,12 +17,12 @@ export const wireguard: DocsCategory = {
       blocks: [
         {
           type: "p",
-          text: "Infinity Radius uses secure private networking (WireGuard) between supported network infrastructure and its router management services. This keeps management traffic between your router and the platform encrypted and isolated from the public internet.",
+          text: "Infinity Billing uses secure private networking (WireGuard) between supported network infrastructure and its router management services. This keeps management traffic between your router and the platform encrypted and isolated from the public internet.",
         },
         {
           type: "callout",
           tone: "note",
-          text: "Infinity Radius does not publish its internal VPN server credentials. Every router gets its own unique configuration generated for it — configurations are not shared between routers or tenants.",
+          text: "Infinity Billing does not publish its internal VPN server credentials. Every router gets its own unique configuration generated for it — configurations are not shared between routers or tenants.",
         },
       ],
     },

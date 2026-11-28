@@ -6,12 +6,13 @@ import { PUBLIC_CONTACT } from "@/lib/public-contact";
 // legally cautious, but final production Terms of Service should be
 // reviewed by qualified Tanzanian legal counsel before general availability.
 
-const TITLE = "Infinity Radius Terms of Service";
+const TITLE = "Infinity Billing Terms of Service";
 const EFFECTIVE_DATE = "September 13, 2026";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
   description: TITLE,
+  alternates: { canonical: "/terms" },
 };
 
 const SECTIONS: LegalSection[] = [
@@ -28,10 +29,10 @@ const SECTIONS: LegalSection[] = [
   },
   {
     id: "infinity-radius-services",
-    heading: "Infinity Radius Services",
+    heading: "Infinity Billing Services",
     body: (
       <p>
-        Infinity Radius provides a multi-tenant platform for ISP billing, hotspot and voucher
+        Infinity Billing provides a multi-tenant platform for ISP billing, hotspot and voucher
         management, MikroTik network integration, RADIUS authentication, customer management,
         collections, tenant wallets, and business payouts.
       </p>
@@ -109,7 +110,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         Tenants are responsible for the correct configuration, security, and maintenance of their
-        own MikroTik routers and network infrastructure connected to the Service. Infinity Radius
+        own MikroTik routers and network infrastructure connected to the Service. Infinity Billing
         provides tools to configure and monitor connected infrastructure but does not control
         tenant-owned physical network equipment.
       </p>
@@ -131,7 +132,7 @@ const SECTIONS: LegalSection[] = [
     heading: "Customer Internet Access",
     body: (
       <p>
-        Infinity Radius is not a party to the relationship between a tenant and its own internet
+        Infinity Billing is not a party to the relationship between a tenant and its own internet
         or hotspot customers. Tenants are responsible for the internet access, service levels, and
         support they provide to their own customers.
       </p>
@@ -143,7 +144,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         Tenants configure their own internet packages, pricing, and vouchers through the Service.
-        Infinity Radius is not responsible for a tenant&apos;s pricing decisions or package
+        Infinity Billing is not responsible for a tenant&apos;s pricing decisions or package
         offerings.
       </p>
     ),
@@ -262,7 +263,7 @@ const SECTIONS: LegalSection[] = [
     heading: "Intellectual Property",
     body: (
       <p>
-        Infinity Radius and its licensors retain all rights, title, and interest in and to the
+        Infinity Billing and its licensors retain all rights, title, and interest in and to the
         Service, excluding tenant-owned business and customer data entered into the platform.
       </p>
     ),
@@ -296,7 +297,7 @@ const SECTIONS: LegalSection[] = [
     heading: "Limitation of Liability",
     body: (
       <p>
-        To the maximum extent permitted by applicable law, Infinity Radius will not be liable for
+        To the maximum extent permitted by applicable law, Infinity Billing will not be liable for
         indirect, incidental, or consequential damages arising from use of the Service, and our
         aggregate liability for direct damages will be limited as further specified in a
         commercial agreement between the parties, where applicable.
@@ -308,7 +309,7 @@ const SECTIONS: LegalSection[] = [
     heading: "Indemnification",
     body: (
       <p>
-        You agree to indemnify and hold Infinity Radius harmless from claims arising out of your
+        You agree to indemnify and hold Infinity Billing harmless from claims arising out of your
         misuse of the Service, your violation of these Terms, or your violation of applicable law
         in your own business operations.
       </p>
@@ -341,7 +342,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         These Terms are intended to be interpreted in a manner consistent with the laws
-        applicable in the United Republic of Tanzania, Infinity Radius&apos;s initial market,
+        applicable in the United Republic of Tanzania, Infinity Billing&apos;s initial market,
         without prejudice to any mandatory local law that may apply to a specific tenant.
       </p>
     ),
@@ -351,7 +352,7 @@ const SECTIONS: LegalSection[] = [
     heading: "Contact",
     body: (
       <>
-        <p>Infinity Radius</p>
+        <p>Infinity Billing</p>
         <p>
           Email:{" "}
           <a
@@ -385,7 +386,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of Service"
-      intro="These Terms of Service govern use of the Infinity Radius ISP billing, hotspot, and network management platform."
+      intro="These Terms of Service govern use of the Infinity Billing ISP billing, hotspot, and network management platform."
       effectiveDate={EFFECTIVE_DATE}
       sections={SECTIONS}
     />

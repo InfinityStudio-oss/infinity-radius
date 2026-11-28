@@ -79,7 +79,7 @@ export interface ApiListEnvelope<T> {
  *  - `reference`            our own order id, echoed back by Selcom
  *  - `collection_transid`   our own wallet-payment request id, never echoed
  *  - `provider_reference`   the payment channel's receipt (evidence only)
- *  - `id`                   the internal Infinity Radius row id
+ *  - `id`                   the internal Infinity Billing row id
  *
  * The raw payer phone is never sent by the API — only `payer_phone_masked`.
  */

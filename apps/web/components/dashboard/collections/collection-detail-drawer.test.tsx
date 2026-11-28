@@ -45,7 +45,7 @@ describe("CollectionDetailDrawer", () => {
       />,
     );
 
-    expect(screen.getByText("Infinity Radius Order ID")).toBeInTheDocument();
+    expect(screen.getByText("Infinity Billing Order ID")).toBeInTheDocument();
     expect(screen.getByText("Local Request ID")).toBeInTheDocument();
     expect(screen.getByText("Mobile Money Reference")).toBeInTheDocument();
     expect(screen.getByText("Internal ID")).toBeInTheDocument();

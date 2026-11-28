@@ -2,7 +2,7 @@
   "name": "@infinity-radius/ui",
   "private": true,
   "version": "0.1.0",
-  "description": "Shared UI primitives and design-system components for Infinity Radius apps",
+  "description": "Shared UI primitives and design-system components for Infinity Billing apps",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {

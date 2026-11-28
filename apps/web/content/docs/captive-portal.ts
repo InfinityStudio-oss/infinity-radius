@@ -17,7 +17,7 @@ export const captivePortal: DocsCategory = {
       blocks: [
         {
           type: "p",
-          text: "When a customer connects to your WiFi, their device is redirected to the Infinity Radius captive portal, branded with your tenant name. From there they can buy a package or redeem a voucher to get online.",
+          text: "When a customer connects to your WiFi, their device is redirected to the Infinity Billing captive portal, branded with your tenant name. From there they can buy a package or redeem a voucher to get online.",
         },
       ],
     },
@@ -40,7 +40,7 @@ export const captivePortal: DocsCategory = {
           items: [
             "Customer selects a package on the portal.",
             "Customer enters their phone number.",
-            "Infinity Radius initiates a payment request to the customer's phone.",
+            "Infinity Billing initiates a payment request to the customer's phone.",
             "The portal shows a waiting screen while the payment is processed.",
             "Once payment is confirmed, the portal shows a success screen and the customer is connected.",
           ],

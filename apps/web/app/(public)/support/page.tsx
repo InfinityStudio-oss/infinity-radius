@@ -5,7 +5,8 @@ import { PUBLIC_CONTACT } from "@/lib/public-contact";
 
 export const metadata: Metadata = {
   title: "Support",
-  description: "Get help from the Infinity Radius support team.",
+  description: "Get help from the Infinity Billing support team.",
+  alternates: { canonical: "/support" },
 };
 
 export default function SupportPage() {
@@ -16,7 +17,7 @@ export default function SupportPage() {
         We&apos;re here to help
       </h1>
       <p className="mt-4 text-base leading-relaxed text-slate-600">
-        Reach the Infinity Radius support team directly for help with your ISP or hotspot
+        Reach the Infinity Billing support team directly for help with your ISP or hotspot
         account.
       </p>
 

@@ -20,8 +20,9 @@ export async function generateMetadata({
   if (!category) return { title: "Documentation" };
 
   return {
-    title: `${category.navLabel} | Infinity Radius Documentation`,
+    title: `${category.navLabel} | Infinity Billing Documentation`,
     description: category.description,
+    alternates: { canonical: `/documentation/${category.slug}` },
   };
 }
 

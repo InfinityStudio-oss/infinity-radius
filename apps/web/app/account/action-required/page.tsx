@@ -26,14 +26,14 @@ export default async function ActionRequiredPage() {
           Additional Information Needed
         </h1>
         <p className="text-on-surface-variant mt-2 text-sm leading-relaxed">
-          The Infinity Radius team needs a bit more information before your business can be
+          The Infinity Billing team needs a bit more information before your business can be
           approved.
         </p>
 
         {message && (
           <div className="border-outline-variant/40 bg-surface-container-lowest mt-4 w-full rounded-lg border p-4 text-left">
             <p className="text-on-surface-variant text-xs font-semibold uppercase tracking-wide">
-              Message from the Infinity Radius team
+              Message from the Infinity Billing team
             </p>
             <p className="text-on-surface mt-1.5 text-sm">{message}</p>
           </div>

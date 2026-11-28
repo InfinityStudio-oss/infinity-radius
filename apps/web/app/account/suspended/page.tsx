@@ -22,7 +22,7 @@ export default async function SuspendedPage() {
         </span>
         <h1 className="text-on-surface mt-4 text-lg font-semibold">Account Suspended</h1>
         <p className="text-on-surface-variant mt-2 text-sm leading-relaxed">
-          Your Infinity Radius account has been suspended and dashboard access is currently
+          Your Infinity Billing account has been suspended and dashboard access is currently
           restricted. Please contact support if you have questions about this.
         </p>
         <p className="text-on-surface-variant mt-6 text-xs">

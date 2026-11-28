@@ -2,7 +2,7 @@
   "name": "infinity-radius",
   "private": true,
   "version": "0.1.0",
-  "description": "Infinity Radius — Multi-Tenant ISP Billing & WiFi Management Platform",
+  "description": "Infinity Billing — Multi-Tenant ISP Billing & WiFi Management Platform",
   "packageManager": "pnpm@9.15.0",
   "engines": {
     "node": ">=20.0.0",

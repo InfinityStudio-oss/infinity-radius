@@ -11,18 +11,27 @@ import {
   Wifi,
 } from "lucide-react";
 import { HeroProductVisual } from "@/components/public/hero-product-visual";
+import { HomeStructuredData } from "@/components/public/structured-data";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
-const TITLE = "Infinity Radius | ISP Billing & WiFi Management Platform";
-const DESCRIPTION =
-  "Infinity Radius helps ISPs and WiFi operators in Tanzania manage MikroTik networks, RADIUS access, billing, vouchers, collections, payouts and customer operations from one platform.";
+const TITLE = `${SITE_NAME} | ${SITE_TAGLINE}`;
+const DESCRIPTION = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
+  alternates: { canonical: "/" },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
+    url: "/",
+    siteName: SITE_NAME,
+    locale: "en_TZ",
     type: "website",
+  },
+  twitter: {
+    title: TITLE,
+    description: DESCRIPTION,
   },
 };
 
@@ -39,7 +48,7 @@ const WHY_CARDS = [
   {
     icon: Router,
     title: "Network Operations",
-    detail: "Manage hotspot sites, MikroTik routers, RADIUS access and connected sessions.",
+    detail: "Register hotspot sites and MikroTik routers, with RADIUS-ready access control.",
   },
   {
     icon: Ticket,
@@ -67,7 +76,7 @@ const TANZANIA_SUPPORT_ITEMS = [
 ] as const;
 
 const PLATFORM_CAPABILITIES = [
-  { icon: Radio, label: "MikroTik & RADIUS" },
+  { icon: Radio, label: "MikroTik Hotspot Billing" },
   { icon: Wifi, label: "Hotspot Management" },
   { icon: Ticket, label: "Internet Packages" },
   { icon: Ticket, label: "Voucher Management" },
@@ -80,6 +89,7 @@ const PLATFORM_CAPABILITIES = [
 export default function HomePage() {
   return (
     <>
+      <HomeStructuredData />
       <section className="bg-white">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-8 lg:py-24 lg:px-8">
           <div className="flex flex-col">
@@ -88,9 +98,9 @@ export default function HomePage() {
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              Infinity Radius gives ISPs, WISPs and hotspot operators one platform to manage
-              customers, MikroTik networks, internet packages, vouchers, RADIUS access,
-              collections and business payouts.
+              Infinity Billing gives ISPs, WISPs and hotspot operators one platform to manage
+              customers, internet packages, vouchers, MikroTik hotspot billing, customer
+              payments, collections and business payouts.
             </p>
 
             <p className="mt-3 text-sm text-slate-500">
@@ -115,10 +125,10 @@ export default function HomePage() {
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Why Infinity Radius?
+              Why Infinity Billing?
             </h2>
             <p className="mt-3 text-base leading-relaxed text-slate-600">
-              Infinity Radius is built to help internet service providers simplify day-to-day
+              Infinity Billing is built to help internet service providers simplify day-to-day
               network and billing operations from one secure platform.
             </p>
           </div>
@@ -145,7 +155,7 @@ export default function HomePage() {
                 Built for ISP &amp; WiFi Operators in Tanzania
               </h2>
               <p className="mt-3 max-w-lg text-base leading-relaxed text-slate-600">
-                Infinity Radius is designed for Tanzanian ISPs, WISPs, hotspot operators,
+                Infinity Billing is designed for Tanzanian ISPs, WISPs, hotspot operators,
                 apartment WiFi providers, hotels, campuses, restaurants and public WiFi networks.
               </p>
             </div>
@@ -193,7 +203,7 @@ export default function HomePage() {
             Ready to Run Your ISP Smarter?
           </h2>
           <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-300">
-            Create your Infinity Radius account and start setting up your network, packages and
+            Create your Infinity Billing account and start setting up your network, packages and
             customer access.
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">

@@ -10,7 +10,7 @@
  * treats it as the highest-priority state.
  *
  * No provider host, no signing, no Selcom anything lives in this app. The
- * browser only ever talks to Infinity Radius's own API.
+ * browser only ever talks to Infinity Billing's own API.
  */
 
 /** Mirrors apps/api/app/schemas/captive_portal.py — keep in sync by hand. */

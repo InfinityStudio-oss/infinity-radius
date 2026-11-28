@@ -48,7 +48,7 @@ export const radius: DocsCategory = {
         {
           type: "callout",
           tone: "note",
-          text: "Each router is issued its own shared secret when it's added. Infinity Radius does not publish a shared or default secret — do not reuse a secret across routers.",
+          text: "Each router is issued its own shared secret when it's added. Infinity Billing does not publish a shared or default secret — do not reuse a secret across routers.",
         },
       ],
     },

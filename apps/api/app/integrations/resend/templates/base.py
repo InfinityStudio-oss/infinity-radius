@@ -15,7 +15,9 @@ PHONE_DISPLAY = "+255 747 730 270"
 
 
 def render_email(*, app_url: str, preheader: str, body_html: str) -> str:
-    logo_src = f"{app_url}/brand/infinity-radius-logo-full.png"
+    # Text-free shield mark + live-text wordmark: the old full-lockup PNG
+    # has the previous brand name rendered into the image.
+    logo_src = f"{app_url}/brand/infinity-radius-mark.png"
     return f"""\
 <!doctype html>
 <html>
@@ -31,7 +33,10 @@ def render_email(*, app_url: str, preheader: str, body_html: str) -> str:
             </tr>
             <tr>
               <td style="padding:32px 32px 8px 32px;">
-                <img src="{logo_src}" alt="Infinity Radius" height="40" style="height:40px;width:auto;display:block;" />
+                <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+                  <td style="padding-right:10px;"><img src="{logo_src}" alt="Infinity Billing" height="40" style="height:40px;width:auto;display:block;" /></td>
+                  <td style="font-size:20px;font-weight:700;color:#1d4ed8;letter-spacing:-0.01em;">Infinity Billing</td>
+                </tr></table>
               </td>
             </tr>
             <tr>
@@ -41,7 +46,7 @@ def render_email(*, app_url: str, preheader: str, body_html: str) -> str:
             </tr>
             <tr>
               <td style="padding:22px 32px;background-color:#f8fafc;border-top:1px solid #eef2f7;color:#94a3b8;font-size:12px;line-height:1.7;">
-                Infinity Radius &mdash; Multi-tenant ISP billing, hotspot and WiFi management.<br />
+                Infinity Billing &mdash; Multi-tenant ISP billing, hotspot and WiFi management.<br />
                 Support: <a href="mailto:{SUPPORT_EMAIL}" style="color:#2563eb;text-decoration:none;">{SUPPORT_EMAIL}</a>
                 &nbsp;&middot;&nbsp;
                 General: <a href="mailto:{GENERAL_EMAIL}" style="color:#2563eb;text-decoration:none;">{GENERAL_EMAIL}</a>

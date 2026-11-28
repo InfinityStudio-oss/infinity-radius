@@ -2,7 +2,7 @@
   "name": "@infinity-radius/types",
   "private": true,
   "version": "0.1.0",
-  "description": "Shared TypeScript types for Infinity Radius apps",
+  "description": "Shared TypeScript types for Infinity Billing apps",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {

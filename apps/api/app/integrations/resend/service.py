@@ -1,4 +1,4 @@
-"""Public entry point for sending Infinity Radius transactional email.
+"""Public entry point for sending Infinity Billing transactional email.
 Never touches the database — callers (OnboardingService,
 AdminTenantService) are responsible for writing the matching email_events
 row from the EmailSendResult this returns. Every method fails soft: a

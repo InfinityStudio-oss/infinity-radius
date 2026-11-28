@@ -46,7 +46,7 @@ export default async function PendingReviewPage() {
     <AccountStatusShell>
       <h1 className="text-on-surface text-lg font-semibold">Application Under Review</h1>
       <p className="text-on-surface-variant mt-1 text-sm">
-        Here&apos;s where your Infinity Radius account stands.
+        Here&apos;s where your Infinity Billing account stands.
       </p>
 
       <div className="mt-6 space-y-3">

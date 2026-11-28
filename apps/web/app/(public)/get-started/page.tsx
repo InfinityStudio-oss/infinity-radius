@@ -150,7 +150,7 @@ export default function GetStartedPage() {
     <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
       <p className="text-xs font-semibold uppercase tracking-widest text-blue-600">Get Started</p>
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-        Create your Infinity Radius account
+        Create your Infinity Billing account
       </h1>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600">
         Tell us about you and your business. We&apos;ll verify your email and review your

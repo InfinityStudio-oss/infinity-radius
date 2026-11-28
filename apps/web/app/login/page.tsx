@@ -85,7 +85,7 @@ export default function LoginPage() {
         <div className="bg-surface border-primary-container/30 rounded-2xl border p-7 shadow-[0_20px_60px_-15px_rgba(13,0,150,0.45)] sm:rounded-[1.75rem] sm:p-9 lg:p-11">
           <h1 className="text-lg font-semibold text-white sm:text-xl lg:text-2xl">Sign in</h1>
           <p className="mt-1 text-sm text-white/70 sm:text-base">
-            Access your Infinity Radius workspace.
+            Access your Infinity Billing workspace.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4 sm:mt-8 sm:gap-5">

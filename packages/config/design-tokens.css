@@ -1,5 +1,5 @@
 /**
- * Infinity Radius shared design tokens — "Deep Telemetry Glass" system.
+ * Infinity Billing shared design tokens — "Deep Telemetry Glass" system.
  * Source of truth: see /deep_telemetry_glass/DESIGN.md at the repo root
  * for the full rationale. Imported by apps/web/app/globals.css via
  * `@import "@infinity-radius/config/design-tokens.css";` ahead of `@theme`.

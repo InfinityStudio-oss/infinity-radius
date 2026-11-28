@@ -13,7 +13,8 @@ import {
 export const metadata: Metadata = {
   title: "Features",
   description:
-    "An overview of the Infinity Radius platform: ISP management, network operations, MikroTik and RADIUS integration, packages and vouchers, collections, wallets and payouts, reporting, and multi-tenant administration.",
+    "An overview of the Infinity Billing platform: ISP management, network operations, MikroTik and RADIUS integration, packages and vouchers, collections, wallets and payouts, reporting, and multi-tenant administration.",
+  alternates: { canonical: "/features" },
 };
 
 const CATEGORIES = [
@@ -84,7 +85,7 @@ export default function FeaturesPage() {
           Everything an ISP or hotspot operator needs, in one platform.
         </h1>
         <p className="mt-4 text-base leading-relaxed text-slate-600">
-          Infinity Radius brings together the tools ISPs, WISPs, and hotspot operators use to run
+          Infinity Billing brings together the tools ISPs, WISPs, and hotspot operators use to run
           their business — from network operations to billing to business payouts.
         </p>
       </div>

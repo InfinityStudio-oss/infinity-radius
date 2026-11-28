@@ -54,7 +54,7 @@ export default function ResetPasswordPage() {
             Set a new password
           </h1>
           <p className="mt-1 text-sm text-white/70 sm:text-base">
-            Choose a new password for your Infinity Radius account.
+            Choose a new password for your Infinity Billing account.
           </p>
 
           {sessionReady === false ? (
