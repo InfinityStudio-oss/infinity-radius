@@ -4,7 +4,11 @@ version = "0.1.0"
 description = "Infinity Radius — Celery worker & beat scheduler (async/background jobs)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-  "celery>=5.4,<6.0",
+  # Capped at the 5.6 series the suite runs against; kombu 5.7 also needs
+  # `packaging` at import time without declaring it, so list it explicitly.
+  "celery>=5.4,<5.7",
+  "kombu>=5.4,<5.7",
+  "packaging>=23.0",
   "redis>=5.2,<6.0",
   "pydantic>=2.10,<3.0",
   "pydantic-settings>=2.7,<3.0",
