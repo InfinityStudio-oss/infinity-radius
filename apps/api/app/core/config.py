@@ -83,6 +83,16 @@ class Settings(BaseSettings):
     # Recipient for "new tenant awaiting approval" notifications.
     super_admin_review_email: str | None = None
 
+    # --- Public website contact form (POST /api/v1/public/contact) ---
+    # Where enquiries are delivered; the visitor's address goes in Reply-To.
+    contact_inbox_email: str = "info@infinitybilling.co.tz"
+    # Fixed windows in Redis (fail open, like the other limiters). The
+    # per-sender cap stops one address flooding the inbox; the global cap
+    # bounds the worst case even if senders rotate addresses.
+    contact_rate_limit_per_email: int = 3
+    contact_rate_limit_global: int = 60
+    contact_rate_limit_window_seconds: int = 3600
+
     # --- Redis / Celery ---
     redis_url: RedisDsn
 

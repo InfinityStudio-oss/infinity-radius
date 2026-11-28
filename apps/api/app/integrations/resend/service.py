@@ -19,6 +19,7 @@ from app.integrations.resend.client import ResendClient
 from app.integrations.resend.config import ResendConfig
 from app.integrations.resend.exceptions import ResendError
 from app.integrations.resend.schemas import EmailSendResult
+from app.integrations.resend.templates import contact as contact_templates
 from app.integrations.resend.templates import onboarding as templates
 from app.integrations.resend.templates import withdrawals as withdrawal_templates
 
@@ -41,12 +42,44 @@ class ResendEmailService:
         self._config = _config()
         self._client = ResendClient(self._config)
 
-    async def _send(self, *, to: str, subject: str, html: str, log_context: str) -> EmailSendResult:
+    async def _send(
+        self,
+        *,
+        to: str,
+        subject: str,
+        html: str,
+        log_context: str,
+        reply_to: str | None = None,
+    ) -> EmailSendResult:
         try:
-            return await self._client.send(to=to, subject=subject, html=html)
+            return await self._client.send(to=to, subject=subject, html=html, reply_to=reply_to)
         except ResendError as exc:
             logger.warning("resend.send_failed", context=log_context, error=str(exc))
             return EmailSendResult(sent=False, provider_message_id=None, error_message=str(exc))
+
+    async def send_contact_inquiry(
+        self,
+        *,
+        to: str,
+        name: str,
+        email: str,
+        business: str | None,
+        phone: str | None,
+        business_type: str | None,
+        message: str,
+    ) -> EmailSendResult:
+        subject, html = contact_templates.contact_inquiry_email(
+            app_url=self._config.app_url,
+            name=name,
+            email=email,
+            business=business,
+            phone=phone,
+            business_type=business_type,
+            message=message,
+        )
+        return await self._send(
+            to=to, subject=subject, html=html, log_context="contact_inquiry", reply_to=email
+        )
 
     async def send_verification_email(
         self, *, to: str, first_name: str, verify_url: str

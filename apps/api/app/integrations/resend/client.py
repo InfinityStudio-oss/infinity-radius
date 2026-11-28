@@ -17,7 +17,9 @@ class ResendClient:
     def __init__(self, config: ResendConfig) -> None:
         self._config = config
 
-    async def send(self, *, to: str, subject: str, html: str) -> EmailSendResult:
+    async def send(
+        self, *, to: str, subject: str, html: str, reply_to: str | None = None
+    ) -> EmailSendResult:
         if not self._config.is_configured:
             raise ResendNotConfiguredError()
 
@@ -27,6 +29,8 @@ class ResendClient:
             "subject": subject,
             "html": html,
         }
+        if reply_to:
+            params["reply_to"] = [reply_to]
 
         def _send_sync() -> dict[str, Any]:
             resend.api_key = self._config.api_key

@@ -13,6 +13,10 @@ is never a value the client supplies or can read back out.
 Payment status polling is scoped the same way but by a *transaction*
 token (app/core/transaction_token.py) — never the transaction's database
 id, so a client can't enumerate or read anyone else's private transaction.
+
+The website contact form (POST /contact) also lives here: it is the other
+surface reached by people with no account. See app/services/contact.py
+for its abuse controls.
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -33,11 +37,14 @@ from app.schemas.captive_portal import (
     CaptivePortalSessionResult,
 )
 from app.schemas.common import ResourceListResponse
+from app.schemas.contact import ContactInquiryRequest, ContactInquiryResult
+from app.schemas.envelope import ApiResponse
 from app.services.captive_portal import CaptivePortalService
 from app.services.captive_session import (
     CaptivePortalSessionService,
     CaptiveSessionError,
 )
+from app.services.contact import ContactService
 from app.services.packages import PackageService
 
 router = APIRouter()
@@ -209,3 +216,16 @@ async def get_captive_portal_payment_status(
     db: AsyncSession = Depends(get_db),
 ) -> CaptivePortalPaymentStatusResult:
     return await CaptivePortalService(db).get_payment_status(token=token)
+
+
+@router.post(
+    "/contact",
+    response_model=ApiResponse[ContactInquiryResult],
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def submit_contact_inquiry(
+    payload: ContactInquiryRequest,
+) -> ApiResponse[ContactInquiryResult]:
+    """Emails a website enquiry to the team inbox (Reply-To: the visitor)."""
+    await ContactService().submit(payload)
+    return ApiResponse(data=ContactInquiryResult())
