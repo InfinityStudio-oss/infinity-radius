@@ -1093,6 +1093,146 @@ CATALOGUE['lists']['diagnostics'] = {'title': ('Diagnostics', 'Uchunguzi'),
 # end
 
 
+CATALOGUE['lists']['routerWizard'] = {'title': ('Add Router', 'Ongeza Ruta'),
+ 'description': ('Onboard a MikroTik RouterOS 7 device: identity, network, WireGuard, RADIUS, and hotspot '
+                 'configuration.',
+                 'Sajili kifaa cha MikroTik RouterOS 7: utambulisho, mtandao, WireGuard, RADIUS na usanidi '
+                 'wa hotspot.'),
+ 'steps': {'identity': ('Router identity', 'Utambulisho wa ruta'),
+           'site': ('Hotspot site', 'Eneo la hotspot'),
+           'network': ('Network config', 'Usanidi wa mtandao'),
+           'wireguard': ('WireGuard', 'WireGuard'),
+           'radius': ('RADIUS', 'RADIUS'),
+           'hotspot': ('Hotspot config', 'Usanidi wa hotspot'),
+           'walledGarden': ('Walled garden', 'Walled garden'),
+           'test': ('Connectivity test', 'Jaribio la muunganisho'),
+           'save': ('Save router', 'Hifadhi ruta')},
+ 'errors': {'generic': ('Something went wrong', 'Hitilafu imetokea'),
+            'nameRequired': ('Router name is required', 'Jina la ruta linahitajika')},
+ 'next': ('Next', 'Endelea'),
+ 'back': ('Back', 'Rudi'),
+ 'finish': ('Finish', 'Maliza'),
+ 'pasteTerminal': ('Paste into RouterOS terminal', 'Bandika kwenye terminal ya RouterOS'),
+ 'identity': {'heading': ('1. Router identity', '1. Utambulisho wa ruta'),
+              'name': ('Name *', 'Jina *'),
+              'namePlaceholder': ('Kariakoo Router 1', 'Ruta ya Kariakoo 1'),
+              'model': ('Model', 'Modeli'),
+              'managementIp': ('Management IP', 'IP ya usimamizi'),
+              'mac': ('MAC address', 'Anwani ya MAC')},
+ 'site': {'heading': ('2. Hotspot site/location', '2. Eneo la hotspot'),
+          'location': ('Location', 'Eneo'),
+          'none': ('No location yet', 'Bado hakuna eneo'),
+          'hint': ('Locations are managed under Network → Hotspot Sites. This router is created once you '
+                   'continue.',
+                   'Maeneo yanasimamiwa chini ya Mtandao → Maeneo ya Hotspot. Ruta hii itaundwa ukiendelea.'),
+          'create': ('Create router', 'Unda ruta')},
+ 'network': {'heading': ('3. Network configuration', '3. Usanidi wa mtandao'),
+             'cidr': ('Hotspot network (CIDR)', 'Mtandao wa hotspot (CIDR)'),
+             'gateway': ('Gateway IP', 'IP ya lango'),
+             'dns': ('DNS servers (comma-separated)', 'Seva za DNS (tenganisha kwa koma)')},
+ 'wireguard': {'heading': ('4. WireGuard configuration', '4. Usanidi wa WireGuard'),
+               'generate': ('Generate WireGuard config', 'Tengeneza usanidi wa WireGuard'),
+               'warning': ("This is the only time the router's private key is shown — store it securely.",
+                           'Hii ndiyo mara pekee ufunguo binafsi wa ruta unaonyeshwa — uhifadhi kwa '
+                           'usalama.'),
+               'serverPeer': ("Append to the Network VPS's wg0.conf",
+                              'Ongeza kwenye wg0.conf ya Network VPS')},
+ 'radius': {'heading': ('5. RADIUS configuration', '5. Usanidi wa RADIUS'),
+            'generate': ('Generate RADIUS config', 'Tengeneza usanidi wa RADIUS'),
+            'warning': ('This is the only time the RADIUS shared secret is shown.',
+                        'Hii ndiyo mara pekee siri ya pamoja ya RADIUS inaonyeshwa.'),
+            'nasClient': ("Add to the VPS's FreeRADIUS clients.conf",
+                          'Ongeza kwenye clients.conf ya FreeRADIUS ya VPS')},
+ 'hotspot': {'heading': ('6. Hotspot / captive portal configuration',
+                         '6. Usanidi wa hotspot / ukurasa wa kuingia'),
+             'generate': ('Generate hotspot config', 'Tengeneza usanidi wa hotspot')},
+ 'walledGarden': {'heading': ('7. Walled garden rules', '7. Sheria za walled garden'),
+                  'generate': ('Generate walled garden rules', 'Tengeneza sheria za walled garden'),
+                  'domainsHint': ('Only these domains are reachable before login — never a wildcard:',
+                                  'Ni vikoa hivi tu vinavyofikika kabla ya kuingia — kamwe si wildcard:'),
+                  'redirect': ('Hotspot login redirect (use as the walled-garden login URL)',
+                               'Uelekezaji wa kuingia kwenye hotspot (tumia kama URL ya kuingia ya walled '
+                               'garden)')},
+ 'test': {'heading': ('8. Connectivity test', '8. Jaribio la muunganisho'),
+          'hint': ('Once the router has the WireGuard config applied and the tunnel is up on the Network '
+                   'VPS, test that the Network Agent can reach it.',
+                   'Baada ya ruta kupokea usanidi wa WireGuard na handaki kuwaka kwenye Network VPS, jaribu '
+                   'kama Network Agent inaweza kuifikia.'),
+          'run': ('Test connection', 'Jaribu muunganisho'),
+          'reachable': ('Reachable ({latency} ms)', 'Inafikika ({latency} ms)'),
+          'unreachable': ('Not reachable yet', 'Bado haifikiki'),
+          'unreachableDetail': ('Not reachable yet: {detail}', 'Bado haifikiki: {detail}')},
+ 'save': {'heading': ('9. Save router', '9. Hifadhi ruta'),
+          'body': ('{name} is provisioned. Confirm to mark setup complete.',
+                   '{name} imesanidiwa. Thibitisha ili kukamilisha usanidi.'),
+          'thisRouter': ('This router', 'Ruta hii')},
+ 'copy': {'copy': ('Copy', 'Nakili'), 'copied': ('Copied', 'Imenakiliwa'), 'download': ('Download', 'Pakua')}}
+# end
+
+
+CATALOGUE['gateways']['card'] = {'production': ('Production', 'Uzalishaji'),
+ 'sandbox': ('Sandbox', 'Majaribio (Sandbox)'),
+ 'default': ('Default', 'Chaguo-msingi'),
+ 'disabled': ('Disabled', 'Imezimwa'),
+ 'collections': ('Collections', 'Makusanyo'),
+ 'withdrawals': ('Withdrawals', 'Utoaji'),
+ 'lastVerified': ('Last verified', 'Ilithibitishwa mwisho'),
+ 'enabled': ('Enabled', 'Imewezeshwa'),
+ 'notAvailable': ('Not available', 'Haipatikani'),
+ 'payoutsSupported': ('Supported by provider', 'Inaungwa mkono na mtoa huduma'),
+ 'payoutsProvider': ('Managed by your provider', 'Inasimamiwa na mtoa huduma wako'),
+ 'capabilitiesLabel': ('Capabilities', 'Uwezo'),
+ 'callbackTitle': ('Callback URL — register this with your provider',
+                   'URL ya callback — isajili kwa mtoa huduma wako'),
+ 'copyCallback': ('Copy callback URL', 'Nakili URL ya callback'),
+ 'lastWebhook': ('Last webhook received: {when}', 'Webhook ya mwisho ilipokelewa: {when}'),
+ 'copy': ('Copy', 'Nakili'),
+ 'copied': ('Copied', 'Imenakiliwa'),
+ 'test': ('Test connection', 'Jaribu muunganisho'),
+ 'setDefault': ('Set default', 'Weka chaguo-msingi'),
+ 'replace': ('Replace credentials', 'Badilisha vitambulisho'),
+ 'disable': ('Disable', 'Zima'),
+ 'enable': ('Enable', 'Wezesha'),
+ 'remove': ('Remove', 'Ondoa'),
+ 'capabilities': {'collections': ('Collections', 'Makusanyo'),
+                  'status_check': ('Status checks', 'Ukaguzi wa hali'),
+                  'webhooks': ('Webhooks', 'Webhooks'),
+                  'refunds': ('Refunds', 'Marejesho'),
+                  'payouts': ('Payouts', 'Malipo kwa wateja'),
+                  'balance': ('Balance', 'Salio'),
+                  'mobile_money': ('Mobile money', 'Pesa za simu'),
+                  'card': ('Cards', 'Kadi'),
+                  'bank': ('Bank', 'Benki')}}
+# end
+
+
+CATALOGUE['gateways']['credentials'] = {'optional': (' (optional)', ' (si lazima)'),
+ 'currentHint': ('Current: {hint} — leave blank to keep', 'Sasa: {hint} — acha wazi ili kubaki nayo'),
+ 'notSet': ('Not set', 'Haijawekwa'),
+ 'hide': ('Hide {field}', 'Ficha {field}'),
+ 'show': ('Show {field}', 'Onyesha {field}'),
+ 'connectTitle': ('Connect {name}', 'Unganisha {name}'),
+ 'rotateTitle': ('Replace credentials — {name}', 'Badilisha vitambulisho — {name}'),
+ 'needOne': ('Enter at least one new value to replace.', 'Weka angalau thamani moja mpya ya kubadilisha.'),
+ 'saveError': ("Couldn't save. Please try again.", 'Imeshindwa kuhifadhi. Tafadhali jaribu tena.'),
+ 'rotateDescription': ('Only the fields you fill in are replaced. The gateway must be tested again '
+                       'afterwards.',
+                       'Sehemu utakazojaza pekee ndizo zitabadilishwa. Lango lazima lijaribiwe tena '
+                       'baadaye.'),
+ 'displayName': ('Display name', 'Jina la kuonyesha'),
+ 'environment': ('Environment', 'Mazingira'),
+ 'production': ('Production', 'Uzalishaji'),
+ 'sandbox': ('Sandbox', 'Majaribio (Sandbox)'),
+ 'encrypted': ("Credentials are encrypted before they're stored and are never shown again in full. Only the "
+               'last characters of secret values are displayed.',
+               'Vitambulisho husimbwa fiche kabla ya kuhifadhiwa na havionyeshwi tena kikamilifu. Ni herufi '
+               'za mwisho tu za thamani za siri zinazoonyeshwa.'),
+ 'cancel': ('Cancel', 'Ghairi'),
+ 'saveConnect': ('Save & connect', 'Hifadhi na unganisha'),
+ 'replace': ('Replace credentials', 'Badilisha vitambulisho')}
+# end
+
+
 def split(node, index):
     if isinstance(node, tuple):
         return node[index]

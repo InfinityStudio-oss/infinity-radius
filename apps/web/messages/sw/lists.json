@@ -148,5 +148,89 @@
     "description": "Zana za ping, kuwasha upya na kufuatilia ruta kupitia Network Agent.",
     "emptyTitle": "Uchunguzi haujawekwa",
     "emptyBody": "Hii inaunganisha na huduma za Network Agent za kudhibiti ruta, ambazo bado hazijatengenezwa."
+  },
+  "routerWizard": {
+    "title": "Ongeza Ruta",
+    "description": "Sajili kifaa cha MikroTik RouterOS 7: utambulisho, mtandao, WireGuard, RADIUS na usanidi wa hotspot.",
+    "steps": {
+      "identity": "Utambulisho wa ruta",
+      "site": "Eneo la hotspot",
+      "network": "Usanidi wa mtandao",
+      "wireguard": "WireGuard",
+      "radius": "RADIUS",
+      "hotspot": "Usanidi wa hotspot",
+      "walledGarden": "Walled garden",
+      "test": "Jaribio la muunganisho",
+      "save": "Hifadhi ruta"
+    },
+    "errors": {
+      "generic": "Hitilafu imetokea",
+      "nameRequired": "Jina la ruta linahitajika"
+    },
+    "next": "Endelea",
+    "back": "Rudi",
+    "finish": "Maliza",
+    "pasteTerminal": "Bandika kwenye terminal ya RouterOS",
+    "identity": {
+      "heading": "1. Utambulisho wa ruta",
+      "name": "Jina *",
+      "namePlaceholder": "Ruta ya Kariakoo 1",
+      "model": "Modeli",
+      "managementIp": "IP ya usimamizi",
+      "mac": "Anwani ya MAC"
+    },
+    "site": {
+      "heading": "2. Eneo la hotspot",
+      "location": "Eneo",
+      "none": "Bado hakuna eneo",
+      "hint": "Maeneo yanasimamiwa chini ya Mtandao → Maeneo ya Hotspot. Ruta hii itaundwa ukiendelea.",
+      "create": "Unda ruta"
+    },
+    "network": {
+      "heading": "3. Usanidi wa mtandao",
+      "cidr": "Mtandao wa hotspot (CIDR)",
+      "gateway": "IP ya lango",
+      "dns": "Seva za DNS (tenganisha kwa koma)"
+    },
+    "wireguard": {
+      "heading": "4. Usanidi wa WireGuard",
+      "generate": "Tengeneza usanidi wa WireGuard",
+      "warning": "Hii ndiyo mara pekee ufunguo binafsi wa ruta unaonyeshwa — uhifadhi kwa usalama.",
+      "serverPeer": "Ongeza kwenye wg0.conf ya Network VPS"
+    },
+    "radius": {
+      "heading": "5. Usanidi wa RADIUS",
+      "generate": "Tengeneza usanidi wa RADIUS",
+      "warning": "Hii ndiyo mara pekee siri ya pamoja ya RADIUS inaonyeshwa.",
+      "nasClient": "Ongeza kwenye clients.conf ya FreeRADIUS ya VPS"
+    },
+    "hotspot": {
+      "heading": "6. Usanidi wa hotspot / ukurasa wa kuingia",
+      "generate": "Tengeneza usanidi wa hotspot"
+    },
+    "walledGarden": {
+      "heading": "7. Sheria za walled garden",
+      "generate": "Tengeneza sheria za walled garden",
+      "domainsHint": "Ni vikoa hivi tu vinavyofikika kabla ya kuingia — kamwe si wildcard:",
+      "redirect": "Uelekezaji wa kuingia kwenye hotspot (tumia kama URL ya kuingia ya walled garden)"
+    },
+    "test": {
+      "heading": "8. Jaribio la muunganisho",
+      "hint": "Baada ya ruta kupokea usanidi wa WireGuard na handaki kuwaka kwenye Network VPS, jaribu kama Network Agent inaweza kuifikia.",
+      "run": "Jaribu muunganisho",
+      "reachable": "Inafikika ({latency} ms)",
+      "unreachable": "Bado haifikiki",
+      "unreachableDetail": "Bado haifikiki: {detail}"
+    },
+    "save": {
+      "heading": "9. Hifadhi ruta",
+      "body": "{name} imesanidiwa. Thibitisha ili kukamilisha usanidi.",
+      "thisRouter": "Ruta hii"
+    },
+    "copy": {
+      "copy": "Nakili",
+      "copied": "Imenakiliwa",
+      "download": "Pakua"
+    }
   }
 }

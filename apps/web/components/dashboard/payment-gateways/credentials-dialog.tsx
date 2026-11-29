@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, Loader2, Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { ApiClientError, apiMutate } from "@/lib/api-client";
 import { useAccessToken } from "@/lib/hooks/use-access-token";
 import type { CredentialFieldDef, ProviderDef, TenantGateway } from "@/lib/payment-gateways";
@@ -31,6 +32,7 @@ function SecureCredentialField({
   onChange: (value: string) => void;
   currentHint?: string;
 }) {
+  const t = useTranslations("gateways.credentials");
   const [visible, setVisible] = useState(false);
   const id = `cred-${field.key}`;
   const rotating = currentHint !== undefined;
@@ -40,7 +42,7 @@ function SecureCredentialField({
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-on-surface text-sm font-medium">
         {field.label}
-        {!field.required && <span className="text-on-surface-variant font-normal"> (optional)</span>}
+        {!field.required && <span className="text-on-surface-variant font-normal">{t("optional")}</span>}
       </label>
       <div className="relative">
         <input
@@ -57,14 +59,14 @@ function SecureCredentialField({
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
-          placeholder={rotating ? (currentHint ? `Current: ${currentHint} — leave blank to keep` : "Not set") : ""}
+          placeholder={rotating ? (currentHint ? t("currentHint", { hint: currentHint }) : t("notSet")) : ""}
           className={field.secret ? `${INPUT} pr-10` : INPUT}
         />
         {field.secret && (
           <button
             type="button"
             onClick={() => setVisible((v) => !v)}
-            aria-label={visible ? `Hide ${field.label}` : `Show ${field.label}`}
+            aria-label={visible ? t("hide", { field: field.label }) : t("show", { field: field.label })}
             aria-pressed={visible}
             className="text-on-surface-variant absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
           >
@@ -78,6 +80,7 @@ function SecureCredentialField({
 }
 
 export function CredentialsDialog({ mode, onClose, onSaved }: CredentialsDialogProps) {
+  const t = useTranslations("gateways.credentials");
   const { token } = useAccessToken();
   const [values, setValues] = useState<Record<string, string>>({});
   const [displayName, setDisplayName] = useState("");
@@ -97,7 +100,9 @@ export function CredentialsDialog({ mode, onClose, onSaved }: CredentialsDialogP
 
   const fields = mode.kind === "connect" ? mode.provider.credential_fields : mode.gateway.credential_fields;
   const title =
-    mode.kind === "connect" ? `Connect ${mode.provider.name}` : `Replace credentials — ${mode.gateway.display_name}`;
+    mode.kind === "connect"
+      ? t("connectTitle", { name: mode.provider.name })
+      : t("rotateTitle", { name: mode.gateway.display_name });
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -110,7 +115,7 @@ export function CredentialsDialog({ mode, onClose, onSaved }: CredentialsDialogP
         .filter(([, v]) => v.length > 0),
     );
     if (mode.kind === "rotate" && Object.keys(entered).length === 0) {
-      setError("Enter at least one new value to replace.");
+      setError(t("needOne"));
       return;
     }
 
@@ -138,7 +143,7 @@ export function CredentialsDialog({ mode, onClose, onSaved }: CredentialsDialogP
       onSaved();
       onClose();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Couldn't save. Please try again.");
+      setError(err instanceof ApiClientError ? err.message : t("saveError"));
     } finally {
       setSaving(false);
     }
@@ -151,7 +156,7 @@ export function CredentialsDialog({ mode, onClose, onSaved }: CredentialsDialogP
       description={
         mode.kind === "connect"
           ? mode.provider.description
-          : "Only the fields you fill in are replaced. The gateway must be tested again afterwards."
+          : t("rotateDescription")
       }
       onClose={close}
     >
@@ -160,7 +165,7 @@ export function CredentialsDialog({ mode, onClose, onSaved }: CredentialsDialogP
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="gateway-name" className="text-on-surface text-sm font-medium">
-                Display name
+                {t("displayName")}
               </label>
               <input
                 id="gateway-name"
@@ -173,7 +178,7 @@ export function CredentialsDialog({ mode, onClose, onSaved }: CredentialsDialogP
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="gateway-env" className="text-on-surface text-sm font-medium">
-                Environment
+                {t("environment")}
               </label>
               <select
                 id="gateway-env"
@@ -183,7 +188,7 @@ export function CredentialsDialog({ mode, onClose, onSaved }: CredentialsDialogP
               >
                 {mode.provider.environments.map((env) => (
                   <option key={env} value={env}>
-                    {env === "production" ? "Production" : "Sandbox"}
+                    {env === "production" ? t("production") : t("sandbox")}
                   </option>
                 ))}
               </select>
@@ -203,8 +208,7 @@ export function CredentialsDialog({ mode, onClose, onSaved }: CredentialsDialogP
 
         <p className="text-on-surface-variant flex items-start gap-2 text-xs">
           <Lock size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-          Credentials are encrypted before they&apos;re stored and are never shown again in full. Only
-          the last characters of secret values are displayed.
+          {t("encrypted")}
         </p>
 
         {error && (
@@ -219,7 +223,7 @@ export function CredentialsDialog({ mode, onClose, onSaved }: CredentialsDialogP
             onClick={close}
             className="border-outline-variant text-on-surface rounded-lg border px-4 py-2 text-sm font-semibold"
           >
-            Cancel
+            {t("cancel")}
           </button>
           <button
             type="submit"
@@ -227,7 +231,7 @@ export function CredentialsDialog({ mode, onClose, onSaved }: CredentialsDialogP
             className="bg-primary text-on-primary inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60"
           >
             {saving && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
-            {mode.kind === "connect" ? "Save & connect" : "Replace credentials"}
+            {mode.kind === "connect" ? t("saveConnect") : t("replace")}
           </button>
         </div>
       </form>

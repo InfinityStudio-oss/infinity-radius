@@ -104,6 +104,7 @@ export function InfinityBillingGatewayCard({
 }
 
 function CopyButton({ value, label }: { value: string; label: string }) {
+  const t = useTranslations("gateways.card");
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -118,7 +119,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
       }}
     >
       {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-      {copied ? "Copied" : "Copy"}
+      {copied ? t("copied") : t("copy")}
     </button>
   );
 }
@@ -142,12 +143,13 @@ export function TenantGatewayCard({
   busyAction: string | null;
   actions: GatewayCardActions;
 }) {
+  const t = useTranslations("gateways.card");
   const statusLabel = useStatusLabel();
   const status = GATEWAY_STATUS[gateway.status] ?? GATEWAY_STATUS.unverified;
   const hints = gateway.credential_fields.filter((f) => gateway.credential_hints[f.key]);
   const withdrawals = gateway.capabilities.includes("payouts")
-    ? "Supported by provider"
-    : "Managed by your provider";
+    ? t("payoutsSupported")
+    : t("payoutsProvider");
 
   return (
     <article aria-label={gateway.display_name} className={CARD}>
@@ -155,24 +157,24 @@ export function TenantGatewayCard({
         <div>
           <h3 className="text-on-surface font-semibold">{gateway.display_name}</h3>
           <p className="text-on-surface-variant text-xs">
-            {gateway.provider_name} · {gateway.environment === "production" ? "Production" : "Sandbox"}
+            {gateway.provider_name} · {gateway.environment === "production" ? t("production") : t("sandbox")}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {gateway.is_default && (
             <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/10 px-2.5 py-1 text-xs font-semibold text-cyan-600">
-              <Star size={12} aria-hidden="true" /> Default
+              <Star size={12} aria-hidden="true" /> {t("default")}
             </span>
           )}
-          {!gateway.is_enabled && <StatusBadge variant="neutral" label="Disabled" />}
+          {!gateway.is_enabled && <StatusBadge variant="neutral" label={t("disabled")} />}
           <StatusBadge variant={status.variant} label={statusLabel("gateway", gateway.status)} />
         </div>
       </div>
 
       <dl className="divide-outline-variant/40 mt-4 divide-y">
-        <Row label="Collections">{gateway.can_collect ? "Enabled" : "Not available"}</Row>
-        <Row label="Withdrawals">{withdrawals}</Row>
-        <Row label="Last verified">{formatDateTime(gateway.last_verified_at)}</Row>
+        <Row label={t("collections")}>{gateway.can_collect ? t("enabled") : t("notAvailable")}</Row>
+        <Row label={t("withdrawals")}>{withdrawals}</Row>
+        <Row label={t("lastVerified")}>{formatDateTime(gateway.last_verified_at)}</Row>
         {hints.map((field) => (
           <Row key={field.key} label={field.label}>
             <span className="font-mono text-xs">{gateway.credential_hints[field.key]}</span>
@@ -181,10 +183,10 @@ export function TenantGatewayCard({
       </dl>
 
       {gateway.capabilities.length > 0 && (
-        <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Capabilities">
+        <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={t("capabilitiesLabel")}>
           {gateway.capabilities.map((c) => (
             <li key={c} className="bg-surface-container-high text-on-surface-variant rounded-full px-2 py-0.5 text-[11px]">
-              {CAPABILITY_LABEL[c] ?? c}
+              {t.has(`capabilities.${c}`) ? t(`capabilities.${c}`) : (CAPABILITY_LABEL[c] ?? c)}
             </li>
           ))}
         </ul>
@@ -193,16 +195,16 @@ export function TenantGatewayCard({
       {gateway.webhook_url && (
         <div className="bg-surface-container mt-4 rounded-xl p-3">
           <p className="text-on-surface flex items-center gap-1.5 text-xs font-semibold">
-            <Webhook size={14} aria-hidden="true" /> Callback URL — register this with your provider
+            <Webhook size={14} aria-hidden="true" /> {t("callbackTitle")}
           </p>
           <div className="mt-2 flex items-center gap-2">
             <code className="text-on-surface-variant min-w-0 flex-1 truncate text-xs" title={gateway.webhook_url}>
               {gateway.webhook_url}
             </code>
-            <CopyButton value={gateway.webhook_url} label="Copy callback URL" />
+            <CopyButton value={gateway.webhook_url} label={t("copyCallback")} />
           </div>
           <p className="text-on-surface-variant mt-2 text-xs">
-            Last webhook received: {formatDateTime(gateway.last_webhook_at)}
+            {t("lastWebhook", { when: formatDateTime(gateway.last_webhook_at) })}
           </p>
         </div>
       )}
@@ -215,19 +217,19 @@ export function TenantGatewayCard({
             ) : (
               <PlugZap size={14} aria-hidden="true" />
             )}
-            Test connection
+            {t("test")}
           </button>
           {gateway.can_collect && !gateway.is_default && (
             <button type="button" className={ACTION} onClick={actions.onSetDefault} disabled={busyAction !== null}>
-              <Star size={14} aria-hidden="true" /> Set default
+              <Star size={14} aria-hidden="true" /> {t("setDefault")}
             </button>
           )}
           <button type="button" className={ACTION} onClick={actions.onRotate} disabled={busyAction !== null}>
-            <KeyRound size={14} aria-hidden="true" /> Replace credentials
+            <KeyRound size={14} aria-hidden="true" /> {t("replace")}
           </button>
           {!gateway.is_default && (
             <button type="button" className={ACTION} onClick={actions.onToggleEnabled} disabled={busyAction !== null}>
-              <Power size={14} aria-hidden="true" /> {gateway.is_enabled ? "Disable" : "Enable"}
+              <Power size={14} aria-hidden="true" /> {gateway.is_enabled ? t("disable") : t("enable")}
             </button>
           )}
           {!gateway.is_default && (
@@ -237,7 +239,7 @@ export function TenantGatewayCard({
               onClick={actions.onRemove}
               disabled={busyAction !== null}
             >
-              <Trash2 size={14} aria-hidden="true" /> Remove
+              <Trash2 size={14} aria-hidden="true" /> {t("remove")}
             </button>
           )}
         </div>

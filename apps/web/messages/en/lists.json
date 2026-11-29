@@ -148,5 +148,89 @@
     "description": "Ping, reboot, and trace tools reaching routers through the Network Agent.",
     "emptyTitle": "Diagnostics not configured",
     "emptyBody": "This connects to the Network Agent's router-control endpoints, which are not implemented yet."
+  },
+  "routerWizard": {
+    "title": "Add Router",
+    "description": "Onboard a MikroTik RouterOS 7 device: identity, network, WireGuard, RADIUS, and hotspot configuration.",
+    "steps": {
+      "identity": "Router identity",
+      "site": "Hotspot site",
+      "network": "Network config",
+      "wireguard": "WireGuard",
+      "radius": "RADIUS",
+      "hotspot": "Hotspot config",
+      "walledGarden": "Walled garden",
+      "test": "Connectivity test",
+      "save": "Save router"
+    },
+    "errors": {
+      "generic": "Something went wrong",
+      "nameRequired": "Router name is required"
+    },
+    "next": "Next",
+    "back": "Back",
+    "finish": "Finish",
+    "pasteTerminal": "Paste into RouterOS terminal",
+    "identity": {
+      "heading": "1. Router identity",
+      "name": "Name *",
+      "namePlaceholder": "Kariakoo Router 1",
+      "model": "Model",
+      "managementIp": "Management IP",
+      "mac": "MAC address"
+    },
+    "site": {
+      "heading": "2. Hotspot site/location",
+      "location": "Location",
+      "none": "No location yet",
+      "hint": "Locations are managed under Network → Hotspot Sites. This router is created once you continue.",
+      "create": "Create router"
+    },
+    "network": {
+      "heading": "3. Network configuration",
+      "cidr": "Hotspot network (CIDR)",
+      "gateway": "Gateway IP",
+      "dns": "DNS servers (comma-separated)"
+    },
+    "wireguard": {
+      "heading": "4. WireGuard configuration",
+      "generate": "Generate WireGuard config",
+      "warning": "This is the only time the router's private key is shown — store it securely.",
+      "serverPeer": "Append to the Network VPS's wg0.conf"
+    },
+    "radius": {
+      "heading": "5. RADIUS configuration",
+      "generate": "Generate RADIUS config",
+      "warning": "This is the only time the RADIUS shared secret is shown.",
+      "nasClient": "Add to the VPS's FreeRADIUS clients.conf"
+    },
+    "hotspot": {
+      "heading": "6. Hotspot / captive portal configuration",
+      "generate": "Generate hotspot config"
+    },
+    "walledGarden": {
+      "heading": "7. Walled garden rules",
+      "generate": "Generate walled garden rules",
+      "domainsHint": "Only these domains are reachable before login — never a wildcard:",
+      "redirect": "Hotspot login redirect (use as the walled-garden login URL)"
+    },
+    "test": {
+      "heading": "8. Connectivity test",
+      "hint": "Once the router has the WireGuard config applied and the tunnel is up on the Network VPS, test that the Network Agent can reach it.",
+      "run": "Test connection",
+      "reachable": "Reachable ({latency} ms)",
+      "unreachable": "Not reachable yet",
+      "unreachableDetail": "Not reachable yet: {detail}"
+    },
+    "save": {
+      "heading": "9. Save router",
+      "body": "{name} is provisioned. Confirm to mark setup complete.",
+      "thisRouter": "This router"
+    },
+    "copy": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "download": "Download"
+    }
   }
 }

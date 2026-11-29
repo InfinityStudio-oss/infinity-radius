@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy, Download } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export interface CopyBlockProps {
   label: string;
@@ -22,6 +23,7 @@ export interface CopyBlockProps {
  * round trip.
  */
 export function CopyBlock({ label, code, filename, warning }: CopyBlockProps) {
+  const t = useTranslations("lists.routerWizard.copy");
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -59,7 +61,7 @@ export function CopyBlock({ label, code, filename, warning }: CopyBlockProps) {
             className="text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors"
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
-            {copied ? "Copied" : "Copy"}
+            {copied ? t("copied") : t("copy")}
           </button>
           {filename && (
             <button
@@ -68,7 +70,7 @@ export function CopyBlock({ label, code, filename, warning }: CopyBlockProps) {
               className="text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors"
             >
               <Download size={14} />
-              Download
+              {t("download")}
             </button>
           )}
         </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Check, ChevronRight, Loader2 } from "lucide-react";
 import { PageHeader } from "@infinity-radius/ui";
 import { apiFetch, apiMutate, ApiClientError } from "@/lib/api-client";
@@ -20,16 +21,16 @@ import type {
   WireGuardConfigResult,
 } from "@/components/dashboard/router-wizard/types";
 
-const STEP_LABELS = [
-  "Router identity",
-  "Hotspot site",
-  "Network config",
-  "WireGuard",
-  "RADIUS",
-  "Hotspot config",
-  "Walled garden",
-  "Connectivity test",
-  "Save router",
+const STEP_KEYS = [
+  "identity",
+  "site",
+  "network",
+  "wireguard",
+  "radius",
+  "hotspot",
+  "walledGarden",
+  "test",
+  "save",
 ] as const;
 
 const inputClass =
@@ -42,6 +43,7 @@ const secondaryButtonClass =
 
 export default function AddRouterWizardPage() {
   const router = useRouter();
+  const t = useTranslations("lists.routerWizard");
   const { token, ready } = useAccessToken();
 
   const [step, setStep] = useState(1);
@@ -86,12 +88,12 @@ export default function AddRouterWizardPage() {
   }, [ready, token]);
 
   function handleError(err: unknown) {
-    setError(err instanceof ApiClientError ? err.message : "Something went wrong");
+    setError(err instanceof ApiClientError ? err.message : t("errors.generic"));
   }
 
   async function submitIdentityAndLocation() {
     if (!name.trim()) {
-      setError("Router name is required");
+      setError(t("errors.nameRequired"));
       return;
     }
     setSubmitting(true);
@@ -256,18 +258,18 @@ export default function AddRouterWizardPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Add Router"
-        description="Onboard a MikroTik RouterOS 7 device: identity, network, WireGuard, RADIUS, and hotspot configuration."
+        title={t("title")}
+        description={t("description")}
       />
 
       <ol className="flex flex-wrap gap-2">
-        {STEP_LABELS.map((label, index) => {
+        {STEP_KEYS.map((stepKey, index) => {
           const stepNumber = index + 1;
           const isDone = stepNumber < step;
           const isCurrent = stepNumber === step;
           return (
             <li
-              key={label}
+              key={stepKey}
               className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                 isCurrent
                   ? "bg-primary text-on-primary"
@@ -277,7 +279,7 @@ export default function AddRouterWizardPage() {
               }`}
             >
               {isDone ? <Check size={12} /> : stepNumber}
-              {label}
+              {t(`steps.${stepKey}`)}
             </li>
           );
         })}
@@ -292,19 +294,19 @@ export default function AddRouterWizardPage() {
       <div className="bg-surface-container-lowest flex flex-col gap-4 rounded-xl p-6 shadow-sm">
         {step === 1 && (
           <div className="flex flex-col gap-4">
-            <h2 className="text-on-surface text-lg font-semibold">1. Router identity</h2>
+            <h2 className="text-on-surface text-lg font-semibold">{t("identity.heading")}</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-1">
-                <span className={labelClass}>Name *</span>
+                <span className={labelClass}>{t("identity.name")}</span>
                 <input
                   className={inputClass}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Kariakoo Router 1"
+                  placeholder={t("identity.namePlaceholder")}
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className={labelClass}>Model</span>
+                <span className={labelClass}>{t("identity.model")}</span>
                 <input
                   className={inputClass}
                   value={model}
@@ -313,7 +315,7 @@ export default function AddRouterWizardPage() {
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className={labelClass}>Management IP</span>
+                <span className={labelClass}>{t("identity.managementIp")}</span>
                 <input
                   className={inputClass}
                   value={managementIp}
@@ -322,7 +324,7 @@ export default function AddRouterWizardPage() {
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className={labelClass}>MAC address</span>
+                <span className={labelClass}>{t("identity.mac")}</span>
                 <input
                   className={inputClass}
                   value={macAddress}
@@ -337,22 +339,22 @@ export default function AddRouterWizardPage() {
               onClick={() => setStep(2)}
               disabled={!name.trim()}
             >
-              Next <ChevronRight size={16} />
+              {t("next")} <ChevronRight size={16} />
             </button>
           </div>
         )}
 
         {step === 2 && (
           <div className="flex flex-col gap-4">
-            <h2 className="text-on-surface text-lg font-semibold">2. Hotspot site/location</h2>
+            <h2 className="text-on-surface text-lg font-semibold">{t("site.heading")}</h2>
             <label className="flex flex-col gap-1">
-              <span className={labelClass}>Location</span>
+              <span className={labelClass}>{t("site.location")}</span>
               <select
                 className={inputClass}
                 value={locationId}
                 onChange={(e) => setLocationId(e.target.value)}
               >
-                <option value="">No location yet</option>
+                <option value="">{t("site.none")}</option>
                 {locations.map((location) => (
                   <option key={location.id} value={location.id}>
                     {location.name}
@@ -362,12 +364,11 @@ export default function AddRouterWizardPage() {
               </select>
             </label>
             <p className="text-on-surface-variant text-xs">
-              Locations are managed under Network → Hotspot Sites. This router is created once
-              you continue.
+              {t("site.hint")}
             </p>
             <div className="flex justify-between">
               <button type="button" className={secondaryButtonClass} onClick={() => setStep(1)}>
-                Back
+                {t("back")}
               </button>
               <button
                 type="button"
@@ -376,7 +377,7 @@ export default function AddRouterWizardPage() {
                 disabled={submitting}
               >
                 {submitting && <Loader2 size={16} className="animate-spin" />}
-                Create router <ChevronRight size={16} />
+                {t("site.create")} <ChevronRight size={16} />
               </button>
             </div>
           </div>
@@ -384,10 +385,10 @@ export default function AddRouterWizardPage() {
 
         {step === 3 && (
           <div className="flex flex-col gap-4">
-            <h2 className="text-on-surface text-lg font-semibold">3. Network configuration</h2>
+            <h2 className="text-on-surface text-lg font-semibold">{t("network.heading")}</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-1">
-                <span className={labelClass}>Hotspot network (CIDR)</span>
+                <span className={labelClass}>{t("network.cidr")}</span>
                 <input
                   className={inputClass}
                   value={networkCidr}
@@ -395,7 +396,7 @@ export default function AddRouterWizardPage() {
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className={labelClass}>Gateway IP</span>
+                <span className={labelClass}>{t("network.gateway")}</span>
                 <input
                   className={inputClass}
                   value={gatewayIp}
@@ -403,7 +404,7 @@ export default function AddRouterWizardPage() {
                 />
               </label>
               <label className="flex flex-col gap-1 sm:col-span-2">
-                <span className={labelClass}>DNS servers (comma-separated)</span>
+                <span className={labelClass}>{t("network.dns")}</span>
                 <input
                   className={inputClass}
                   value={dnsServers}
@@ -418,14 +419,14 @@ export default function AddRouterWizardPage() {
               disabled={submitting}
             >
               {submitting && <Loader2 size={16} className="animate-spin" />}
-              Next <ChevronRight size={16} />
+              {t("next")} <ChevronRight size={16} />
             </button>
           </div>
         )}
 
         {step === 4 && (
           <div className="flex flex-col gap-4">
-            <h2 className="text-on-surface text-lg font-semibold">4. WireGuard configuration</h2>
+            <h2 className="text-on-surface text-lg font-semibold">{t("wireguard.heading")}</h2>
             {!wireguard ? (
               <button
                 type="button"
@@ -434,18 +435,18 @@ export default function AddRouterWizardPage() {
                 disabled={submitting}
               >
                 {submitting && <Loader2 size={16} className="animate-spin" />}
-                Generate WireGuard config
+                {t("wireguard.generate")}
               </button>
             ) : (
               <>
                 <CopyBlock
-                  label="Paste into RouterOS terminal"
+                  label={t("pasteTerminal")}
                   code={wireguard.router_config_script}
                   filename="wireguard-router.rsc"
-                  warning="This is the only time the router's private key is shown — store it securely."
+                  warning={t("wireguard.warning")}
                 />
                 <CopyBlock
-                  label="Append to the Network VPS's wg0.conf"
+                  label={t("wireguard.serverPeer")}
                   code={wireguard.server_peer_block}
                   filename="wg0-peer-block.conf"
                 />
@@ -454,7 +455,7 @@ export default function AddRouterWizardPage() {
                   className={`${primaryButtonClass} self-end`}
                   onClick={() => setStep(5)}
                 >
-                  Next <ChevronRight size={16} />
+                  {t("next")} <ChevronRight size={16} />
                 </button>
               </>
             )}
@@ -463,7 +464,7 @@ export default function AddRouterWizardPage() {
 
         {step === 5 && (
           <div className="flex flex-col gap-4">
-            <h2 className="text-on-surface text-lg font-semibold">5. RADIUS configuration</h2>
+            <h2 className="text-on-surface text-lg font-semibold">{t("radius.heading")}</h2>
             {!radius ? (
               <button
                 type="button"
@@ -472,18 +473,18 @@ export default function AddRouterWizardPage() {
                 disabled={submitting}
               >
                 {submitting && <Loader2 size={16} className="animate-spin" />}
-                Generate RADIUS config
+                {t("radius.generate")}
               </button>
             ) : (
               <>
                 <CopyBlock
-                  label="Paste into RouterOS terminal"
+                  label={t("pasteTerminal")}
                   code={radius.router_config_script}
                   filename="radius-router.rsc"
-                  warning="This is the only time the RADIUS shared secret is shown."
+                  warning={t("radius.warning")}
                 />
                 <CopyBlock
-                  label="Add to the VPS's FreeRADIUS clients.conf"
+                  label={t("radius.nasClient")}
                   code={radius.nas_client_block}
                   filename="nas-client.conf"
                 />
@@ -492,7 +493,7 @@ export default function AddRouterWizardPage() {
                   className={`${primaryButtonClass} self-end`}
                   onClick={() => setStep(6)}
                 >
-                  Next <ChevronRight size={16} />
+                  {t("next")} <ChevronRight size={16} />
                 </button>
               </>
             )}
@@ -502,7 +503,7 @@ export default function AddRouterWizardPage() {
         {step === 6 && (
           <div className="flex flex-col gap-4">
             <h2 className="text-on-surface text-lg font-semibold">
-              6. Hotspot / captive portal configuration
+              {t("hotspot.heading")}
             </h2>
             {!hotspot ? (
               <button
@@ -512,12 +513,12 @@ export default function AddRouterWizardPage() {
                 disabled={submitting}
               >
                 {submitting && <Loader2 size={16} className="animate-spin" />}
-                Generate hotspot config
+                {t("hotspot.generate")}
               </button>
             ) : (
               <>
                 <CopyBlock
-                  label="Paste into RouterOS terminal"
+                  label={t("pasteTerminal")}
                   code={hotspot.router_config_script}
                   filename="hotspot-router.rsc"
                 />
@@ -526,7 +527,7 @@ export default function AddRouterWizardPage() {
                   className={`${primaryButtonClass} self-end`}
                   onClick={() => setStep(7)}
                 >
-                  Next <ChevronRight size={16} />
+                  {t("next")} <ChevronRight size={16} />
                 </button>
               </>
             )}
@@ -535,7 +536,7 @@ export default function AddRouterWizardPage() {
 
         {step === 7 && (
           <div className="flex flex-col gap-4">
-            <h2 className="text-on-surface text-lg font-semibold">7. Walled garden rules</h2>
+            <h2 className="text-on-surface text-lg font-semibold">{t("walledGarden.heading")}</h2>
             {!walledGarden ? (
               <button
                 type="button"
@@ -544,12 +545,12 @@ export default function AddRouterWizardPage() {
                 disabled={submitting}
               >
                 {submitting && <Loader2 size={16} className="animate-spin" />}
-                Generate walled garden rules
+                {t("walledGarden.generate")}
               </button>
             ) : (
               <>
                 <p className="text-on-surface-variant text-xs">
-                  Only these domains are reachable before login — never a wildcard:
+                  {t("walledGarden.domainsHint")}
                 </p>
                 <ul className="text-on-surface flex flex-wrap gap-2 text-sm">
                   {walledGarden.domains.map((domain) => (
@@ -562,13 +563,13 @@ export default function AddRouterWizardPage() {
                   ))}
                 </ul>
                 <CopyBlock
-                  label="Paste into RouterOS terminal"
+                  label={t("pasteTerminal")}
                   code={walledGarden.router_config_script}
                   filename="walled-garden.rsc"
                 />
                 {publicToken && (
                   <CopyBlock
-                    label="Hotspot login redirect (use as the walled-garden login URL)"
+                    label={t("walledGarden.redirect")}
                     code={publicToken.example_redirect_url}
                   />
                 )}
@@ -577,7 +578,7 @@ export default function AddRouterWizardPage() {
                   className={`${primaryButtonClass} self-end`}
                   onClick={() => setStep(8)}
                 >
-                  Next <ChevronRight size={16} />
+                  {t("next")} <ChevronRight size={16} />
                 </button>
               </>
             )}
@@ -586,10 +587,9 @@ export default function AddRouterWizardPage() {
 
         {step === 8 && (
           <div className="flex flex-col gap-4">
-            <h2 className="text-on-surface text-lg font-semibold">8. Connectivity test</h2>
+            <h2 className="text-on-surface text-lg font-semibold">{t("test.heading")}</h2>
             <p className="text-on-surface-variant text-xs">
-              Once the router has the WireGuard config applied and the tunnel is up on the
-              Network VPS, test that the Network Agent can reach it.
+              {t("test.hint")}
             </p>
             <button
               type="button"
@@ -598,7 +598,7 @@ export default function AddRouterWizardPage() {
               disabled={submitting}
             >
               {submitting && <Loader2 size={16} className="animate-spin" />}
-              Test connection
+              {t("test.run")}
             </button>
             {testResult && (
               <div
@@ -609,8 +609,10 @@ export default function AddRouterWizardPage() {
                 }`}
               >
                 {testResult.reachable
-                  ? `Reachable (${testResult.latency_ms ?? "?"} ms)`
-                  : `Not reachable yet${testResult.detail ? `: ${testResult.detail}` : ""}`}
+                  ? t("test.reachable", { latency: String(testResult.latency_ms ?? "?") })
+                  : testResult.detail
+                    ? t("test.unreachableDetail", { detail: testResult.detail })
+                    : t("test.unreachable")}
               </div>
             )}
             <button
@@ -618,16 +620,16 @@ export default function AddRouterWizardPage() {
               className={`${primaryButtonClass} self-end`}
               onClick={() => setStep(9)}
             >
-              Next <ChevronRight size={16} />
+              {t("next")} <ChevronRight size={16} />
             </button>
           </div>
         )}
 
         {step === 9 && (
           <div className="flex flex-col gap-4">
-            <h2 className="text-on-surface text-lg font-semibold">9. Save router</h2>
+            <h2 className="text-on-surface text-lg font-semibold">{t("save.heading")}</h2>
             <p className="text-on-surface-variant text-sm">
-              {router_?.name ?? "This router"} is provisioned. Confirm to mark setup complete.
+              {t("save.body", { name: router_?.name ?? t("save.thisRouter") })}
             </p>
             <button
               type="button"
@@ -636,7 +638,7 @@ export default function AddRouterWizardPage() {
               disabled={submitting}
             >
               {submitting && <Loader2 size={16} className="animate-spin" />}
-              Finish
+              {t("finish")}
             </button>
           </div>
         )}
