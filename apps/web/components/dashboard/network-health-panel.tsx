@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Router as RouterIcon } from "lucide-react";
 import {
   DashboardListSkeleton,
@@ -46,6 +48,7 @@ function formatLastSeen(iso: string | null): string | null {
  * actually exists (none yet — see GET /api/v1/routers/health) rendered
  * honestly as "Unavailable" rather than invented. */
 export function NetworkHealthPanel() {
+  const t = useTranslations("dashboard.widgets");
   const { state, data, error, refetch } =
     useApiQuery<RouterHealthResponse>("/api/v1/routers/health");
 
@@ -54,7 +57,7 @@ export function NetworkHealthPanel() {
   if (state === "error" || !data) {
     return (
       <ErrorState
-        title="Router health unavailable"
+        title={t("healthError")}
         description={error?.message}
         onRetry={refetch}
       />
@@ -66,8 +69,8 @@ export function NetworkHealthPanel() {
     return (
       <EmptyState
         icon={<RouterIcon size={24} />}
-        title="No routers configured"
-        description="Add a router to see live gateway status here."
+        title={t("noRouters")}
+        description={t("noRoutersBody")}
       />
     );
   }
@@ -80,11 +83,11 @@ export function NetworkHealthPanel() {
           name={router.name}
           status={router.status as RouterStatus}
           stats={[
-            { label: "Active Users", value: router.active_users },
-            { label: "Latency", value: router.latency_ms !== null ? `${router.latency_ms}ms` : null },
-            { label: "CPU Load", value: router.cpu_load_pct !== null ? `${router.cpu_load_pct}%` : null },
-            { label: "Uptime", value: formatUptime(router.uptime_seconds) },
-            { label: "Last Seen", value: formatLastSeen(router.last_seen_at) },
+            { label: t("activeUsers"), value: router.active_users },
+            { label: t("latency"), value: router.latency_ms !== null ? `${router.latency_ms}ms` : null },
+            { label: t("cpuLoad"), value: router.cpu_load_pct !== null ? `${router.cpu_load_pct}%` : null },
+            { label: t("uptime"), value: formatUptime(router.uptime_seconds) },
+            { label: t("lastSeen"), value: formatLastSeen(router.last_seen_at) },
           ]}
         />
       ))}

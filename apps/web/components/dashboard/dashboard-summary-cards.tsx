@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Coins, Router, ShieldAlert, Ticket, Wallet, Wifi } from "lucide-react";
 import { DashboardMetricCard, DashboardMetricGridSkeleton, ErrorState } from "@infinity-radius/ui";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
@@ -23,6 +25,7 @@ interface DashboardSummaryResponse {
  * Every value is a real COUNT()/SUM() against this tenant's own rows;
  * 0 is a legitimate, honestly-rendered answer on an empty tenant. */
 export function DashboardSummaryCards() {
+  const t = useTranslations("dashboard.cards");
   const { state, data, error, refetch } =
     useApiQuery<DashboardSummaryResponse>("/api/v1/dashboard/summary");
 
@@ -31,7 +34,7 @@ export function DashboardSummaryCards() {
   if (state === "error" || !data) {
     return (
       <ErrorState
-        title="Unable to load dashboard metrics"
+        title={t("loadError")}
         description={error?.message}
         onRetry={refetch}
       />
@@ -44,66 +47,66 @@ export function DashboardSummaryCards() {
   return (
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
       <DashboardMetricCard
-        label="Online Users"
+        label={t("onlineUsers")}
         icon={<Wifi size={14} />}
         accent="secondary"
         status="ok"
         value={summary.online_users}
-        caption="Active sessions now"
+        caption={t("onlineUsersCaption")}
         className={cardClassName}
         compact
       />
       <DashboardMetricCard
-        label="Today's Collections"
+        label={t("todaysCollections")}
         icon={<Coins size={14} />}
         accent="primary"
         status="ok"
         format="money"
         value={summary.today_collections_tzs}
-        caption="Since midnight, Dar es Salaam time"
+        caption={t("todaysCollectionsCaption")}
         className={cardClassName}
         compact
       />
       <DashboardMetricCard
-        label="Active Vouchers"
+        label={t("activeVouchers")}
         icon={<Ticket size={14} />}
         accent="tertiary"
         status="ok"
         value={summary.active_vouchers}
-        caption="Unused & redeemable"
+        caption={t("activeVouchersCaption")}
         className={cardClassName}
         compact
       />
       <DashboardMetricCard
-        label="Routers Online"
+        label={t("routersOnline")}
         icon={<Router size={14} />}
         accent="secondary"
         status="ok"
         format="raw"
         value={`${summary.routers_online} / ${summary.routers_total}`}
-        caption="Of routers configured"
+        caption={t("routersOnlineCaption")}
         progress={summary.routers_total > 0 ? summary.routers_online / summary.routers_total : 0}
         className={cardClassName}
         compact
       />
       <DashboardMetricCard
-        label="Failed Transactions"
+        label={t("failedTransactions")}
         icon={<ShieldAlert size={14} />}
         accent="danger"
         status="ok"
         value={summary.failed_transactions}
-        caption="Today"
+        caption={t("failedTransactionsCaption")}
         className={cardClassName}
         compact
       />
       <DashboardMetricCard
-        label="Available Wallet Balance"
+        label={t("walletBalance")}
         icon={<Wallet size={14} />}
         accent="primary"
         status="ok"
         format="money"
         value={summary.available_wallet_balance_tzs}
-        caption="Withdrawable now"
+        caption={t("walletBalanceCaption")}
         className={cardClassName}
         compact
       />

@@ -1,5 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useStatusLabel } from "@/lib/use-status-label";
+
 import { Receipt } from "lucide-react";
 import { DataTable, MoneyDisplay, StatusBadge, type StatusVariant } from "@infinity-radius/ui";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
@@ -28,6 +31,8 @@ const STATUS_VARIANT: Record<string, StatusVariant> = {
  * GET /api/v1/payments (already tenant-scoped, already sorted newest
  * first by BaseRepository's default_sort). */
 export function RecentTransactionsTable() {
+  const t = useTranslations("dashboard.widgets");
+  const statusLabel = useStatusLabel();
   const { state, data, error, refetch } = useApiQuery<TransactionListResponse>(
     "/api/v1/payments?page_size=5",
   );
@@ -38,24 +43,24 @@ export function RecentTransactionsTable() {
   return (
     <DataTable
       columns={[
-        { key: "reference", header: "Reference" },
-        { key: "channel", header: "Channel", render: (row) => row.channel ?? "—" },
+        { key: "reference", header: t("reference") },
+        { key: "channel", header: t("channel"), render: (row) => row.channel ?? "—" },
         {
           key: "amount",
-          header: "Amount",
+          header: t("amount"),
           align: "right",
           render: (row) => <MoneyDisplay amount={row.amount} />,
         },
         {
           key: "status",
-          header: "Status",
+          header: t("status"),
           render: (row) => (
-            <StatusBadge variant={STATUS_VARIANT[row.status] ?? "neutral"} label={row.status} />
+            <StatusBadge variant={STATUS_VARIANT[row.status] ?? "neutral"} label={statusLabel("collection", row.status)} />
           ),
         },
         {
           key: "created_at",
-          header: "Date",
+          header: t("date"),
           align: "right",
           render: (row) =>
             new Date(row.created_at).toLocaleString("en-TZ", {
@@ -69,11 +74,11 @@ export function RecentTransactionsTable() {
       state={tableState}
       emptyState={{
         icon: <Receipt size={24} />,
-        title: "No transactions yet",
-        description: "Completed and failed payments will appear here.",
+        title: t("txEmpty"),
+        description: t("txEmptyBody"),
       }}
       errorState={{
-        title: "Unable to load transactions",
+        title: t("txError"),
         description: error?.message,
         onRetry: refetch,
       }}

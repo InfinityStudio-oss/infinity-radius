@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { DashboardChartSkeleton, EmptyChartState, ErrorState } from "@infinity-radius/ui";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
@@ -38,6 +40,7 @@ function SessionTooltip({
  * integration writes real user_sessions rows; renders EmptyChartState
  * rather than a fabricated bar series in the meantime. */
 export function SessionTrendChart() {
+  const t = useTranslations("dashboard.widgets");
   const { state, data, error, refetch } =
     useApiQuery<SessionTrendResponse>("/api/v1/dashboard/session-trend");
 
@@ -46,7 +49,7 @@ export function SessionTrendChart() {
   if (state === "error" || !data) {
     return (
       <ErrorState
-        title="Unable to load session activity"
+        title={t("sessionsError")}
         description={error?.message}
         onRetry={refetch}
         className="h-60"
@@ -56,7 +59,7 @@ export function SessionTrendChart() {
 
   const points = data.data;
   if (points.length === 0) {
-    return <EmptyChartState title="No activity recorded yet" />;
+    return <EmptyChartState title={t("sessionsEmpty")} />;
   }
 
   const chartData = points.map((point) => ({ date: point.date.slice(5), count: point.session_count }));

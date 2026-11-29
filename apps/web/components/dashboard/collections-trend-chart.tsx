@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import {
   Area,
   AreaChart,
@@ -59,6 +61,7 @@ export interface CollectionsTrendChartProps {
 export function CollectionsTrendChart({
   path = "/api/v1/dashboard/collections-trend",
 }: CollectionsTrendChartProps) {
+  const t = useTranslations("dashboard.widgets");
   const { state, data, error, refetch } = useApiQuery<CollectionsTrendResponse>(path);
 
   if (state === "loading") return <DashboardChartSkeleton />;
@@ -66,7 +69,7 @@ export function CollectionsTrendChart({
   if (state === "error" || !data) {
     return (
       <ErrorState
-        title="Unable to load collections trend"
+        title={t("collectionsError")}
         description={error?.message}
         onRetry={refetch}
         className="h-60"
@@ -78,8 +81,8 @@ export function CollectionsTrendChart({
   if (points.length === 0) {
     return (
       <EmptyChartState
-        title="No collections recorded yet"
-        description="Once customers pay for packages, daily totals will appear here."
+        title={t("collectionsEmpty")}
+        description={t("collectionsEmptyBody")}
       />
     );
   }
