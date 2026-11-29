@@ -1233,6 +1233,308 @@ CATALOGUE['gateways']['credentials'] = {'optional': (' (optional)', ' (si lazima
 # end
 
 
+CATALOGUE['status']['tenant'] = {'PENDING_VERIFICATION': ('Pending verification', 'Inasubiri uthibitisho'),
+ 'ACTIVE': ('Active', 'Hai'),
+ 'MORE_INFORMATION_REQUIRED': ('More information required', 'Taarifa zaidi zinahitajika'),
+ 'REJECTED': ('Rejected', 'Imekataliwa'),
+ 'SUSPENDED': ('Suspended', 'Imesimamishwa'),
+ 'EMAIL_VERIFICATION_PENDING': ('Email verification pending', 'Inasubiri uthibitisho wa barua pepe')}
+# end
+
+
+CATALOGUE['admin']['overview'] = {'title': ('Command Center', 'Kituo cha Amri'),
+ 'description': ('Monitor tenant activity, network infrastructure, RADIUS sessions, collections and '
+                 'settlement operations across the Infinity Billing platform.',
+                 'Fuatilia shughuli za wateja wa jukwaa, miundombinu ya mtandao, vikao vya RADIUS, makusanyo '
+                 'na malipo kote kwenye jukwaa la Infinity Billing.'),
+ 'trends': ('Platform Trends', 'Mwenendo wa Jukwaa'),
+ 'pendingPayouts': ('Pending Payouts', 'Malipo Yanayosubiri'),
+ 'pendingPayoutsDescription': ('Withdrawals awaiting maker-checker approval.',
+                               'Maombi ya utoaji yanayosubiri idhini ya mwandaaji na mthibitishaji.'),
+ 'activity': ('Recent Platform Activity', 'Shughuli za Hivi Karibuni za Jukwaa'),
+ 'activityDescription': ('Immutable administrative and operational events across every tenant.',
+                         'Matukio ya kiutawala na kiutendaji yasiyobadilika kwa kila mteja wa jukwaa.')}
+# end
+
+
+CATALOGUE['admin']['summary'] = {'loadError': ('Unable to load platform metrics', 'Imeshindwa kupakia vipimo vya jukwaa'),
+ 'activeTenants': ('Active Tenants', 'Wateja Hai'),
+ 'currentlyActive': ('Currently active', 'Hai kwa sasa'),
+ 'suspendedTenants': ('Suspended Tenants', 'Wateja Waliosimamishwa'),
+ 'currentlySuspended': ('Currently suspended', 'Wamesimamishwa kwa sasa'),
+ 'routerFleet': ('Router Fleet', 'Ruta Zote'),
+ 'provisioned': ('Provisioned platform-wide', 'Zilizosanidiwa kwenye jukwaa lote'),
+ 'onlineRouters': ('Online Routers', 'Ruta Mtandaoni'),
+ 'ofFleet': ('Of the fleet', 'Kati ya ruta zote'),
+ 'radiusSessions': ('RADIUS Active Sessions', 'Vikao Hai vya RADIUS'),
+ 'onlineNow': ('Online now', 'Mtandaoni sasa'),
+ 'collectionsToday': ('Collections Today', 'Makusanyo ya Leo'),
+ 'sinceMidnight': ('Since midnight, Dar es Salaam time', 'Tangu usiku wa manane, saa za Dar es Salaam'),
+ 'pendingPayouts': ('Pending Payouts', 'Malipo Yanayosubiri'),
+ 'awaitingAmount': ('{amount} awaiting approval', '{amount} zinasubiri idhini'),
+ 'awaiting': ('Awaiting approval', 'Zinasubiri idhini'),
+ 'failedWebhooks': ('Failed Webhooks', 'Webhooks Zilizoshindwa'),
+ 'verificationRejected': ('Verification rejected', 'Uthibitisho umekataliwa'),
+ 'reconciliationExceptions': ('Reconciliation Exceptions', 'Tofauti za Ulinganishaji')}
+# end
+
+
+CATALOGUE['admin']['panels'] = {'action': ('Action', 'Kitendo'),
+ 'target': ('Target', 'Lengo'),
+ 'tenant': ('Tenant', 'Mteja'),
+ 'platform': ('Platform', 'Jukwaa'),
+ 'when': ('When', 'Lini'),
+ 'amount': ('Amount', 'Kiasi'),
+ 'status': ('Status', 'Hali'),
+ 'requested': ('Requested', 'Iliombwa'),
+ 'noActivity': ('No activity yet', 'Bado hakuna shughuli'),
+ 'noActivityDescription': ('Administrative and operational events across every tenant will appear here.',
+                           'Matukio ya kiutawala na kiutendaji kwa kila mteja yataonekana hapa.'),
+ 'activityError': ('Unable to load platform activity', 'Imeshindwa kupakia shughuli za jukwaa'),
+ 'noPayouts': ('No pending payouts', 'Hakuna malipo yanayosubiri'),
+ 'noPayoutsDescription': ('Withdrawals awaiting approval across all tenants will appear here.',
+                          'Maombi ya utoaji yanayosubiri idhini kwa wateja wote yataonekana hapa.'),
+ 'payoutsError': ('Unable to load pending payouts', 'Imeshindwa kupakia malipo yanayosubiri'),
+ 'tabCollections': ('Collections', 'Makusanyo'),
+ 'tabGrowth': ('Tenant Growth', 'Ukuaji wa Wateja'),
+ 'collectionsCaption': ('Gross collections across all tenants, last 14 days',
+                        'Jumla ya makusanyo kwa wateja wote, siku 14 zilizopita'),
+ 'growthCaption': ('New tenants onboarded, last 30 days', 'Wateja wapya waliojiunga, siku 30 zilizopita'),
+ 'growthError': ('Unable to load tenant growth', 'Imeshindwa kupakia ukuaji wa wateja'),
+ 'noGrowth': ('No tenant growth recorded yet', 'Bado hakuna ukuaji wa wateja uliorekodiwa'),
+ 'noGrowthDescription': ('New tenant sign-ups will appear here as they onboard.',
+                         'Usajili wa wateja wapya utaonekana hapa wanapojiunga.'),
+ 'newTenants': ('{count, plural, one {# new tenant} other {# new tenants}}',
+                '{count, plural, one {mteja mpya #} other {wateja wapya #}}')}
+# end
+
+
+CATALOGUE['admin']['systemHealth'] = {'title': ('System Health', 'Afya ya Mfumo'),
+ 'description': ('Live status of every platform subsystem.', 'Hali ya sasa ya kila mfumo mdogo wa jukwaa.'),
+ 'radius': ('RADIUS Cluster', 'Kundi la RADIUS'),
+ 'agents': ('Network Agents', 'Network Agents'),
+ 'database': ('Database', 'Hifadhidata'),
+ 'gateway': ('Payment Gateway', 'Lango la Malipo')}
+# end
+
+
+CATALOGUE['admin']['modules'] = {'payments': {'title': ('Payments', 'Malipo'),
+              'description': ('Customer payments across every tenant.',
+                              'Malipo ya wateja kwa kila mteja wa jukwaa.')},
+ 'wallets': {'title': ('Wallets', 'Pochi'),
+             'description': ('Tenant wallet balances.', 'Salio la pochi za wateja.')},
+ 'agents': {'title': ('Network Agents', 'Network Agents'),
+            'description': ('Network Agent services connecting the platform to routers.',
+                            'Huduma za Network Agent zinazounganisha jukwaa na ruta.')},
+ 'sites': {'title': ('Hotspot Sites', 'Maeneo ya Hotspot'),
+           'description': ('Hotspot sites across every tenant.',
+                           'Maeneo ya hotspot kwa kila mteja wa jukwaa.')},
+ 'radius': {'title': ('RADIUS', 'RADIUS'),
+            'description': ('RADIUS servers authenticating hotspot customers.',
+                            'Seva za RADIUS zinazothibitisha wateja wa hotspot.')},
+ 'routers': {'title': ('Routers', 'Ruta'),
+             'description': ('MikroTik routers across every tenant.',
+                             'Ruta za MikroTik kwa kila mteja wa jukwaa.')},
+ 'systemLogs': {'title': ('System Logs', 'Kumbukumbu za Mfumo'),
+                'description': ('Infrastructure logs.', 'Kumbukumbu za miundombinu.')},
+ 'support': {'title': ('Support', 'Msaada'),
+             'description': ('Tenant support tickets.', 'Tiketi za msaada za wateja.')},
+ 'tenantPlans': {'title': ('Tenant Plans', 'Mipango ya Wateja'),
+                 'description': ('Infinity Billing subscription plans for tenants.',
+                                 'Mipango ya usajili ya Infinity Billing kwa wateja.')}}
+# end
+
+
+CATALOGUE['admin']['tenants'] = {'title': ('Tenants', 'Wateja wa Jukwaa'),
+ 'description': ('ISP and hotspot providers on the platform.',
+                 'Watoa huduma za intaneti na hotspot kwenye jukwaa.'),
+ 'filters': {'pending': ('Pending Verification', 'Inasubiri Uthibitisho'),
+             'active': ('Active', 'Hai'),
+             'rejected': ('Rejected', 'Wamekataliwa'),
+             'suspended': ('Suspended', 'Wamesimamishwa'),
+             'all': ('All', 'Wote')},
+ 'business': ('Business', 'Biashara'),
+ 'owner': ('Owner', 'Mmiliki'),
+ 'ownerMissing': ('Owner record missing', 'Taarifa za mmiliki hazipo'),
+ 'businessType': ('Business Type', 'Aina ya Biashara'),
+ 'region': ('Region', 'Mkoa'),
+ 'emailVerified': ('Email Verified', 'Barua Pepe Imethibitishwa'),
+ 'submitted': ('Submitted', 'Imewasilishwa'),
+ 'status': ('Status', 'Hali'),
+ 'review': ('Review', 'Kagua'),
+ 'loadError': ('Unable to load tenants', 'Imeshindwa kupakia wateja'),
+ 'empty': ('No tenants found', 'Hakuna wateja waliopatikana'),
+ 'emptyDescription': ('No tenants match this filter yet.',
+                      'Bado hakuna wateja wanaolingana na kichujio hiki.')}
+# end
+
+
+CATALOGUE['admin']['review'] = {'title': ('Tenant Review', 'Ukaguzi wa Mteja'),
+ 'loadError': ('Unable to load tenant', 'Imeshindwa kupakia mteja'),
+ 'loading': ('Loading…', 'Inapakia…'),
+ 'actionFailed': ('Action failed.', 'Kitendo kimeshindwa.'),
+ 'statusLine': ('Status: {status}', 'Hali: {status}'),
+ 'yes': ('Yes', 'Ndiyo'),
+ 'no': ('No', 'Hapana'),
+ 'business': {'title': ('Business Information', 'Taarifa za Biashara'),
+              'tradingName': ('Trading Name', 'Jina la Biashara'),
+              'legalName': ('Legal Name', 'Jina Rasmi'),
+              'type': ('Business Type', 'Aina ya Biashara'),
+              'email': ('Business Email', 'Barua Pepe ya Biashara'),
+              'phone': ('Business Phone', 'Simu ya Biashara')},
+ 'owner': {'title': ('Owner Information', 'Taarifa za Mmiliki'),
+           'missing': ('Owner record missing', 'Taarifa za mmiliki hazipo'),
+           'name': ('Name', 'Jina'),
+           'email': ('Email', 'Barua pepe'),
+           'phone': ('Phone', 'Simu')},
+ 'contact': {'title': ('Authorized Contact', 'Mwakilishi Aliyeidhinishwa'),
+             'none': ('No tenant owner linked', 'Hakuna mmiliki aliyeunganishwa')},
+ 'location': {'title': ('Location', 'Mahali'),
+              'region': ('Region', 'Mkoa'),
+              'district': ('District', 'Wilaya'),
+              'ward': ('Ward', 'Kata'),
+              'street': ('Street / Area', 'Mtaa / Eneo'),
+              'address': ('Address', 'Anwani')},
+ 'licence': {'title': ('TIN & Business Licence', 'TIN na Leseni ya Biashara'),
+             'tin': ('TIN', 'TIN'),
+             'number': ('Business Licence Number', 'Namba ya Leseni ya Biashara')},
+ 'emailStatus': {'title': ('Email Verification Status', 'Hali ya Uthibitisho wa Barua Pepe'),
+                 'verified': ('Email Verified', 'Barua Pepe Imethibitishwa'),
+                 'signup': ('Signup Date', 'Tarehe ya Kujisajili')},
+ 'timeline': {'title': ('Verification Timeline', 'Mfuatano wa Uthibitisho'),
+              'submitted': ('Submitted', 'Imewasilishwa'),
+              'reviewed': ('Reviewed', 'Imekaguliwa'),
+              'approved': ('Approved', 'Imeidhinishwa'),
+              'rejected': ('Rejected', 'Imekataliwa'),
+              'reason': ('Rejection Reason', 'Sababu ya Kukataliwa'),
+              'moreInfo': ('More Info Requested', 'Taarifa Zaidi Zimeombwa')},
+ 'audit': {'title': ('Audit Activity', 'Shughuli za Ukaguzi'),
+           'none': ('No audit activity yet.', 'Bado hakuna shughuli za ukaguzi.')},
+ 'decision': {'title': ('Review Decision', 'Uamuzi wa Ukaguzi'),
+              'rejectPlaceholder': ('Reason for rejection…', 'Sababu ya kukataa…'),
+              'moreInfoPlaceholder': ('What additional information is needed?',
+                                      'Ni taarifa gani zaidi zinahitajika?'),
+              'approve': ('Approve', 'Idhinisha'),
+              'moreInfo': ('Request More Information', 'Omba Taarifa Zaidi'),
+              'reject': ('Reject', 'Kataa'),
+              'submitting': ('Submitting…', 'Inawasilisha…'),
+              'confirm': ('Confirm', 'Thibitisha'),
+              'cancel': ('Cancel', 'Ghairi')},
+ 'access': {'title': ('Financial Access', 'Ruhusa za Kifedha'),
+            'body': ('Independent of approval status — enabling business access does not enable Collections '
+                     'or Payouts. Infinity Billing centrally manages both; tenants never configure '
+                     'payment-provider credentials.',
+                     'Haitegemei hali ya idhini — kuwezesha biashara hakuwezeshi Makusanyo wala Malipo. '
+                     'Infinity Billing husimamia vyote kwa pamoja; wateja hawasanidi kamwe vitambulisho vya '
+                     'mtoa huduma wa malipo.'),
+            'collection': ('Collection Access', 'Ruhusa ya Makusanyo'),
+            'collectionDescription': ("Allows this tenant's captive portal to accept customer payments.",
+                                      'Huruhusu ukurasa wa kuingia wa mteja huyu kupokea malipo ya wateja.'),
+            'payout': ('Payout Access', 'Ruhusa ya Malipo'),
+            'payoutDescription': ('Allows this tenant to request payouts from their wallet.',
+                                  'Huruhusu mteja huyu kuomba malipo kutoka kwenye pochi yake.')},
+ 'suspend': ('Suspend Tenant', 'Simamisha Mteja'),
+ 'reactivate': ('Reactivate Tenant', 'Rejesha Mteja')}
+# end
+
+
+CATALOGUE['admin']['disbursements'] = {'title': ('Disbursements', 'Malipo Yanayotolewa'),
+ 'description': ('Tenant withdrawals across every status — approval, processing, and reconciliation.',
+                 'Maombi ya utoaji ya wateja katika kila hali — idhini, uchakataji na ulinganishaji.'),
+ 'tabs': {'PENDING_APPROVAL': ('Pending Approval', 'Inasubiri Idhini'),
+          'PROCESSING': ('Processing', 'Inachakatwa'),
+          'AMBIGUOUS': ('Ambiguous', 'Haijulikani'),
+          'SUCCESS': ('Completed', 'Imekamilika'),
+          'FAILED': ('Failed', 'Imeshindwa'),
+          'REJECTED': ('Rejected', 'Imekataliwa'),
+          'ALL': ('All', 'Zote')},
+ 'errors': {'approve': ('Could not approve withdrawal', 'Imeshindwa kuidhinisha utoaji'),
+            'reject': ('Could not reject withdrawal', 'Imeshindwa kukataa utoaji'),
+            'requery': ('Could not re-query provider', 'Imeshindwa kuuliza tena mtoa huduma')},
+ 'lastRan': ('Reconciliation last ran {minutes}m ago',
+             'Ulinganishaji uliendeshwa mwisho dakika {minutes} zilizopita'),
+ 'neverRun': ('Reconciliation never run', 'Ulinganishaji haujawahi kuendeshwa'),
+ 'processing': ('Currently processing: <b>{count}</b>', 'Zinachakatwa sasa: <b>{count}</b>'),
+ 'ambiguous': ('Currently ambiguous: <b>{count}</b>', 'Hazijulikani sasa: <b>{count}</b>'),
+ 'tenant': ('Tenant', 'Mteja'),
+ 'amount': ('Amount', 'Kiasi'),
+ 'recipient': ('Recipient', 'Mpokeaji'),
+ 'notVerified': ('Not yet verified', 'Bado haijathibitishwa'),
+ 'twoFactor': ('2FA Verified', '2FA Imethibitishwa'),
+ 'yes': ('Yes', 'Ndiyo'),
+ 'no': ('No', 'Hapana'),
+ 'requested': ('Requested', 'Iliombwa'),
+ 'status': ('Status', 'Hali'),
+ 'reasonPlaceholder': ('Rejection reason', 'Sababu ya kukataa'),
+ 'confirm': ('Confirm', 'Thibitisha'),
+ 'cancel': ('Cancel', 'Ghairi'),
+ 'working': ('Working…', 'Inashughulikia…'),
+ 'approve': ('Approve', 'Idhinisha'),
+ 'reject': ('Reject', 'Kataa'),
+ 'querying': ('Querying…', 'Inauliza…'),
+ 'requery': ('Re-query Provider', 'Uliza Mtoa Huduma Tena'),
+ 'empty': ('No withdrawals in this view', 'Hakuna maombi ya utoaji hapa'),
+ 'emptyDescription': ('Withdrawals matching this status will appear here.',
+                      'Maombi ya utoaji yanayolingana na hali hii yataonekana hapa.')}
+# end
+
+
+CATALOGUE['admin']['infrastructure'] = {'loadError': ('Unable to load payment infrastructure', 'Imeshindwa kupakia miundombinu ya malipo'),
+ 'tiles': {'tenants': ('Tenants', 'Wateja'),
+           'ownGateway': ('On own gateway', 'Kwenye lango lao'),
+           'connected': ('Gateways connected', 'Malango yaliyounganishwa'),
+           'attention': ('Need attention', 'Yanahitaji uangalizi'),
+           'openWithdrawals': ('Open withdrawals', 'Maombi ya utoaji yaliyo wazi')},
+ 'noTenants': ('No tenants yet.', 'Bado hakuna wateja.'),
+ 'tenantsLabel': ('Tenants', 'Wateja'),
+ 'ownGateway': ('Own gateway', 'Lango lao wenyewe'),
+ 'infinityGateway': ('Infinity Billing Gateway', 'Lango la Infinity Billing'),
+ 'notChosen': (' (not chosen)', ' (halijachaguliwa)'),
+ 'modes': {'direct_merchant_settlement': ('Direct settlement', 'Malipo ya moja kwa moja'),
+           'platform_managed_wallet': ('Platform-managed wallet', 'Pochi inayosimamiwa na jukwaa')},
+ 'none': ('None', 'Hakuna'),
+ 'default': (' · default', ' · chaguo-msingi'),
+ 'disabled': (' · disabled', ' · imezimwa'),
+ 'configured': ('Credentials configured · verified {when}', 'Vitambulisho vimewekwa · imethibitishwa {when}'),
+ 'paid30': ('· {count} paid (30d)', '· {count} yamelipwa (siku 30)'),
+ 'failed30': ('{count} failed (30d)', '{count} yameshindwa (siku 30)'),
+ 'openCount': ('{count} open withdrawals', 'Maombi {count} ya utoaji yaliyo wazi')}
+# end
+
+
+CATALOGUE['admin']['reconciliation'] = {'title': ('Reconciliation', 'Ulinganishaji'),
+ 'description': ('The automatic checks that confirm pending payments and withdrawals with the provider.',
+                 'Ukaguzi wa kiotomatiki unaothibitisha malipo na maombi ya utoaji yanayosubiri kwa mtoa '
+                 'huduma.'),
+ 'loadError': ('Unable to load reconciliation health', 'Imeshindwa kupakia hali ya ulinganishaji'),
+ 'neverRan': ('No reconciliation run has been recorded yet.', 'Bado hakuna ulinganishaji uliorekodiwa.'),
+ 'lastRun': ('Last run', 'Uendeshaji wa mwisho'),
+ 'never': ('Never', 'Haijawahi'),
+ 'minAgo': ('{minutes} min ago', 'Dakika {minutes} zilizopita'),
+ 'checked': ('Checked last run', 'Zilizokaguliwa mara ya mwisho'),
+ 'resolved': ('Resolved last run', 'Zilizotatuliwa mara ya mwisho'),
+ 'stillPending': ('Still pending', 'Bado zinasubiri'),
+ 'failed': ('Failed last run', 'Zilizoshindwa mara ya mwisho'),
+ 'alerts': ('Alerts raised', 'Tahadhari zilizotolewa'),
+ 'processing': ('Processing now', 'Zinachakatwa sasa'),
+ 'ambiguous': ('Ambiguous — needs review', 'Hazijulikani — zinahitaji ukaguzi')}
+# end
+
+
+CATALOGUE['admin']['auditLogs'] = {'title': ('Audit Logs', 'Kumbukumbu za Ukaguzi'),
+ 'description': ('Every recorded action across all tenants, newest first.',
+                 'Kila kitendo kilichorekodiwa kwa wateja wote, vipya kwanza.'),
+ 'search': ('Search action or target type…', 'Tafuta kitendo au aina ya lengo…'),
+ 'time': ('Time', 'Muda'),
+ 'action': ('Action', 'Kitendo'),
+ 'target': ('Target', 'Lengo'),
+ 'tenant': ('Tenant', 'Mteja'),
+ 'actor': ('Actor', 'Mtendaji'),
+ 'details': ('Details', 'Maelezo'),
+ 'empty': ('No audit events yet', 'Bado hakuna matukio ya ukaguzi')}
+# end
+
+
 def split(node, index):
     if isinstance(node, tuple):
         return node[index]

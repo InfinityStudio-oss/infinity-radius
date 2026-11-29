@@ -2,7 +2,9 @@
 
 import { Banknote } from "lucide-react";
 import { DataTable, MoneyDisplay, StatusBadge } from "@infinity-radius/ui";
+import { useTranslations } from "next-intl";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
+import { useStatusLabel } from "@/lib/use-status-label";
 
 interface PendingPayoutRow {
   withdrawal_id: string;
@@ -20,6 +22,8 @@ interface PendingPayoutsResponse {
 /** Real withdrawals awaiting maker-checker approval, across every tenant —
  * see GET /api/v1/super-admin/pending-payouts. */
 export function PendingPayoutsPanel() {
+  const t = useTranslations("admin.panels");
+  const statusLabel = useStatusLabel();
   const { state, data, error, refetch } = useApiQuery<PendingPayoutsResponse>(
     "/api/v1/super-admin/pending-payouts",
   );
@@ -31,26 +35,26 @@ export function PendingPayoutsPanel() {
   return (
     <DataTable
       columns={[
-        { key: "tenant_name", header: "Tenant" },
+        { key: "tenant_name", header: t("tenant") },
         {
           key: "amount_tzs",
-          header: "Amount",
+          header: t("amount"),
           align: "right",
           render: (row) => <MoneyDisplay amount={row.amount_tzs} />,
         },
         {
           key: "status",
-          header: "Status",
+          header: t("status"),
           render: (row) => (
             <StatusBadge
               variant={row.status === "APPROVED" ? "success" : "pending"}
-              label={row.status.replaceAll("_", " ")}
+              label={statusLabel("withdrawal", row.status)}
             />
           ),
         },
         {
           key: "requested_at",
-          header: "Requested",
+          header: t("requested"),
           align: "right",
           render: (row) =>
             new Date(row.requested_at).toLocaleString("en-TZ", {
@@ -64,11 +68,11 @@ export function PendingPayoutsPanel() {
       state={tableState}
       emptyState={{
         icon: <Banknote size={24} />,
-        title: "No pending payouts",
-        description: "Withdrawals awaiting approval across all tenants will appear here.",
+        title: t("noPayouts"),
+        description: t("noPayoutsDescription"),
       }}
       errorState={{
-        title: "Unable to load pending payouts",
+        title: t("payoutsError"),
         description: error?.message,
         onRetry: refetch,
       }}

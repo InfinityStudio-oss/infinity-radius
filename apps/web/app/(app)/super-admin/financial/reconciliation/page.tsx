@@ -1,6 +1,7 @@
 "use client";
 
 import { ErrorState, MetricCard, PageHeader } from "@infinity-radius/ui";
+import { useTranslations } from "next-intl";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
 import { formatDateTime } from "@/lib/payment-gateways";
 
@@ -17,13 +18,14 @@ interface ReconciliationHealth {
 }
 
 export default function ReconciliationPage() {
+  const t = useTranslations("admin.reconciliation");
   const { state, data, error, refetch } = useApiQuery<{ data: ReconciliationHealth }>(
     "/api/v1/super-admin/reconciliation-health",
   );
   const header = (
     <PageHeader
-      title="Reconciliation"
-      description="The automatic checks that confirm pending payments and withdrawals with the provider."
+      title={t("title")}
+      description={t("description")}
     />
   );
 
@@ -31,7 +33,7 @@ export default function ReconciliationPage() {
     return (
       <div className="flex flex-col gap-6">
         {header}
-        <ErrorState title="Unable to load reconciliation health" description={error?.message} onRetry={refetch} />
+        <ErrorState title={t("loadError")} description={error?.message} onRetry={refetch} />
       </div>
     );
   }
@@ -45,27 +47,27 @@ export default function ReconciliationPage() {
       {header}
       {neverRan && (
         <p role="status" className="bg-surface-container-low border-outline-variant/60 text-on-surface-variant rounded-xl border px-4 py-3 text-sm">
-          No reconciliation run has been recorded yet.
+          {t("neverRan")}
         </p>
       )}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
-          label="Last run"
+          label={t("lastRun")}
           status={status}
-          value={h?.last_run_at ? formatDateTime(h.last_run_at) : "Never"}
+          value={h?.last_run_at ? formatDateTime(h.last_run_at) : t("never")}
           caption={
             h?.minutes_since_last_run !== null && h?.minutes_since_last_run !== undefined
-              ? `${Math.round(h.minutes_since_last_run)} min ago`
+              ? t("minAgo", { minutes: Math.round(h.minutes_since_last_run) })
               : undefined
           }
         />
-        <MetricCard label="Checked last run" status={status} value={h?.last_scanned ?? "—"} />
-        <MetricCard label="Resolved last run" status={status} value={h?.last_resolved ?? "—"} />
-        <MetricCard label="Still pending" status={status} value={h?.last_still_pending ?? "—"} />
-        <MetricCard label="Failed last run" status={status} value={h?.last_failed ?? "—"} />
-        <MetricCard label="Alerts raised" status={status} value={h?.last_alerted ?? "—"} />
-        <MetricCard label="Processing now" accent="secondary" status={status} value={h?.currently_processing} />
-        <MetricCard label="Ambiguous — needs review" accent="tertiary" status={status} value={h?.currently_ambiguous} />
+        <MetricCard label={t("checked")} status={status} value={h?.last_scanned ?? "—"} />
+        <MetricCard label={t("resolved")} status={status} value={h?.last_resolved ?? "—"} />
+        <MetricCard label={t("stillPending")} status={status} value={h?.last_still_pending ?? "—"} />
+        <MetricCard label={t("failed")} status={status} value={h?.last_failed ?? "—"} />
+        <MetricCard label={t("alerts")} status={status} value={h?.last_alerted ?? "—"} />
+        <MetricCard label={t("processing")} accent="secondary" status={status} value={h?.currently_processing} />
+        <MetricCard label={t("ambiguous")} accent="tertiary" status={status} value={h?.currently_ambiguous} />
       </div>
     </div>
   );

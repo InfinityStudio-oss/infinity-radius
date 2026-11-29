@@ -17,6 +17,7 @@ import {
   formatMoney,
   type MetricStatus,
 } from "@infinity-radius/ui";
+import { useTranslations } from "next-intl";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
 
 interface MetricValue {
@@ -50,6 +51,7 @@ interface SuperAdminSummaryResponse {
  * backing table yet, so it renders "Not configured" rather than a
  * fabricated 0 — see the backend's module docstring. */
 export function SuperAdminSummaryCards() {
+  const t = useTranslations("admin.summary");
   const { state, data, error, refetch } = useApiQuery<SuperAdminSummaryResponse>(
     "/api/v1/super-admin/dashboard-summary",
   );
@@ -66,7 +68,7 @@ export function SuperAdminSummaryCards() {
   if (state === "error" || !data) {
     return (
       <ErrorState
-        title="Unable to load platform metrics"
+        title={t("loadError")}
         description={error?.message}
         onRetry={refetch}
       />
@@ -80,90 +82,90 @@ export function SuperAdminSummaryCards() {
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       <DashboardMetricCard
-        label="Active Tenants"
+        label={t("activeTenants")}
         icon={<Building2 size={14} />}
         accent="primary"
         status="ok"
         value={summary.active_tenants}
-        caption="Currently active"
+        caption={t("currentlyActive")}
         className={cardClassName}
         compact
       />
       <DashboardMetricCard
-        label="Suspended Tenants"
+        label={t("suspendedTenants")}
         icon={<UserX size={14} />}
         accent="warning"
         status="ok"
         value={summary.suspended_tenants}
-        caption="Currently suspended"
+        caption={t("currentlySuspended")}
         className={cardClassName}
         compact
       />
       <DashboardMetricCard
-        label="Router Fleet"
+        label={t("routerFleet")}
         icon={<Router size={14} />}
         accent="tertiary"
         status="ok"
         value={summary.routers_total}
-        caption="Provisioned platform-wide"
+        caption={t("provisioned")}
         className={cardClassName}
         compact
       />
       <DashboardMetricCard
-        label="Online Routers"
+        label={t("onlineRouters")}
         icon={<Router size={14} />}
         accent="secondary"
         status="ok"
         format="raw"
         value={`${summary.routers_online} / ${summary.routers_total}`}
-        caption="Of the fleet"
+        caption={t("ofFleet")}
         progress={summary.routers_total > 0 ? summary.routers_online / summary.routers_total : 0}
         className={cardClassName}
         compact
       />
       <DashboardMetricCard
-        label="RADIUS Active Sessions"
+        label={t("radiusSessions")}
         icon={<Activity size={14} />}
         accent="secondary"
         status="ok"
         value={summary.radius_active_sessions}
-        caption="Online now"
+        caption={t("onlineNow")}
         className={cardClassName}
         compact
       />
       <DashboardMetricCard
-        label="Collections Today"
+        label={t("collectionsToday")}
         icon={<Coins size={14} />}
         accent="primary"
         status="ok"
         format="money"
         value={summary.collections_today_tzs}
-        caption="Since midnight, Dar es Salaam time"
+        caption={t("sinceMidnight")}
         className={cardClassName}
         compact
       />
       <DashboardMetricCard
-        label="Pending Payouts"
+        label={t("pendingPayouts")}
         icon={<Banknote size={14} />}
         accent="warning"
         status="ok"
         value={summary.pending_payouts}
-        caption={pendingAmount ? `${pendingAmount} awaiting approval` : "Awaiting approval"}
+        caption={pendingAmount ? t("awaitingAmount", { amount: pendingAmount }) : t("awaiting")}
         className={cardClassName}
         compact
       />
       <DashboardMetricCard
-        label="Failed Webhooks"
+        label={t("failedWebhooks")}
         icon={<AlertTriangle size={14} />}
         accent="danger"
         status="ok"
         value={summary.failed_webhooks}
-        caption="Verification rejected"
+        caption={t("verificationRejected")}
         className={cardClassName}
         compact
       />
       <DashboardMetricCard
-        label="Reconciliation Exceptions"
+        label={t("reconciliationExceptions")}
         icon={<Scale size={14} />}
         accent="tertiary"
         status={summary.reconciliation_exceptions.status}

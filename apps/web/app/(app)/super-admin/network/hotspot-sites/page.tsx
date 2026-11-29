@@ -1,11 +1,13 @@
+import { getTranslations } from "next-intl/server";
 import { ModuleUnavailable } from "@/components/shell/module-unavailable";
 
-export default function Page() {
+export default async function Page() {
+  const t = await getTranslations("admin");
   return (
     <ModuleUnavailable
-      title={"Hotspot Sites"}
-      description={"Hotspot sites across every tenant."}
-      reason={"A cross-tenant site list isn't available yet."}
+      title={t("modules.sites.title")}
+      description={t("modules.sites.description")}
+      reason={t("unavailable.sites")}
     />
   );
 }

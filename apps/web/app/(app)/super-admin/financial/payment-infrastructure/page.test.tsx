@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { renderWithProviders } from "@/test/render";
 
 const fetchMock = vi.fn();
 vi.mock("@/lib/hooks/use-access-token", () => ({ useAccessToken: () => ({ token: "tok", ready: true }) }));
@@ -51,7 +52,7 @@ describe("Super Admin Payment Infrastructure", () => {
       },
     });
 
-    render(<PaymentInfrastructurePage />);
+    renderWithProviders(<PaymentInfrastructurePage />);
 
     expect(await screen.findByText("ABC ISP")).toBeInTheDocument();
     expect(screen.getByText("Infinity Billing Gateway")).toBeInTheDocument();

@@ -13,5 +13,303 @@
     "tenantPlans": "Mipango ya usajili wa jukwaa na bili bado haipatikani.",
     "openInfrastructure": "Fungua Miundombinu ya Malipo",
     "openAuditLogs": "Fungua Kumbukumbu za Ukaguzi"
+  },
+  "overview": {
+    "title": "Kituo cha Amri",
+    "description": "Fuatilia shughuli za wateja wa jukwaa, miundombinu ya mtandao, vikao vya RADIUS, makusanyo na malipo kote kwenye jukwaa la Infinity Billing.",
+    "trends": "Mwenendo wa Jukwaa",
+    "pendingPayouts": "Malipo Yanayosubiri",
+    "pendingPayoutsDescription": "Maombi ya utoaji yanayosubiri idhini ya mwandaaji na mthibitishaji.",
+    "activity": "Shughuli za Hivi Karibuni za Jukwaa",
+    "activityDescription": "Matukio ya kiutawala na kiutendaji yasiyobadilika kwa kila mteja wa jukwaa."
+  },
+  "summary": {
+    "loadError": "Imeshindwa kupakia vipimo vya jukwaa",
+    "activeTenants": "Wateja Hai",
+    "currentlyActive": "Hai kwa sasa",
+    "suspendedTenants": "Wateja Waliosimamishwa",
+    "currentlySuspended": "Wamesimamishwa kwa sasa",
+    "routerFleet": "Ruta Zote",
+    "provisioned": "Zilizosanidiwa kwenye jukwaa lote",
+    "onlineRouters": "Ruta Mtandaoni",
+    "ofFleet": "Kati ya ruta zote",
+    "radiusSessions": "Vikao Hai vya RADIUS",
+    "onlineNow": "Mtandaoni sasa",
+    "collectionsToday": "Makusanyo ya Leo",
+    "sinceMidnight": "Tangu usiku wa manane, saa za Dar es Salaam",
+    "pendingPayouts": "Malipo Yanayosubiri",
+    "awaitingAmount": "{amount} zinasubiri idhini",
+    "awaiting": "Zinasubiri idhini",
+    "failedWebhooks": "Webhooks Zilizoshindwa",
+    "verificationRejected": "Uthibitisho umekataliwa",
+    "reconciliationExceptions": "Tofauti za Ulinganishaji"
+  },
+  "panels": {
+    "action": "Kitendo",
+    "target": "Lengo",
+    "tenant": "Mteja",
+    "platform": "Jukwaa",
+    "when": "Lini",
+    "amount": "Kiasi",
+    "status": "Hali",
+    "requested": "Iliombwa",
+    "noActivity": "Bado hakuna shughuli",
+    "noActivityDescription": "Matukio ya kiutawala na kiutendaji kwa kila mteja yataonekana hapa.",
+    "activityError": "Imeshindwa kupakia shughuli za jukwaa",
+    "noPayouts": "Hakuna malipo yanayosubiri",
+    "noPayoutsDescription": "Maombi ya utoaji yanayosubiri idhini kwa wateja wote yataonekana hapa.",
+    "payoutsError": "Imeshindwa kupakia malipo yanayosubiri",
+    "tabCollections": "Makusanyo",
+    "tabGrowth": "Ukuaji wa Wateja",
+    "collectionsCaption": "Jumla ya makusanyo kwa wateja wote, siku 14 zilizopita",
+    "growthCaption": "Wateja wapya waliojiunga, siku 30 zilizopita",
+    "growthError": "Imeshindwa kupakia ukuaji wa wateja",
+    "noGrowth": "Bado hakuna ukuaji wa wateja uliorekodiwa",
+    "noGrowthDescription": "Usajili wa wateja wapya utaonekana hapa wanapojiunga.",
+    "newTenants": "{count, plural, one {mteja mpya #} other {wateja wapya #}}"
+  },
+  "systemHealth": {
+    "title": "Afya ya Mfumo",
+    "description": "Hali ya sasa ya kila mfumo mdogo wa jukwaa.",
+    "radius": "Kundi la RADIUS",
+    "agents": "Network Agents",
+    "database": "Hifadhidata",
+    "gateway": "Lango la Malipo"
+  },
+  "modules": {
+    "payments": {
+      "title": "Malipo",
+      "description": "Malipo ya wateja kwa kila mteja wa jukwaa."
+    },
+    "wallets": {
+      "title": "Pochi",
+      "description": "Salio la pochi za wateja."
+    },
+    "agents": {
+      "title": "Network Agents",
+      "description": "Huduma za Network Agent zinazounganisha jukwaa na ruta."
+    },
+    "sites": {
+      "title": "Maeneo ya Hotspot",
+      "description": "Maeneo ya hotspot kwa kila mteja wa jukwaa."
+    },
+    "radius": {
+      "title": "RADIUS",
+      "description": "Seva za RADIUS zinazothibitisha wateja wa hotspot."
+    },
+    "routers": {
+      "title": "Ruta",
+      "description": "Ruta za MikroTik kwa kila mteja wa jukwaa."
+    },
+    "systemLogs": {
+      "title": "Kumbukumbu za Mfumo",
+      "description": "Kumbukumbu za miundombinu."
+    },
+    "support": {
+      "title": "Msaada",
+      "description": "Tiketi za msaada za wateja."
+    },
+    "tenantPlans": {
+      "title": "Mipango ya Wateja",
+      "description": "Mipango ya usajili ya Infinity Billing kwa wateja."
+    }
+  },
+  "tenants": {
+    "title": "Wateja wa Jukwaa",
+    "description": "Watoa huduma za intaneti na hotspot kwenye jukwaa.",
+    "filters": {
+      "pending": "Inasubiri Uthibitisho",
+      "active": "Hai",
+      "rejected": "Wamekataliwa",
+      "suspended": "Wamesimamishwa",
+      "all": "Wote"
+    },
+    "business": "Biashara",
+    "owner": "Mmiliki",
+    "ownerMissing": "Taarifa za mmiliki hazipo",
+    "businessType": "Aina ya Biashara",
+    "region": "Mkoa",
+    "emailVerified": "Barua Pepe Imethibitishwa",
+    "submitted": "Imewasilishwa",
+    "status": "Hali",
+    "review": "Kagua",
+    "loadError": "Imeshindwa kupakia wateja",
+    "empty": "Hakuna wateja waliopatikana",
+    "emptyDescription": "Bado hakuna wateja wanaolingana na kichujio hiki."
+  },
+  "review": {
+    "title": "Ukaguzi wa Mteja",
+    "loadError": "Imeshindwa kupakia mteja",
+    "loading": "Inapakia…",
+    "actionFailed": "Kitendo kimeshindwa.",
+    "statusLine": "Hali: {status}",
+    "yes": "Ndiyo",
+    "no": "Hapana",
+    "business": {
+      "title": "Taarifa za Biashara",
+      "tradingName": "Jina la Biashara",
+      "legalName": "Jina Rasmi",
+      "type": "Aina ya Biashara",
+      "email": "Barua Pepe ya Biashara",
+      "phone": "Simu ya Biashara"
+    },
+    "owner": {
+      "title": "Taarifa za Mmiliki",
+      "missing": "Taarifa za mmiliki hazipo",
+      "name": "Jina",
+      "email": "Barua pepe",
+      "phone": "Simu"
+    },
+    "contact": {
+      "title": "Mwakilishi Aliyeidhinishwa",
+      "none": "Hakuna mmiliki aliyeunganishwa"
+    },
+    "location": {
+      "title": "Mahali",
+      "region": "Mkoa",
+      "district": "Wilaya",
+      "ward": "Kata",
+      "street": "Mtaa / Eneo",
+      "address": "Anwani"
+    },
+    "licence": {
+      "title": "TIN na Leseni ya Biashara",
+      "tin": "TIN",
+      "number": "Namba ya Leseni ya Biashara"
+    },
+    "emailStatus": {
+      "title": "Hali ya Uthibitisho wa Barua Pepe",
+      "verified": "Barua Pepe Imethibitishwa",
+      "signup": "Tarehe ya Kujisajili"
+    },
+    "timeline": {
+      "title": "Mfuatano wa Uthibitisho",
+      "submitted": "Imewasilishwa",
+      "reviewed": "Imekaguliwa",
+      "approved": "Imeidhinishwa",
+      "rejected": "Imekataliwa",
+      "reason": "Sababu ya Kukataliwa",
+      "moreInfo": "Taarifa Zaidi Zimeombwa"
+    },
+    "audit": {
+      "title": "Shughuli za Ukaguzi",
+      "none": "Bado hakuna shughuli za ukaguzi."
+    },
+    "decision": {
+      "title": "Uamuzi wa Ukaguzi",
+      "rejectPlaceholder": "Sababu ya kukataa…",
+      "moreInfoPlaceholder": "Ni taarifa gani zaidi zinahitajika?",
+      "approve": "Idhinisha",
+      "moreInfo": "Omba Taarifa Zaidi",
+      "reject": "Kataa",
+      "submitting": "Inawasilisha…",
+      "confirm": "Thibitisha",
+      "cancel": "Ghairi"
+    },
+    "access": {
+      "title": "Ruhusa za Kifedha",
+      "body": "Haitegemei hali ya idhini — kuwezesha biashara hakuwezeshi Makusanyo wala Malipo. Infinity Billing husimamia vyote kwa pamoja; wateja hawasanidi kamwe vitambulisho vya mtoa huduma wa malipo.",
+      "collection": "Ruhusa ya Makusanyo",
+      "collectionDescription": "Huruhusu ukurasa wa kuingia wa mteja huyu kupokea malipo ya wateja.",
+      "payout": "Ruhusa ya Malipo",
+      "payoutDescription": "Huruhusu mteja huyu kuomba malipo kutoka kwenye pochi yake."
+    },
+    "suspend": "Simamisha Mteja",
+    "reactivate": "Rejesha Mteja"
+  },
+  "disbursements": {
+    "title": "Malipo Yanayotolewa",
+    "description": "Maombi ya utoaji ya wateja katika kila hali — idhini, uchakataji na ulinganishaji.",
+    "tabs": {
+      "PENDING_APPROVAL": "Inasubiri Idhini",
+      "PROCESSING": "Inachakatwa",
+      "AMBIGUOUS": "Haijulikani",
+      "SUCCESS": "Imekamilika",
+      "FAILED": "Imeshindwa",
+      "REJECTED": "Imekataliwa",
+      "ALL": "Zote"
+    },
+    "errors": {
+      "approve": "Imeshindwa kuidhinisha utoaji",
+      "reject": "Imeshindwa kukataa utoaji",
+      "requery": "Imeshindwa kuuliza tena mtoa huduma"
+    },
+    "lastRan": "Ulinganishaji uliendeshwa mwisho dakika {minutes} zilizopita",
+    "neverRun": "Ulinganishaji haujawahi kuendeshwa",
+    "processing": "Zinachakatwa sasa: <b>{count}</b>",
+    "ambiguous": "Hazijulikani sasa: <b>{count}</b>",
+    "tenant": "Mteja",
+    "amount": "Kiasi",
+    "recipient": "Mpokeaji",
+    "notVerified": "Bado haijathibitishwa",
+    "twoFactor": "2FA Imethibitishwa",
+    "yes": "Ndiyo",
+    "no": "Hapana",
+    "requested": "Iliombwa",
+    "status": "Hali",
+    "reasonPlaceholder": "Sababu ya kukataa",
+    "confirm": "Thibitisha",
+    "cancel": "Ghairi",
+    "working": "Inashughulikia…",
+    "approve": "Idhinisha",
+    "reject": "Kataa",
+    "querying": "Inauliza…",
+    "requery": "Uliza Mtoa Huduma Tena",
+    "empty": "Hakuna maombi ya utoaji hapa",
+    "emptyDescription": "Maombi ya utoaji yanayolingana na hali hii yataonekana hapa."
+  },
+  "infrastructure": {
+    "loadError": "Imeshindwa kupakia miundombinu ya malipo",
+    "tiles": {
+      "tenants": "Wateja",
+      "ownGateway": "Kwenye lango lao",
+      "connected": "Malango yaliyounganishwa",
+      "attention": "Yanahitaji uangalizi",
+      "openWithdrawals": "Maombi ya utoaji yaliyo wazi"
+    },
+    "noTenants": "Bado hakuna wateja.",
+    "tenantsLabel": "Wateja",
+    "ownGateway": "Lango lao wenyewe",
+    "infinityGateway": "Lango la Infinity Billing",
+    "notChosen": " (halijachaguliwa)",
+    "modes": {
+      "direct_merchant_settlement": "Malipo ya moja kwa moja",
+      "platform_managed_wallet": "Pochi inayosimamiwa na jukwaa"
+    },
+    "none": "Hakuna",
+    "default": " · chaguo-msingi",
+    "disabled": " · imezimwa",
+    "configured": "Vitambulisho vimewekwa · imethibitishwa {when}",
+    "paid30": "· {count} yamelipwa (siku 30)",
+    "failed30": "{count} yameshindwa (siku 30)",
+    "openCount": "Maombi {count} ya utoaji yaliyo wazi"
+  },
+  "reconciliation": {
+    "title": "Ulinganishaji",
+    "description": "Ukaguzi wa kiotomatiki unaothibitisha malipo na maombi ya utoaji yanayosubiri kwa mtoa huduma.",
+    "loadError": "Imeshindwa kupakia hali ya ulinganishaji",
+    "neverRan": "Bado hakuna ulinganishaji uliorekodiwa.",
+    "lastRun": "Uendeshaji wa mwisho",
+    "never": "Haijawahi",
+    "minAgo": "Dakika {minutes} zilizopita",
+    "checked": "Zilizokaguliwa mara ya mwisho",
+    "resolved": "Zilizotatuliwa mara ya mwisho",
+    "stillPending": "Bado zinasubiri",
+    "failed": "Zilizoshindwa mara ya mwisho",
+    "alerts": "Tahadhari zilizotolewa",
+    "processing": "Zinachakatwa sasa",
+    "ambiguous": "Hazijulikani — zinahitaji ukaguzi"
+  },
+  "auditLogs": {
+    "title": "Kumbukumbu za Ukaguzi",
+    "description": "Kila kitendo kilichorekodiwa kwa wateja wote, vipya kwanza.",
+    "search": "Tafuta kitendo au aina ya lengo…",
+    "time": "Muda",
+    "action": "Kitendo",
+    "target": "Lengo",
+    "tenant": "Mteja",
+    "actor": "Mtendaji",
+    "details": "Maelezo",
+    "empty": "Bado hakuna matukio ya ukaguzi"
   }
 }

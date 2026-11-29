@@ -11,7 +11,9 @@ import {
   SegmentedTabs,
   type DataTableColumn,
 } from "@infinity-radius/ui";
+import { useTranslations } from "next-intl";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
+import { useStatusLabel } from "@/lib/use-status-label";
 
 interface AdminTenantQueueRow {
   id: string;
@@ -32,11 +34,11 @@ interface QueueEnvelope {
 }
 
 const FILTERS = [
-  { value: "PENDING_VERIFICATION", label: "Pending Verification" },
-  { value: "ACTIVE", label: "Active" },
-  { value: "REJECTED", label: "Rejected" },
-  { value: "SUSPENDED", label: "Suspended" },
-  { value: "all", label: "All" },
+  { value: "PENDING_VERIFICATION", labelKey: "pending" },
+  { value: "ACTIVE", labelKey: "active" },
+  { value: "REJECTED", labelKey: "rejected" },
+  { value: "SUSPENDED", labelKey: "suspended" },
+  { value: "all", labelKey: "all" },
 ] as const;
 
 const STATUS_STYLES: Record<string, string> = {
@@ -48,31 +50,34 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 function StatusBadge({ status }: { status: string }) {
+  const statusLabel = useStatusLabel();
   return (
     <span
       className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_STYLES[status] ?? "bg-surface-container-high text-on-surface-variant"}`}
     >
-      {status.replaceAll("_", " ")}
+      {statusLabel("tenant", status)}
     </span>
   );
 }
 
 export default function TenantsQueuePage() {
+  const t = useTranslations("admin.tenants");
   const [filter, setFilter] = useState<string>("PENDING_VERIFICATION");
+  const filterOptions = FILTERS.map((f) => ({ value: f.value, label: t(`filters.${f.labelKey}`) }));
   const { state, data, error, refetch } = useApiQuery<QueueEnvelope>(
     `/api/v1/admin/tenants?status=${filter}`,
   );
 
   const columns: DataTableColumn<AdminTenantQueueRow & { id: string }>[] = [
-    { key: "business_name", header: "Business" },
+    { key: "business_name", header: t("business") },
     {
       key: "owner_name",
-      header: "Owner",
+      header: t("owner"),
       render: (row) =>
         row.owner_missing ? (
           <span className="text-warning inline-flex items-center gap-1 text-xs font-medium">
             <AlertTriangle size={14} />
-            Owner record missing
+            {t("ownerMissing")}
           </span>
         ) : (
           <div className="flex flex-col">
@@ -83,11 +88,11 @@ export default function TenantsQueuePage() {
           </div>
         ),
     },
-    { key: "business_type", header: "Business Type", render: (row) => row.business_type ?? "—" },
-    { key: "region", header: "Region", render: (row) => row.region ?? "—" },
+    { key: "business_type", header: t("businessType"), render: (row) => row.business_type ?? "—" },
+    { key: "region", header: t("region"), render: (row) => row.region ?? "—" },
     {
       key: "email_verified",
-      header: "Email Verified",
+      header: t("emailVerified"),
       render: (row) =>
         row.email_verified ? (
           <CheckCircle2 size={16} className="text-success" />
@@ -97,10 +102,10 @@ export default function TenantsQueuePage() {
     },
     {
       key: "submitted_at",
-      header: "Submitted",
+      header: t("submitted"),
       render: (row) => (row.submitted_at ? new Date(row.submitted_at).toLocaleDateString() : "—"),
     },
-    { key: "status", header: "Status", render: (row) => <StatusBadge status={row.status} /> },
+    { key: "status", header: t("status"), render: (row) => <StatusBadge status={row.status} /> },
     {
       key: "actions",
       header: "",
@@ -110,7 +115,7 @@ export default function TenantsQueuePage() {
           href={`/super-admin/tenants/${row.id}`}
           className="text-primary text-xs font-semibold hover:underline"
         >
-          Review
+          {t("review")}
         </Link>
       ),
     },
@@ -119,8 +124,8 @@ export default function TenantsQueuePage() {
   if (state === "error") {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Tenants" description="ISP and hotspot providers on the platform." />
-        <ErrorState title="Unable to load tenants" description={error?.message} onRetry={refetch} />
+        <PageHeader title={t("title")} description={t("description")} />
+        <ErrorState title={t("loadError")} description={error?.message} onRetry={refetch} />
       </div>
     );
   }
@@ -130,22 +135,22 @@ export default function TenantsQueuePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Tenants" description="ISP and hotspot providers on the platform." />
+      <PageHeader title={t("title")} description={t("description")} />
 
-      <SegmentedTabs options={[...FILTERS]} value={filter} onChange={setFilter} />
+      <SegmentedTabs options={filterOptions} value={filter} onChange={setFilter} />
 
       {tableState === "empty" ? (
         <EmptyState
           icon={<Building2 size={28} />}
-          title="No tenants found"
-          description="No tenants match this filter yet."
+          title={t("empty")}
+          description={t("emptyDescription")}
         />
       ) : (
         <DataTable
           columns={columns}
           rows={rows}
           state={tableState}
-          emptyState={{ title: "No tenants found" }}
+          emptyState={{ title: t("empty") }}
         />
       )}
     </div>

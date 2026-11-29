@@ -6,7 +6,9 @@ import { MoneyDisplay, DataTable, StatusBadge, PageHeader } from "@infinity-radi
 import type { StatusVariant } from "@infinity-radius/ui";
 import { apiMutate, ApiClientError } from "@/lib/api-client";
 import { useAccessToken } from "@/lib/hooks/use-access-token";
+import { useTranslations } from "next-intl";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
+import { useStatusLabel } from "@/lib/use-status-label";
 
 interface WithdrawalRow {
   id: string;
@@ -47,18 +49,20 @@ const STATUS_VARIANTS: Record<string, StatusVariant> = {
 // as they were; every other tab hits the broader GET /admin/withdrawals/all
 // with a status filter — see app/api/v1/admin_withdrawals.py.
 const TABS = [
-  { key: "PENDING_APPROVAL", label: "Pending Approval" },
-  { key: "PROCESSING", label: "Processing" },
-  { key: "AMBIGUOUS", label: "Ambiguous" },
-  { key: "SUCCESS", label: "Completed" },
-  { key: "FAILED", label: "Failed" },
-  { key: "REJECTED", label: "Rejected" },
-  { key: "ALL", label: "All" },
+  { key: "PENDING_APPROVAL" },
+  { key: "PROCESSING" },
+  { key: "AMBIGUOUS" },
+  { key: "SUCCESS" },
+  { key: "FAILED" },
+  { key: "REJECTED" },
+  { key: "ALL" },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
 
 export default function DisbursementsPage() {
+  const t = useTranslations("admin.disbursements");
+  const statusLabel = useStatusLabel();
   const { token } = useAccessToken();
   const [tab, setTab] = useState<TabKey>("PENDING_APPROVAL");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -84,7 +88,7 @@ export default function DisbursementsPage() {
       await apiMutate(`/api/v1/admin/withdrawals/${id}/approve`, { accessToken: token, body: {} });
       queue.refetch();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Could not approve withdrawal");
+      setError(err instanceof ApiClientError ? err.message : t("errors.approve"));
     } finally {
       setBusyId(null);
     }
@@ -103,7 +107,7 @@ export default function DisbursementsPage() {
       setReason("");
       queue.refetch();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Could not reject withdrawal");
+      setError(err instanceof ApiClientError ? err.message : t("errors.reject"));
     } finally {
       setBusyId(null);
     }
@@ -117,7 +121,7 @@ export default function DisbursementsPage() {
       queue.refetch();
       health.refetch();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Could not re-query provider");
+      setError(err instanceof ApiClientError ? err.message : t("errors.requery"));
     } finally {
       setBusyId(null);
     }
@@ -129,8 +133,8 @@ export default function DisbursementsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Disbursements"
-        description="Tenant withdrawals across every status — approval, processing, and reconciliation."
+        title={t("title")}
+        description={t("description")}
       />
 
       {healthData && (
@@ -143,16 +147,16 @@ export default function DisbursementsPage() {
             }
             label={
               healthData.minutes_since_last_run !== null
-                ? `Reconciliation last ran ${Math.round(healthData.minutes_since_last_run)}m ago`
-                : "Reconciliation never run"
+                ? t("lastRan", { minutes: Math.round(healthData.minutes_since_last_run) })
+                : t("neverRun")
             }
             pulse
           />
           <span className="text-on-surface-variant">
-            Currently processing: <strong>{healthData.currently_processing}</strong>
+            {t.rich("processing", { count: healthData.currently_processing, b: (chunks) => <strong>{chunks}</strong> })}
           </span>
           <span className="text-on-surface-variant">
-            Currently ambiguous: <strong>{healthData.currently_ambiguous}</strong>
+            {t.rich("ambiguous", { count: healthData.currently_ambiguous, b: (chunks) => <strong>{chunks}</strong> })}
           </span>
         </div>
       )}
@@ -162,54 +166,54 @@ export default function DisbursementsPage() {
       )}
 
       <div className="flex flex-wrap gap-2 border-b border-outline-variant/40 pb-2">
-        {TABS.map((t) => (
+        {TABS.map((tabDef) => (
           <button
-            key={t.key}
+            key={tabDef.key}
             type="button"
-            onClick={() => setTab(t.key)}
+            onClick={() => setTab(tabDef.key)}
             className={
-              tab === t.key
+              tab === tabDef.key
                 ? "bg-primary-container text-on-primary-container rounded-lg px-3 py-1.5 text-sm font-semibold"
                 : "text-on-surface-variant hover:text-on-surface rounded-lg px-3 py-1.5 text-sm"
             }
           >
-            {t.label}
+            {t(`tabs.${tabDef.key}`)}
           </button>
         ))}
       </div>
 
       <DataTable<WithdrawalRow>
         columns={[
-          { key: "tenant_id", header: "Tenant" },
+          { key: "tenant_id", header: t("tenant") },
           {
             key: "amount",
-            header: "Amount",
+            header: t("amount"),
             align: "right",
             render: (row) => <MoneyDisplay amount={row.amount} currency={row.currency} />,
           },
           {
             key: "verified_recipient_name",
-            header: "Recipient",
-            render: (row) => row.verified_recipient_name ?? "Not yet verified",
+            header: t("recipient"),
+            render: (row) => row.verified_recipient_name ?? t("notVerified"),
           },
           {
             key: "two_factor_confirmed_at",
-            header: "2FA Verified",
-            render: (row) => (row.two_factor_confirmed_at ? "Yes" : "No"),
+            header: t("twoFactor"),
+            render: (row) => (row.two_factor_confirmed_at ? t("yes") : t("no")),
           },
           {
             key: "created_at",
-            header: "Requested",
+            header: t("requested"),
             render: (row) => new Date(row.created_at).toLocaleString(),
           },
           {
             key: "status",
-            header: "Status",
+            header: t("status"),
             align: "right",
             render: (row) => (
               <StatusBadge
                 variant={STATUS_VARIANTS[row.status] ?? "neutral"}
-                label={row.status.replace(/_/g, " ")}
+                label={statusLabel("withdrawal", row.status)}
               />
             ),
           },
@@ -225,7 +229,7 @@ export default function DisbursementsPage() {
                       autoFocus
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
-                      placeholder="Rejection reason"
+                      placeholder={t("reasonPlaceholder")}
                       className="bg-surface-container-high text-on-surface rounded-lg px-2 py-1 text-xs"
                     />
                     <button
@@ -234,7 +238,7 @@ export default function DisbursementsPage() {
                       onClick={() => reject(row.id)}
                       className="bg-danger/15 text-danger rounded-lg px-3 py-1 text-xs font-semibold disabled:opacity-50"
                     >
-                      Confirm
+                      {t("confirm")}
                     </button>
                     <button
                       type="button"
@@ -244,7 +248,7 @@ export default function DisbursementsPage() {
                       }}
                       className="text-on-surface-variant text-xs"
                     >
-                      Cancel
+                      {t("cancel")}
                     </button>
                   </div>
                 ) : (
@@ -255,7 +259,7 @@ export default function DisbursementsPage() {
                       onClick={() => approve(row.id)}
                       className="bg-primary-container text-on-primary-container rounded-lg px-3 py-1 text-xs font-semibold disabled:opacity-50"
                     >
-                      {busyId === row.id ? "Working…" : "Approve"}
+                      {busyId === row.id ? t("working") : t("approve")}
                     </button>
                     <button
                       type="button"
@@ -263,7 +267,7 @@ export default function DisbursementsPage() {
                       onClick={() => setRejectingId(row.id)}
                       className="bg-danger/15 text-danger rounded-lg px-3 py-1 text-xs font-semibold disabled:opacity-50"
                     >
-                      Reject
+                      {t("reject")}
                     </button>
                   </div>
                 );
@@ -279,7 +283,7 @@ export default function DisbursementsPage() {
                     onClick={() => requery(row.id)}
                     className="bg-surface-container-high text-on-surface rounded-lg px-3 py-1 text-xs font-semibold disabled:opacity-50"
                   >
-                    {busyId === row.id ? "Querying…" : "Re-query Provider"}
+                    {busyId === row.id ? t("querying") : t("requery")}
                   </button>
                 );
               }
@@ -293,8 +297,8 @@ export default function DisbursementsPage() {
         }
         emptyState={{
           icon: <Send size={28} />,
-          title: "No withdrawals in this view",
-          description: "Withdrawals matching this status will appear here.",
+          title: t("empty"),
+          description: t("emptyDescription"),
         }}
       />
     </div>

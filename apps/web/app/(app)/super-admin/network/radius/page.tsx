@@ -1,11 +1,13 @@
+import { getTranslations } from "next-intl/server";
 import { ModuleUnavailable } from "@/components/shell/module-unavailable";
 
-export default function Page() {
+export default async function Page() {
+  const t = await getTranslations("admin");
   return (
     <ModuleUnavailable
-      title={"RADIUS"}
-      description={"RADIUS servers authenticating hotspot customers."}
-      reason={"Cross-tenant network views need the network service (Network Agent and FreeRADIUS), which isn't connected yet."}
+      title={t("modules.radius.title")}
+      description={t("modules.radius.description")}
+      reason={t("unavailable.network")}
     />
   );
 }

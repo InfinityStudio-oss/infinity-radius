@@ -1,11 +1,13 @@
+import { getTranslations } from "next-intl/server";
 import { ModuleUnavailable } from "@/components/shell/module-unavailable";
 
-export default function Page() {
+export default async function Page() {
+  const t = await getTranslations("admin");
   return (
     <ModuleUnavailable
-      title={"Support"}
-      description={"Tenant support tickets."}
-      reason={"Support ticketing isn't available yet."}
+      title={t("modules.support.title")}
+      description={t("modules.support.description")}
+      reason={t("unavailable.support")}
     />
   );
 }

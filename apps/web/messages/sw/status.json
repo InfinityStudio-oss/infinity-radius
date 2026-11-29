@@ -64,5 +64,13 @@
     "FAILED": "Imeshindikana",
     "REQUIRES_REVIEW": "Inahitaji ukaguzi",
     "NOT_STARTED": "Haijaanza"
+  },
+  "tenant": {
+    "PENDING_VERIFICATION": "Inasubiri uthibitisho",
+    "ACTIVE": "Hai",
+    "MORE_INFORMATION_REQUIRED": "Taarifa zaidi zinahitajika",
+    "REJECTED": "Imekataliwa",
+    "SUSPENDED": "Imesimamishwa",
+    "EMAIL_VERIFICATION_PENDING": "Inasubiri uthibitisho wa barua pepe"
   }
 }

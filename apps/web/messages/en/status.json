@@ -64,5 +64,13 @@
     "FAILED": "Failed",
     "REQUIRES_REVIEW": "Needs review",
     "NOT_STARTED": "Not started"
+  },
+  "tenant": {
+    "PENDING_VERIFICATION": "Pending verification",
+    "ACTIVE": "Active",
+    "MORE_INFORMATION_REQUIRED": "More information required",
+    "REJECTED": "Rejected",
+    "SUSPENDED": "Suspended",
+    "EMAIL_VERIFICATION_PENDING": "Email verification pending"
   }
 }

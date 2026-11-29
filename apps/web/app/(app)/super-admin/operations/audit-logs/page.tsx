@@ -1,6 +1,7 @@
 "use client";
 
 import { History } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { ApiListPage } from "@/components/shell/api-list-page";
 import { formatDateTime } from "@/lib/payment-gateways";
 
@@ -26,35 +27,36 @@ function summarize(metadata: Record<string, unknown> | null): string {
 }
 
 export default function AuditLogsPage() {
+  const t = useTranslations("admin.auditLogs");
   return (
     <ApiListPage<AuditRow>
-      title="Audit Logs"
-      description="Every recorded action across all tenants, newest first."
+      title={t("title")}
+      description={t("description")}
       apiPath="/api/v1/super-admin/audit-logs"
-      searchPlaceholder="Search action or target type…"
+      searchPlaceholder={t("search")}
       pageSize={50}
       columns={[
-        { key: "created_at", header: "Time", render: (r) => <span className="text-xs">{formatDateTime(r.created_at)}</span> },
-        { key: "action", header: "Action", render: (r) => <span className="font-mono text-xs">{r.action}</span> },
-        { key: "target_type", header: "Target", render: (r) => r.target_type ?? "—" },
+        { key: "created_at", header: t("time"), render: (r) => <span className="text-xs">{formatDateTime(r.created_at)}</span> },
+        { key: "action", header: t("action"), render: (r) => <span className="font-mono text-xs">{r.action}</span> },
+        { key: "target_type", header: t("target"), render: (r) => r.target_type ?? "—" },
         {
           key: "tenant_id",
-          header: "Tenant",
+          header: t("tenant"),
           render: (r) => <span className="font-mono text-xs" title={r.tenant_id ?? undefined}>{shortId(r.tenant_id)}</span>,
         },
         {
           key: "actor_id",
-          header: "Actor",
+          header: t("actor"),
           render: (r) => <span className="font-mono text-xs" title={r.actor_id ?? undefined}>{shortId(r.actor_id)}</span>,
         },
         {
           key: "metadata",
-          header: "Details",
+          header: t("details"),
           render: (r) => <span className="text-on-surface-variant font-mono text-[11px]">{summarize(r.metadata)}</span>,
         },
       ]}
       emptyIcon={<History size={28} />}
-      emptyTitle="No audit events yet"
+      emptyTitle={t("empty")}
     />
   );
 }

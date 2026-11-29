@@ -2,6 +2,7 @@
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { DashboardChartSkeleton, EmptyChartState, ErrorState } from "@infinity-radius/ui";
+import { useTranslations } from "next-intl";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
 
 interface TenantGrowthPoint {
@@ -23,13 +24,14 @@ function GrowthTooltip({
   payload?: { value: number }[];
   label?: string;
 }) {
+  const t = useTranslations("admin.panels");
   const point = payload?.[0];
   if (!active || !point) return null;
   return (
     <div className="bg-surface-container-high border-outline-variant rounded-lg border px-3 py-2 text-xs shadow-lg">
       <p className="text-on-surface-variant">{label}</p>
       <p className="text-on-surface font-mono font-semibold">
-        {point.value} new tenant{point.value === 1 ? "" : "s"}
+        {t("newTenants", { count: point.value })}
       </p>
     </div>
   );
@@ -39,6 +41,7 @@ function GrowthTooltip({
  * see GET /api/v1/super-admin/tenant-growth-trend. Never draws a
  * fabricated growth curve; an empty series renders EmptyChartState. */
 export function TenantGrowthChart() {
+  const t = useTranslations("admin.panels");
   const { state, data, error, refetch } = useApiQuery<TenantGrowthResponse>(
     "/api/v1/super-admin/tenant-growth-trend",
   );
@@ -48,7 +51,7 @@ export function TenantGrowthChart() {
   if (state === "error" || !data) {
     return (
       <ErrorState
-        title="Unable to load tenant growth"
+        title={t("growthError")}
         description={error?.message}
         onRetry={refetch}
         className="h-60"
@@ -60,8 +63,8 @@ export function TenantGrowthChart() {
   if (points.length === 0) {
     return (
       <EmptyChartState
-        title="No tenant growth recorded yet"
-        description="New tenant sign-ups will appear here as they onboard."
+        title={t("noGrowth")}
+        description={t("noGrowthDescription")}
       />
     );
   }

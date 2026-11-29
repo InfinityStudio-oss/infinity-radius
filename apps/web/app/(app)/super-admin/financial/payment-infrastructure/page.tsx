@@ -1,7 +1,9 @@
 "use client";
 
 import { ErrorState, LoadingSkeleton, PageHeader, StatusBadge, formatMoney } from "@infinity-radius/ui";
+import { useTranslations } from "next-intl";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
+import { useStatusLabel } from "@/lib/use-status-label";
 import { GATEWAY_STATUS, formatDateTime, type GatewayStatus } from "@/lib/payment-gateways";
 
 interface AdminGateway {
@@ -40,11 +42,6 @@ interface Overview {
   rows: AdminRow[];
 }
 
-const MODE_LABEL: Record<string, string> = {
-  direct_merchant_settlement: "Direct settlement",
-  platform_managed_wallet: "Platform-managed wallet",
-};
-
 function Tile({ label, value, tone }: { label: string; value: number; tone?: "warning" }) {
   return (
     <div className="bg-surface-container-low border-outline-variant/60 rounded-2xl border p-4">
@@ -57,7 +54,9 @@ function Tile({ label, value, tone }: { label: string; value: number; tone?: "wa
 }
 
 function GatewayList({ gateways }: { gateways: AdminGateway[] }) {
-  if (gateways.length === 0) return <span className="text-on-surface-variant">None</span>;
+  const t = useTranslations("admin.infrastructure");
+  const statusLabel = useStatusLabel();
+  if (gateways.length === 0) return <span className="text-on-surface-variant">{t("none")}</span>;
   return (
     <ul className="flex flex-col gap-1.5">
       {gateways.map((g) => {
@@ -67,12 +66,12 @@ function GatewayList({ gateways }: { gateways: AdminGateway[] }) {
             <span className="text-on-surface font-medium">{g.display_name}</span>
             <span className="text-on-surface-variant text-xs">
               {g.provider_name} · {g.environment}
-              {g.is_default ? " · default" : ""}
-              {!g.is_enabled ? " · disabled" : ""}
+              {g.is_default ? t("default") : ""}
+              {!g.is_enabled ? t("disabled") : ""}
             </span>
-            <StatusBadge variant={status.variant} label={status.label} />
+            <StatusBadge variant={status.variant} label={statusLabel("gateway", g.status)} />
             <span className="text-on-surface-variant text-xs">
-              Credentials configured · verified {formatDateTime(g.last_verified_at)}
+              {t("configured", { when: formatDateTime(g.last_verified_at) })}
             </span>
           </li>
         );
@@ -82,11 +81,14 @@ function GatewayList({ gateways }: { gateways: AdminGateway[] }) {
 }
 
 export default function PaymentInfrastructurePage() {
+  const t = useTranslations("admin.infrastructure");
+  const ta = useTranslations("admin.paymentInfrastructure");
+  const statusLabel = useStatusLabel();
   const { state, data, error, refetch } = useApiQuery<{ data: Overview }>("/api/v1/super-admin/payment-infrastructure");
   const header = (
     <PageHeader
-      title="Payment Infrastructure"
-      description="How every tenant collects payments, the health of their gateways, and open withdrawals. Tenant credentials are never shown here."
+      title={ta("title")}
+      description={ta("description")}
     />
   );
 
@@ -102,7 +104,7 @@ export default function PaymentInfrastructurePage() {
     return (
       <div className="flex flex-col gap-5">
         {header}
-        <ErrorState title="Unable to load payment infrastructure" description={error?.message} onRetry={refetch} />
+        <ErrorState title={t("loadError")} description={error?.message} onRetry={refetch} />
       </div>
     );
   }
@@ -112,17 +114,17 @@ export default function PaymentInfrastructurePage() {
     <div className="flex flex-col gap-5">
       {header}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Tile label="Tenants" value={overview.tenants} />
-        <Tile label="On own gateway" value={overview.tenants_on_own_gateway} />
-        <Tile label="Gateways connected" value={overview.gateways_connected} />
-        <Tile label="Need attention" value={overview.gateways_needing_attention} tone="warning" />
-        <Tile label="Open withdrawals" value={overview.open_withdrawals} tone="warning" />
+        <Tile label={t("tiles.tenants")} value={overview.tenants} />
+        <Tile label={t("tiles.ownGateway")} value={overview.tenants_on_own_gateway} />
+        <Tile label={t("tiles.connected")} value={overview.gateways_connected} />
+        <Tile label={t("tiles.attention")} value={overview.gateways_needing_attention} tone="warning" />
+        <Tile label={t("tiles.openWithdrawals")} value={overview.open_withdrawals} tone="warning" />
       </div>
 
       {overview.rows.length === 0 ? (
-        <p className="text-on-surface-variant text-sm">No tenants yet.</p>
+        <p className="text-on-surface-variant text-sm">{t("noTenants")}</p>
       ) : (
-        <ul className="flex flex-col gap-3" aria-label="Tenants">
+        <ul className="flex flex-col gap-3" aria-label={t("tenantsLabel")}>
           {overview.rows.map((row) => (
             <li
               key={row.tenant_id}
@@ -130,16 +132,16 @@ export default function PaymentInfrastructurePage() {
             >
               <div>
                 <p className="text-on-surface font-semibold">{row.tenant_name}</p>
-                <p className="text-on-surface-variant text-xs">{row.tenant_status}</p>
+                <p className="text-on-surface-variant text-xs">{statusLabel("tenant", row.tenant_status)}</p>
               </div>
               <div>
                 <p className="text-on-surface">
-                  {row.collection_gateway === "tenant_gateway" ? "Own gateway" : "Infinity Billing Gateway"}
+                  {row.collection_gateway === "tenant_gateway" ? t("ownGateway") : t("infinityGateway")}
                   {!row.collection_gateway_explicit && (
-                    <span className="text-on-surface-variant text-xs"> (not chosen)</span>
+                    <span className="text-on-surface-variant text-xs">{t("notChosen")}</span>
                   )}
                 </p>
-                <p className="text-on-surface-variant text-xs">{MODE_LABEL[row.settlement_mode] ?? row.settlement_mode}</p>
+                <p className="text-on-surface-variant text-xs">{t.has(`modes.${row.settlement_mode}`) ? t(`modes.${row.settlement_mode}`) : row.settlement_mode}</p>
               </div>
               <GatewayList gateways={row.gateways} />
               <div className="text-on-surface-variant text-xs lg:text-right">
@@ -147,10 +149,10 @@ export default function PaymentInfrastructurePage() {
                   <span className="text-on-surface font-semibold">
                     {formatMoney(row.completed_volume_30d_tzs) ?? `TZS ${row.completed_volume_30d_tzs}`}
                   </span>{" "}
-                  · {row.completed_payments_30d} paid (30d)
+                  {t("paid30", { count: row.completed_payments_30d })}
                 </p>
-                <p>{row.failed_payments_30d} failed (30d)</p>
-                <p>{row.open_withdrawals} open withdrawals</p>
+                <p>{t("failed30", { count: row.failed_payments_30d })}</p>
+                <p>{t("openCount", { count: row.open_withdrawals })}</p>
               </div>
             </li>
           ))}

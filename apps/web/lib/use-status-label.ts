@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { humanize } from "@/lib/format";
 
-export type StatusKind = "collection" | "withdrawal" | "generic" | "gateway" | "access";
+export type StatusKind = "collection" | "withdrawal" | "generic" | "gateway" | "access" | "tenant";
 
 /**
  * Stored status code -> localized label. Display only: the stored enum

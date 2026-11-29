@@ -13,5 +13,303 @@
     "tenantPlans": "Platform subscription plans and billing aren't available yet.",
     "openInfrastructure": "Open Payment Infrastructure",
     "openAuditLogs": "Open Audit Logs"
+  },
+  "overview": {
+    "title": "Command Center",
+    "description": "Monitor tenant activity, network infrastructure, RADIUS sessions, collections and settlement operations across the Infinity Billing platform.",
+    "trends": "Platform Trends",
+    "pendingPayouts": "Pending Payouts",
+    "pendingPayoutsDescription": "Withdrawals awaiting maker-checker approval.",
+    "activity": "Recent Platform Activity",
+    "activityDescription": "Immutable administrative and operational events across every tenant."
+  },
+  "summary": {
+    "loadError": "Unable to load platform metrics",
+    "activeTenants": "Active Tenants",
+    "currentlyActive": "Currently active",
+    "suspendedTenants": "Suspended Tenants",
+    "currentlySuspended": "Currently suspended",
+    "routerFleet": "Router Fleet",
+    "provisioned": "Provisioned platform-wide",
+    "onlineRouters": "Online Routers",
+    "ofFleet": "Of the fleet",
+    "radiusSessions": "RADIUS Active Sessions",
+    "onlineNow": "Online now",
+    "collectionsToday": "Collections Today",
+    "sinceMidnight": "Since midnight, Dar es Salaam time",
+    "pendingPayouts": "Pending Payouts",
+    "awaitingAmount": "{amount} awaiting approval",
+    "awaiting": "Awaiting approval",
+    "failedWebhooks": "Failed Webhooks",
+    "verificationRejected": "Verification rejected",
+    "reconciliationExceptions": "Reconciliation Exceptions"
+  },
+  "panels": {
+    "action": "Action",
+    "target": "Target",
+    "tenant": "Tenant",
+    "platform": "Platform",
+    "when": "When",
+    "amount": "Amount",
+    "status": "Status",
+    "requested": "Requested",
+    "noActivity": "No activity yet",
+    "noActivityDescription": "Administrative and operational events across every tenant will appear here.",
+    "activityError": "Unable to load platform activity",
+    "noPayouts": "No pending payouts",
+    "noPayoutsDescription": "Withdrawals awaiting approval across all tenants will appear here.",
+    "payoutsError": "Unable to load pending payouts",
+    "tabCollections": "Collections",
+    "tabGrowth": "Tenant Growth",
+    "collectionsCaption": "Gross collections across all tenants, last 14 days",
+    "growthCaption": "New tenants onboarded, last 30 days",
+    "growthError": "Unable to load tenant growth",
+    "noGrowth": "No tenant growth recorded yet",
+    "noGrowthDescription": "New tenant sign-ups will appear here as they onboard.",
+    "newTenants": "{count, plural, one {# new tenant} other {# new tenants}}"
+  },
+  "systemHealth": {
+    "title": "System Health",
+    "description": "Live status of every platform subsystem.",
+    "radius": "RADIUS Cluster",
+    "agents": "Network Agents",
+    "database": "Database",
+    "gateway": "Payment Gateway"
+  },
+  "modules": {
+    "payments": {
+      "title": "Payments",
+      "description": "Customer payments across every tenant."
+    },
+    "wallets": {
+      "title": "Wallets",
+      "description": "Tenant wallet balances."
+    },
+    "agents": {
+      "title": "Network Agents",
+      "description": "Network Agent services connecting the platform to routers."
+    },
+    "sites": {
+      "title": "Hotspot Sites",
+      "description": "Hotspot sites across every tenant."
+    },
+    "radius": {
+      "title": "RADIUS",
+      "description": "RADIUS servers authenticating hotspot customers."
+    },
+    "routers": {
+      "title": "Routers",
+      "description": "MikroTik routers across every tenant."
+    },
+    "systemLogs": {
+      "title": "System Logs",
+      "description": "Infrastructure logs."
+    },
+    "support": {
+      "title": "Support",
+      "description": "Tenant support tickets."
+    },
+    "tenantPlans": {
+      "title": "Tenant Plans",
+      "description": "Infinity Billing subscription plans for tenants."
+    }
+  },
+  "tenants": {
+    "title": "Tenants",
+    "description": "ISP and hotspot providers on the platform.",
+    "filters": {
+      "pending": "Pending Verification",
+      "active": "Active",
+      "rejected": "Rejected",
+      "suspended": "Suspended",
+      "all": "All"
+    },
+    "business": "Business",
+    "owner": "Owner",
+    "ownerMissing": "Owner record missing",
+    "businessType": "Business Type",
+    "region": "Region",
+    "emailVerified": "Email Verified",
+    "submitted": "Submitted",
+    "status": "Status",
+    "review": "Review",
+    "loadError": "Unable to load tenants",
+    "empty": "No tenants found",
+    "emptyDescription": "No tenants match this filter yet."
+  },
+  "review": {
+    "title": "Tenant Review",
+    "loadError": "Unable to load tenant",
+    "loading": "Loading…",
+    "actionFailed": "Action failed.",
+    "statusLine": "Status: {status}",
+    "yes": "Yes",
+    "no": "No",
+    "business": {
+      "title": "Business Information",
+      "tradingName": "Trading Name",
+      "legalName": "Legal Name",
+      "type": "Business Type",
+      "email": "Business Email",
+      "phone": "Business Phone"
+    },
+    "owner": {
+      "title": "Owner Information",
+      "missing": "Owner record missing",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone"
+    },
+    "contact": {
+      "title": "Authorized Contact",
+      "none": "No tenant owner linked"
+    },
+    "location": {
+      "title": "Location",
+      "region": "Region",
+      "district": "District",
+      "ward": "Ward",
+      "street": "Street / Area",
+      "address": "Address"
+    },
+    "licence": {
+      "title": "TIN & Business Licence",
+      "tin": "TIN",
+      "number": "Business Licence Number"
+    },
+    "emailStatus": {
+      "title": "Email Verification Status",
+      "verified": "Email Verified",
+      "signup": "Signup Date"
+    },
+    "timeline": {
+      "title": "Verification Timeline",
+      "submitted": "Submitted",
+      "reviewed": "Reviewed",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "reason": "Rejection Reason",
+      "moreInfo": "More Info Requested"
+    },
+    "audit": {
+      "title": "Audit Activity",
+      "none": "No audit activity yet."
+    },
+    "decision": {
+      "title": "Review Decision",
+      "rejectPlaceholder": "Reason for rejection…",
+      "moreInfoPlaceholder": "What additional information is needed?",
+      "approve": "Approve",
+      "moreInfo": "Request More Information",
+      "reject": "Reject",
+      "submitting": "Submitting…",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
+    },
+    "access": {
+      "title": "Financial Access",
+      "body": "Independent of approval status — enabling business access does not enable Collections or Payouts. Infinity Billing centrally manages both; tenants never configure payment-provider credentials.",
+      "collection": "Collection Access",
+      "collectionDescription": "Allows this tenant's captive portal to accept customer payments.",
+      "payout": "Payout Access",
+      "payoutDescription": "Allows this tenant to request payouts from their wallet."
+    },
+    "suspend": "Suspend Tenant",
+    "reactivate": "Reactivate Tenant"
+  },
+  "disbursements": {
+    "title": "Disbursements",
+    "description": "Tenant withdrawals across every status — approval, processing, and reconciliation.",
+    "tabs": {
+      "PENDING_APPROVAL": "Pending Approval",
+      "PROCESSING": "Processing",
+      "AMBIGUOUS": "Ambiguous",
+      "SUCCESS": "Completed",
+      "FAILED": "Failed",
+      "REJECTED": "Rejected",
+      "ALL": "All"
+    },
+    "errors": {
+      "approve": "Could not approve withdrawal",
+      "reject": "Could not reject withdrawal",
+      "requery": "Could not re-query provider"
+    },
+    "lastRan": "Reconciliation last ran {minutes}m ago",
+    "neverRun": "Reconciliation never run",
+    "processing": "Currently processing: <b>{count}</b>",
+    "ambiguous": "Currently ambiguous: <b>{count}</b>",
+    "tenant": "Tenant",
+    "amount": "Amount",
+    "recipient": "Recipient",
+    "notVerified": "Not yet verified",
+    "twoFactor": "2FA Verified",
+    "yes": "Yes",
+    "no": "No",
+    "requested": "Requested",
+    "status": "Status",
+    "reasonPlaceholder": "Rejection reason",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "working": "Working…",
+    "approve": "Approve",
+    "reject": "Reject",
+    "querying": "Querying…",
+    "requery": "Re-query Provider",
+    "empty": "No withdrawals in this view",
+    "emptyDescription": "Withdrawals matching this status will appear here."
+  },
+  "infrastructure": {
+    "loadError": "Unable to load payment infrastructure",
+    "tiles": {
+      "tenants": "Tenants",
+      "ownGateway": "On own gateway",
+      "connected": "Gateways connected",
+      "attention": "Need attention",
+      "openWithdrawals": "Open withdrawals"
+    },
+    "noTenants": "No tenants yet.",
+    "tenantsLabel": "Tenants",
+    "ownGateway": "Own gateway",
+    "infinityGateway": "Infinity Billing Gateway",
+    "notChosen": " (not chosen)",
+    "modes": {
+      "direct_merchant_settlement": "Direct settlement",
+      "platform_managed_wallet": "Platform-managed wallet"
+    },
+    "none": "None",
+    "default": " · default",
+    "disabled": " · disabled",
+    "configured": "Credentials configured · verified {when}",
+    "paid30": "· {count} paid (30d)",
+    "failed30": "{count} failed (30d)",
+    "openCount": "{count} open withdrawals"
+  },
+  "reconciliation": {
+    "title": "Reconciliation",
+    "description": "The automatic checks that confirm pending payments and withdrawals with the provider.",
+    "loadError": "Unable to load reconciliation health",
+    "neverRan": "No reconciliation run has been recorded yet.",
+    "lastRun": "Last run",
+    "never": "Never",
+    "minAgo": "{minutes} min ago",
+    "checked": "Checked last run",
+    "resolved": "Resolved last run",
+    "stillPending": "Still pending",
+    "failed": "Failed last run",
+    "alerts": "Alerts raised",
+    "processing": "Processing now",
+    "ambiguous": "Ambiguous — needs review"
+  },
+  "auditLogs": {
+    "title": "Audit Logs",
+    "description": "Every recorded action across all tenants, newest first.",
+    "search": "Search action or target type…",
+    "time": "Time",
+    "action": "Action",
+    "target": "Target",
+    "tenant": "Tenant",
+    "actor": "Actor",
+    "details": "Details",
+    "empty": "No audit events yet"
   }
 }

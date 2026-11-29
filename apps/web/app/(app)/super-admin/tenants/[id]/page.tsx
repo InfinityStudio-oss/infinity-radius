@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { use as usePromise } from "react";
+import { useTranslations } from "next-intl";
 import { ErrorState, PageHeader } from "@infinity-radius/ui";
+import { useStatusLabel } from "@/lib/use-status-label";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
 import { useAccessToken } from "@/lib/hooks/use-access-token";
 import { apiMutate, ApiClientError } from "@/lib/api-client";
@@ -111,6 +113,8 @@ function FlagToggle({
 
 export default function TenantReviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = usePromise(params);
+  const t = useTranslations("admin.review");
+  const statusLabel = useStatusLabel();
   const { token } = useAccessToken();
   const { state, data, error, refetch } = useApiQuery<DetailEnvelope>(
     `/api/v1/admin/tenants/${id}`,
@@ -133,7 +137,7 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
       setReasonText("");
       refetch();
     } catch (err) {
-      setActionError(err instanceof ApiClientError ? err.message : "Action failed.");
+      setActionError(err instanceof ApiClientError ? err.message : t("actionFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -142,8 +146,8 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
   if (state === "error") {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Tenant Review" />
-        <ErrorState title="Unable to load tenant" description={error?.message} onRetry={refetch} />
+        <PageHeader title={t("title")} />
+        <ErrorState title={t("loadError")} description={error?.message} onRetry={refetch} />
       </div>
     );
   }
@@ -151,8 +155,8 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
   if (state === "loading" || !data) {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Tenant Review" />
-        <p className="text-on-surface-variant text-sm">Loading…</p>
+        <PageHeader title={t("title")} />
+        <p className="text-on-surface-variant text-sm">{t("loading")}</p>
       </div>
     );
   }
@@ -164,72 +168,72 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
     <div className="flex flex-col gap-6">
       <PageHeader
         title={tenant.name}
-        description={`Status: ${tenant.status.replaceAll("_", " ")}`}
+        description={t("statusLine", { status: statusLabel("tenant", tenant.status) })}
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Section title="Business Information">
-          <Row label="Trading Name" value={tenant.name} />
-          <Row label="Legal Name" value={tenant.legal_name} />
-          <Row label="Business Type" value={tenant.business_type} />
-          <Row label="Business Email" value={tenant.business_email} />
-          <Row label="Business Phone" value={tenant.business_phone} />
+        <Section title={t("business.title")}>
+          <Row label={t("business.tradingName")} value={tenant.name} />
+          <Row label={t("business.legalName")} value={tenant.legal_name} />
+          <Row label={t("business.type")} value={tenant.business_type} />
+          <Row label={t("business.email")} value={tenant.business_email} />
+          <Row label={t("business.phone")} value={tenant.business_phone} />
         </Section>
 
-        <Section title="Owner Information">
+        <Section title={t("owner.title")}>
           {data.data.owner_missing ? (
-            <p className="text-warning text-sm font-medium">Owner record missing</p>
+            <p className="text-warning text-sm font-medium">{t("owner.missing")}</p>
           ) : (
             <>
-              <Row label="Name" value={data.data.owner_name} />
-              <Row label="Email" value={data.data.owner_email} />
-              <Row label="Phone" value={data.data.owner_phone} />
+              <Row label={t("owner.name")} value={data.data.owner_name} />
+              <Row label={t("owner.email")} value={data.data.owner_email} />
+              <Row label={t("owner.phone")} value={data.data.owner_phone} />
             </>
           )}
         </Section>
 
-        <Section title="Authorized Contact">
+        <Section title={t("contact.title")}>
           {data.data.owner_missing && !data.data.authorized_contact_name ? (
-            <p className="text-warning text-sm font-medium">No tenant owner linked</p>
+            <p className="text-warning text-sm font-medium">{t("contact.none")}</p>
           ) : (
-            <Row label="Name" value={data.data.authorized_contact_name} />
+            <Row label={t("owner.name")} value={data.data.authorized_contact_name} />
           )}
         </Section>
 
-        <Section title="Location">
-          <Row label="Region" value={tenant.region} />
-          <Row label="District" value={tenant.district} />
-          <Row label="Ward" value={tenant.ward} />
-          <Row label="Street / Area" value={tenant.street_area} />
-          <Row label="Address" value={tenant.address} />
+        <Section title={t("location.title")}>
+          <Row label={t("location.region")} value={tenant.region} />
+          <Row label={t("location.district")} value={tenant.district} />
+          <Row label={t("location.ward")} value={tenant.ward} />
+          <Row label={t("location.street")} value={tenant.street_area} />
+          <Row label={t("location.address")} value={tenant.address} />
         </Section>
 
-        <Section title="TIN & Business Licence">
-          <Row label="TIN" value={tenant.tin} />
-          <Row label="Business Licence Number" value={tenant.business_license_number} />
+        <Section title={t("licence.title")}>
+          <Row label={t("licence.tin")} value={tenant.tin} />
+          <Row label={t("licence.number")} value={tenant.business_license_number} />
         </Section>
 
-        <Section title="Email Verification Status">
-          <Row label="Email Verified" value={data.data.email_verified ? "Yes" : "No"} />
-          <Row label="Signup Date" value={new Date(tenant.created_at).toLocaleString()} />
+        <Section title={t("emailStatus.title")}>
+          <Row label={t("emailStatus.verified")} value={data.data.email_verified ? t("yes") : t("no")} />
+          <Row label={t("emailStatus.signup")} value={new Date(tenant.created_at).toLocaleString()} />
         </Section>
 
-        <Section title="Verification Timeline">
-          <Row label="Submitted" value={verification?.submitted_at ? new Date(verification.submitted_at).toLocaleString() : null} />
-          <Row label="Reviewed" value={verification?.reviewed_at ? new Date(verification.reviewed_at).toLocaleString() : null} />
-          <Row label="Approved" value={verification?.approved_at ? new Date(verification.approved_at).toLocaleString() : null} />
-          <Row label="Rejected" value={verification?.rejected_at ? new Date(verification.rejected_at).toLocaleString() : null} />
+        <Section title={t("timeline.title")}>
+          <Row label={t("timeline.submitted")} value={verification?.submitted_at ? new Date(verification.submitted_at).toLocaleString() : null} />
+          <Row label={t("timeline.reviewed")} value={verification?.reviewed_at ? new Date(verification.reviewed_at).toLocaleString() : null} />
+          <Row label={t("timeline.approved")} value={verification?.approved_at ? new Date(verification.approved_at).toLocaleString() : null} />
+          <Row label={t("timeline.rejected")} value={verification?.rejected_at ? new Date(verification.rejected_at).toLocaleString() : null} />
           {verification?.rejection_reason && (
-            <Row label="Rejection Reason" value={verification.rejection_reason} />
+            <Row label={t("timeline.reason")} value={verification.rejection_reason} />
           )}
           {verification?.more_information_message && (
-            <Row label="More Info Requested" value={verification.more_information_message} />
+            <Row label={t("timeline.moreInfo")} value={verification.more_information_message} />
           )}
         </Section>
 
-        <Section title="Audit Activity">
+        <Section title={t("audit.title")}>
           {data.data.recent_audit_logs.length === 0 ? (
-            <p className="text-on-surface-variant text-sm">No audit activity yet.</p>
+            <p className="text-on-surface-variant text-sm">{t("audit.none")}</p>
           ) : (
             data.data.recent_audit_logs.map((log, index) => (
               <Row
@@ -244,7 +248,7 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
 
       {canReview && (
         <div className="border-outline-variant/40 bg-surface-container-low rounded-lg border p-4">
-          <h2 className="text-on-surface text-sm font-semibold">Review Decision</h2>
+          <h2 className="text-on-surface text-sm font-semibold">{t("decision.title")}</h2>
 
           {pendingAction && (
             <div className="mt-3">
@@ -253,8 +257,8 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
                 onChange={(event) => setReasonText(event.target.value)}
                 placeholder={
                   pendingAction === "reject"
-                    ? "Reason for rejection…"
-                    : "What additional information is needed?"
+                    ? t("decision.rejectPlaceholder")
+                    : t("decision.moreInfoPlaceholder")
                 }
                 rows={3}
                 className="border-outline-variant bg-surface-container-lowest text-on-surface w-full rounded-lg border px-3 py-2 text-sm focus:outline-none"
@@ -273,7 +277,7 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
                   onClick={() => runAction("/approve")}
                   className="bg-success/15 text-success rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60"
                 >
-                  Approve
+                  {t("decision.approve")}
                 </button>
                 <button
                   type="button"
@@ -281,7 +285,7 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
                   onClick={() => setPendingAction("more-info")}
                   className="bg-warning/15 text-warning rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60"
                 >
-                  Request More Information
+                  {t("decision.moreInfo")}
                 </button>
                 <button
                   type="button"
@@ -289,7 +293,7 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
                   onClick={() => setPendingAction("reject")}
                   className="bg-error/15 text-error rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60"
                 >
-                  Reject
+                  {t("decision.reject")}
                 </button>
               </>
             )}
@@ -305,7 +309,7 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
                   }
                   className="bg-primary-container text-on-primary-container rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60"
                 >
-                  {submitting ? "Submitting…" : "Confirm"}
+                  {submitting ? t("decision.submitting") : t("decision.confirm")}
                 </button>
                 <button
                   type="button"
@@ -315,7 +319,7 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
                   }}
                   className="text-on-surface-variant rounded-lg px-4 py-2 text-sm font-semibold hover:underline"
                 >
-                  Cancel
+                  {t("decision.cancel")}
                 </button>
               </>
             )}
@@ -324,23 +328,21 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
       )}
 
       <div className="border-outline-variant/40 bg-surface-container-low rounded-lg border p-4">
-        <h2 className="text-on-surface text-sm font-semibold">Financial Access</h2>
+        <h2 className="text-on-surface text-sm font-semibold">{t("access.title")}</h2>
         <p className="text-on-surface-variant mt-1 text-xs">
-          Independent of approval status — enabling business access does not enable Collections
-          or Payouts. Infinity Billing centrally manages both; tenants never configure
-          payment-provider credentials.
+          {t("access.body")}
         </p>
         <div className="mt-3 divide-y divide-outline-variant/30">
           <FlagToggle
-            label="Collection Access"
-            description="Allows this tenant's captive portal to accept customer payments."
+            label={t("access.collection")}
+            description={t("access.collectionDescription")}
             enabled={data.data.collection_enabled}
             disabled={submitting}
             onToggle={(next) => runAction("/collection", { enabled: next })}
           />
           <FlagToggle
-            label="Payout Access"
-            description="Allows this tenant to request payouts from their wallet."
+            label={t("access.payout")}
+            description={t("access.payoutDescription")}
             enabled={data.data.payout_enabled}
             disabled={submitting}
             onToggle={(next) => runAction("/payout", { enabled: next })}
@@ -356,7 +358,7 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
             onClick={() => runAction("/suspend", { reason: null })}
             className="bg-error/15 text-error rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60"
           >
-            Suspend Tenant
+            {t("suspend")}
           </button>
         </div>
       )}
@@ -369,7 +371,7 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
             onClick={() => runAction("/reactivate")}
             className="bg-success/15 text-success rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60"
           >
-            Reactivate Tenant
+            {t("reactivate")}
           </button>
         </div>
       )}

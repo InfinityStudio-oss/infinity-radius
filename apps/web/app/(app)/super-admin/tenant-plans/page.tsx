@@ -1,11 +1,13 @@
+import { getTranslations } from "next-intl/server";
 import { ModuleUnavailable } from "@/components/shell/module-unavailable";
 
-export default function Page() {
+export default async function Page() {
+  const t = await getTranslations("admin");
   return (
     <ModuleUnavailable
-      title={"Tenant Plans"}
-      description={"Infinity Billing subscription plans for tenants."}
-      reason={"Platform subscription plans and billing aren't available yet."}
+      title={t("modules.tenantPlans.title")}
+      description={t("modules.tenantPlans.description")}
+      reason={t("unavailable.tenantPlans")}
     />
   );
 }

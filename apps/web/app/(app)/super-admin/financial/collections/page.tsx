@@ -1,12 +1,14 @@
+import { getTranslations } from "next-intl/server";
 import { ModuleUnavailable } from "@/components/shell/module-unavailable";
 
-export default function Page() {
+export default async function Page() {
+  const t = await getTranslations("admin");
   return (
     <ModuleUnavailable
-      title={"Payments"}
-      description={"Customer payments across every tenant."}
-      reason={"A cross-tenant payment list isn't available yet. Per-tenant 30-day payment volume and failures are on Payment Infrastructure."}
-      alternative={{ href: "/super-admin/financial/payment-infrastructure", label: "Open Payment Infrastructure" }}
+      title={t("modules.payments.title")}
+      description={t("modules.payments.description")}
+      reason={t("unavailable.payments")}
+      alternative={{ href: "/super-admin/financial/payment-infrastructure", label: t("unavailable.openInfrastructure") }}
     />
   );
 }
