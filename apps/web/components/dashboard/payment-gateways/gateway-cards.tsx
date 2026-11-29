@@ -1,0 +1,239 @@
+"use client";
+
+import { useState } from "react";
+import {
+  Check,
+  Copy,
+  KeyRound,
+  Loader2,
+  PlugZap,
+  Power,
+  ShieldCheck,
+  Star,
+  Trash2,
+  Webhook,
+} from "lucide-react";
+import { StatusBadge } from "@infinity-radius/ui";
+import {
+  CAPABILITY_LABEL,
+  GATEWAY_STATUS,
+  WITHDRAWALS_LABEL,
+  formatDateTime,
+  type InfinityBillingGateway,
+  type TenantGateway,
+} from "@/lib/payment-gateways";
+
+const CARD = "bg-surface-container-low border-outline-variant/60 rounded-2xl border p-5";
+const ACTION =
+  "border-outline-variant text-on-surface hover:bg-surface-container-high inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500";
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-3 py-1.5 text-sm">
+      <dt className="text-on-surface-variant">{label}</dt>
+      <dd className="text-on-surface text-right font-medium">{children}</dd>
+    </div>
+  );
+}
+
+export function InfinityBillingGatewayCard({
+  gateway,
+  canManage,
+  busy,
+  onMakeDefault,
+}: {
+  gateway: InfinityBillingGateway;
+  canManage: boolean;
+  busy: boolean;
+  onMakeDefault: () => void;
+}) {
+  return (
+    <section aria-labelledby="ib-gateway-title" className={`${CARD} relative overflow-hidden`}>
+      <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-cyan-400/10 blur-2xl" />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white">
+            <ShieldCheck size={20} aria-hidden="true" />
+          </span>
+          <div>
+            <h3 id="ib-gateway-title" className="text-on-surface font-semibold">
+              Infinity Billing Gateway
+            </h3>
+            <p className="text-on-surface-variant text-xs">Managed by Infinity Billing</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {gateway.is_default && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/10 px-2.5 py-1 text-xs font-semibold text-cyan-600">
+              <Star size={12} aria-hidden="true" /> Default
+            </span>
+          )}
+          <StatusBadge
+            variant={gateway.collections_enabled ? "success" : "warning"}
+            label={gateway.collections_enabled ? "Active" : "Collections paused"}
+          />
+        </div>
+      </div>
+
+      <dl className="divide-outline-variant/40 mt-4 divide-y">
+        <Row label="Collections">{gateway.collections_enabled ? "Enabled" : "Paused by the platform"}</Row>
+        <Row label="Withdrawals">{WITHDRAWALS_LABEL[gateway.withdrawals]}</Row>
+      </dl>
+
+      <p className="text-on-surface-variant mt-4 text-sm leading-relaxed">
+        Payments are processed through Infinity Billing&apos;s configured payment infrastructure.{" "}
+        {gateway.settlement_mode === "platform_managed_wallet"
+          ? "Eligible funds can be withdrawn according to your account and settlement configuration."
+          : "Funds for your account are settled directly according to your settlement configuration, so withdrawals through Infinity Billing don't apply."}
+      </p>
+
+      {canManage && !gateway.is_default && (
+        <button type="button" onClick={onMakeDefault} disabled={busy} className={`${ACTION} mt-4`}>
+          <Star size={14} aria-hidden="true" /> Use as default
+        </button>
+      )}
+    </section>
+  );
+}
+
+function CopyButton({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      className={ACTION}
+      aria-label={label}
+      onClick={() => {
+        void navigator.clipboard?.writeText(value).then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1500);
+        });
+      }}
+    >
+      {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+      {copied ? "Copied" : "Copy"}
+    </button>
+  );
+}
+
+export interface GatewayCardActions {
+  onTest: () => void;
+  onSetDefault: () => void;
+  onRotate: () => void;
+  onToggleEnabled: () => void;
+  onRemove: () => void;
+}
+
+export function TenantGatewayCard({
+  gateway,
+  canManage,
+  busyAction,
+  actions,
+}: {
+  gateway: TenantGateway;
+  canManage: boolean;
+  busyAction: string | null;
+  actions: GatewayCardActions;
+}) {
+  const status = GATEWAY_STATUS[gateway.status] ?? GATEWAY_STATUS.unverified;
+  const hints = gateway.credential_fields.filter((f) => gateway.credential_hints[f.key]);
+  const withdrawals = gateway.capabilities.includes("payouts")
+    ? "Supported by provider"
+    : "Managed by your provider";
+
+  return (
+    <article aria-label={gateway.display_name} className={CARD}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-on-surface font-semibold">{gateway.display_name}</h3>
+          <p className="text-on-surface-variant text-xs">
+            {gateway.provider_name} · {gateway.environment === "production" ? "Production" : "Sandbox"}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {gateway.is_default && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/10 px-2.5 py-1 text-xs font-semibold text-cyan-600">
+              <Star size={12} aria-hidden="true" /> Default
+            </span>
+          )}
+          {!gateway.is_enabled && <StatusBadge variant="neutral" label="Disabled" />}
+          <StatusBadge variant={status.variant} label={status.label} />
+        </div>
+      </div>
+
+      <dl className="divide-outline-variant/40 mt-4 divide-y">
+        <Row label="Collections">{gateway.can_collect ? "Enabled" : "Not available"}</Row>
+        <Row label="Withdrawals">{withdrawals}</Row>
+        <Row label="Last verified">{formatDateTime(gateway.last_verified_at)}</Row>
+        {hints.map((field) => (
+          <Row key={field.key} label={field.label}>
+            <span className="font-mono text-xs">{gateway.credential_hints[field.key]}</span>
+          </Row>
+        ))}
+      </dl>
+
+      {gateway.capabilities.length > 0 && (
+        <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Capabilities">
+          {gateway.capabilities.map((c) => (
+            <li key={c} className="bg-surface-container-high text-on-surface-variant rounded-full px-2 py-0.5 text-[11px]">
+              {CAPABILITY_LABEL[c] ?? c}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {gateway.webhook_url && (
+        <div className="bg-surface-container mt-4 rounded-xl p-3">
+          <p className="text-on-surface flex items-center gap-1.5 text-xs font-semibold">
+            <Webhook size={14} aria-hidden="true" /> Callback URL — register this with your provider
+          </p>
+          <div className="mt-2 flex items-center gap-2">
+            <code className="text-on-surface-variant min-w-0 flex-1 truncate text-xs" title={gateway.webhook_url}>
+              {gateway.webhook_url}
+            </code>
+            <CopyButton value={gateway.webhook_url} label="Copy callback URL" />
+          </div>
+          <p className="text-on-surface-variant mt-2 text-xs">
+            Last webhook received: {formatDateTime(gateway.last_webhook_at)}
+          </p>
+        </div>
+      )}
+
+      {canManage && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" className={ACTION} onClick={actions.onTest} disabled={busyAction !== null}>
+            {busyAction === "test" ? (
+              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+            ) : (
+              <PlugZap size={14} aria-hidden="true" />
+            )}
+            Test connection
+          </button>
+          {gateway.can_collect && !gateway.is_default && (
+            <button type="button" className={ACTION} onClick={actions.onSetDefault} disabled={busyAction !== null}>
+              <Star size={14} aria-hidden="true" /> Set default
+            </button>
+          )}
+          <button type="button" className={ACTION} onClick={actions.onRotate} disabled={busyAction !== null}>
+            <KeyRound size={14} aria-hidden="true" /> Replace credentials
+          </button>
+          {!gateway.is_default && (
+            <button type="button" className={ACTION} onClick={actions.onToggleEnabled} disabled={busyAction !== null}>
+              <Power size={14} aria-hidden="true" /> {gateway.is_enabled ? "Disable" : "Enable"}
+            </button>
+          )}
+          {!gateway.is_default && (
+            <button
+              type="button"
+              className={`${ACTION} text-danger`}
+              onClick={actions.onRemove}
+              disabled={busyAction !== null}
+            >
+              <Trash2 size={14} aria-hidden="true" /> Remove
+            </button>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}

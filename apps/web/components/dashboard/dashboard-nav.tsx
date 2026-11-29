@@ -3,6 +3,7 @@ import {
   BarChart3,
   Banknote,
   BookOpenCheck,
+  CreditCard,
   FileSpreadsheet,
   HandCoins,
   LayoutDashboard,
@@ -72,6 +73,7 @@ export const DASHBOARD_SECTIONS: SidebarNavSection[] = [
   {
     title: "Payment Infrastructure",
     items: [
+      { label: "Payment Gateways", href: PAYMENT_GATEWAYS_HREF, icon: <CreditCard /> },
       { label: "Settlements", href: "/dashboard/finance/settlement-logs", icon: <FileSpreadsheet /> },
       { label: "Ledger", href: "/dashboard/finance/ledger", icon: <BookOpenCheck /> },
       { label: "Reconciliation", href: "/dashboard/finance/reconciliation", icon: <Scale /> },
