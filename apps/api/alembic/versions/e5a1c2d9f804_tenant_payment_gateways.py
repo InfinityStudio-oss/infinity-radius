@@ -41,8 +41,9 @@ been routed through a tenant-owned gateway (no adapter can collect yet).
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-from alembic import op
 from sqlalchemy.dialects import postgresql
+
+from alembic import op
 
 revision: str = "e5a1c2d9f804"
 down_revision: str | None = "b7e3d9c1a548"

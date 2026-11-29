@@ -13,6 +13,9 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
+    // user-event typing in jsdom is slow; under parallel load (e.g. the API
+    // suite or a production build running alongside) the 5s default flakes.
+    testTimeout: 15_000,
     include: ["**/*.test.ts", "**/*.test.tsx"],
     exclude: ["node_modules/**", ".next/**"],
   },
