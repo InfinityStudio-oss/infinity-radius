@@ -7,6 +7,8 @@ export interface PublicLogoProps {
    * shield only, for tight spaces. */
   variant?: "full" | "mark";
   priority?: boolean;
+  /** "light" renders the wordmark in white for dark backgrounds. */
+  tone?: "default" | "light";
 }
 
 const MARK_ASPECT = 413 / 464;
@@ -33,7 +35,7 @@ function BrandMark({ priority, className }: { priority?: boolean; className?: st
   );
 }
 
-export function PublicLogo({ className, variant = "full", priority }: PublicLogoProps) {
+export function PublicLogo({ className, variant = "full", priority, tone = "default" }: PublicLogoProps) {
   if (variant === "mark") {
     return <BrandMark priority={priority} className={className} />;
   }
@@ -41,7 +43,12 @@ export function PublicLogo({ className, variant = "full", priority }: PublicLogo
   return (
     <span className={cn("inline-flex h-10 items-center gap-2", className)}>
       <BrandMark priority={priority} className="h-full" />
-      <span className="text-lg font-bold leading-none tracking-tight text-blue-700">
+      <span
+        className={cn(
+          "text-lg font-bold leading-none tracking-tight",
+          tone === "light" ? "text-white" : "text-blue-700",
+        )}
+      >
         Infinity Billing
       </span>
     </span>
