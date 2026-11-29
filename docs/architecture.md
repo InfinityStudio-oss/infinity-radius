@@ -294,6 +294,83 @@ charged amount always comes from the server-resolved `package.price_tzs`,
 looked up from `package_id` after the router token resolves the tenant;
 see `CaptivePortalService.initiate_payment`.
 
+## Payment gateways
+
+Three payment concepts exist and are kept apart in the database, services,
+UI and accounting:
+
+| Concept | Who pays whom | Where it lives |
+|---|---|---|
+| Platform subscription | A tenant pays Infinity Billing for the SaaS | Not implemented yet (no backend) |
+| **Infinity Billing Gateway** | Customers pay through the platform's own Selcom integration | `app/services/collections.py`, `selcom_payment_provider.py`, wallet/ledger, payouts |
+| **Tenant-owned gateway** | Customers pay into the tenant's own merchant account via an adapter | `app/payment_gateways/`, `tenant_payment_gateways` |
+
+**Adapters.** `app/payment_gateways/base.py` defines `PaymentGatewayAdapter`
+(`verify_credentials`, `create_payment`, `check_payment_status`,
+`verify_webhook`, `normalize_status`, `refund_payment`, `get_balance`,
+`request_payout`, `health_check`). Every provider declares its capabilities;
+any undeclared capability raises `CapabilityNotSupportedError`. Each adapter
+also declares its credential fields (key, label, secret or not, required),
+and the tenant UI renders the connect form from that schema. Provider
+statuses map onto the existing `CollectionStatus`; an unknown status is
+`AMBIGUOUS`, never assumed to be success or failure.
+
+**Registry.** `registry.py` only lets a provider be AVAILABLE if an adapter
+class is registered. Catalog entries without an adapter are COMING_SOON and
+may not declare fields or capabilities. **No external provider adapter ships
+yet**: each must be written from that provider's real API documentation.
+The production catalog lists provider categories only.
+
+**Credentials.** Each gateway's credentials are one Fernet token
+(`credentials.py`, MultiFernet) under `PAYMENT_CREDENTIALS_ENCRYPTION_KEY`.
+That is a dedicated key, separate from `SECRETS_ENCRYPTION_KEY`; it is
+comma-separated for rotation, with the first key encrypting. The sealed
+payload records the tenant, gateway and provider, and opening it checks
+all three, so a ciphertext copied to another row will not decrypt there.
+The API is write-only: responses carry masked hints (`••••7Y3K`, the last
+four characters for values of 12+ characters), and non-secret fields such
+as account numbers are shown in full. Secrets are never logged, audited,
+or shown to Super Admin. Without the key, saving fails closed (503) and
+nothing is stored. Generate a key with:
+`python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`
+
+**Tables** (migration `e5a1c2d9f804`, additive): `tenant_payment_gateways`
+and `tenant_payment_preferences`. The preference's default gateway is a
+composite FK `(default_gateway_id, tenant_id)`, so a tenant can never point
+at another tenant's gateway. Both tables have RLS enabled with no policies,
+so they are reachable only through the API.
+
+**Routing** (`routing.py`). Resolution order: an explicitly requested
+gateway, then the tenant's saved choice, then (no saved choice) the
+Infinity Billing Gateway, exactly as before this feature existed. There is
+**no fallback**: a disabled, unverified or non-collecting tenant gateway
+fails loudly. The existing Selcom collection and captive-portal entry
+points call `require_infinity_billing_route` before any persistence, so a
+tenant whose default is its own gateway is refused, never silently charged
+through Infinity Billing. A gateway can become the default only when it is
+verified (`connected`), enabled, and its adapter supports collections. The
+current default cannot be disabled or removed.
+
+**Webhooks.** `POST /api/v1/webhooks/gateways/{public_reference}`. The
+public reference is random and unguessable, never a tenant UUID. The
+adapter verifies the signature with that tenant's own secret; a verified
+event is stored in `payment_webhooks` (provider `tenant_gateway:<key>`)
+and deduplicated by the provider's event id. Webhooks are recorded but are
+**not authoritative**: finalizing a tenant-gateway payment will go through
+the provider's status API once a collecting adapter exists.
+
+**Withdrawals.** These apply only to the Infinity Billing Gateway, and only
+when the tenant's custody mode is `PLATFORM_MANAGED_WALLET` (Super Admin
+controlled) and platform payouts are on. The existing withdrawal state
+machine is unchanged. For tenant-owned gateways, settlement is the
+provider's own unless an adapter declares `payouts`.
+
+**Permissions.** Viewing needs `GATEWAY_VIEW_ROLES` (owner, admin,
+accountant). Connecting, verifying, rotating, enabling, disabling, removing
+and setting the default need `GATEWAY_MANAGE_ROLES` (owner, admin). All of
+these actions are audited (`payment_gateway.*`) with field names and
+outcomes only, never values.
+
 ## Authorization model
 
 Two layers, defense in depth — see `docs/rls-policies.md` for the full

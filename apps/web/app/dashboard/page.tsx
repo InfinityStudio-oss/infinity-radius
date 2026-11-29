@@ -4,6 +4,7 @@ import { DashboardHeaderActions } from "@/components/dashboard/dashboard-header-
 import { DashboardSummaryCards } from "@/components/dashboard/dashboard-summary-cards";
 import { NetworkHealthPanel } from "@/components/dashboard/network-health-panel";
 import { PackagePerformancePanel } from "@/components/dashboard/package-performance-panel";
+import { PaymentGatewayPanel } from "@/components/dashboard/payment-gateway-panel";
 import { RecentSessionsTable } from "@/components/dashboard/recent-sessions-table";
 import { RecentTransactionsTable } from "@/components/dashboard/recent-transactions-table";
 
@@ -46,12 +47,17 @@ export default function DashboardOverviewPage() {
         </DashboardSection>
       </div>
 
-      <DashboardSection
-        title="Package Performance"
-        description="Active subscriptions and revenue per package."
-      >
-        <PackagePerformancePanel />
-      </DashboardSection>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <DashboardSection
+          title="Package Performance"
+          description="Active subscriptions and revenue per package."
+          className="xl:col-span-2"
+        >
+          <PackagePerformancePanel />
+        </DashboardSection>
+
+        <PaymentGatewayPanel />
+      </div>
     </div>
   );
 }
