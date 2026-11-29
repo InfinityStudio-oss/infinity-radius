@@ -30,6 +30,7 @@ from app.models.onboarding import (
     TenantSettings,
     TenantVerification,
 )
+from app.models.payment_gateways import TenantPaymentGateway, TenantPaymentPreference
 from app.models.tenancy import (
     Permission,
     Profile,
@@ -59,6 +60,8 @@ __all__ = [
     "Subscription",
     "Tenant",
     "TenantFeatureFlags",
+    "TenantPaymentGateway",
+    "TenantPaymentPreference",
     "TenantSettings",
     "TenantVerification",
     "TenantWallet",

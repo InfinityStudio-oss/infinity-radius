@@ -14,6 +14,8 @@ from app.api.v1.internal_disbursements import router as internal_disbursements_r
 from app.api.v1.locations import router as locations_router
 from app.api.v1.onboarding import router as onboarding_router
 from app.api.v1.packages import router as packages_router
+from app.api.v1.payment_gateways import router as payment_gateways_router
+from app.api.v1.payment_gateways import webhook_router as gateway_webhook_router
 from app.api.v1.payments import router as payments_router
 from app.api.v1.payouts import router as payouts_router
 from app.api.v1.public import router as public_router
@@ -47,6 +49,9 @@ api_router.include_router(payments_router, prefix="/payments", tags=["payments"]
 api_router.include_router(collections_router, prefix="/collections", tags=["collections"])
 api_router.include_router(wallet_router, prefix="/wallet", tags=["wallet"])
 api_router.include_router(payouts_router, prefix="/payouts", tags=["payouts"])
+api_router.include_router(
+    payment_gateways_router, prefix="/payment-gateways", tags=["payment-gateways"]
+)
 api_router.include_router(reports_router, prefix="/reports", tags=["reports"])
 api_router.include_router(audit_router, prefix="/audit", tags=["audit"])
 
@@ -64,6 +69,8 @@ api_router.include_router(
 # --- Inbound payment-provider callbacks (no Supabase auth — see
 # app/api/v1/webhooks.py for how authenticity is established instead) ----
 api_router.include_router(webhooks_router, prefix="/webhooks", tags=["webhooks"])
+# Tenant-owned gateway callbacks — authenticated by adapter signature checks.
+api_router.include_router(gateway_webhook_router, prefix="/webhooks/gateways", tags=["webhooks"])
 
 # --- Internal service-to-service only (Celery worker -> web), HMAC-authenticated
 # — never a tenant or Super Admin JWT. See app/core/internal_auth.py. ----

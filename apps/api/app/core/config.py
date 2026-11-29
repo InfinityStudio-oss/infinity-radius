@@ -83,6 +83,14 @@ class Settings(BaseSettings):
     # Recipient for "new tenant awaiting approval" notifications.
     super_admin_review_email: str | None = None
 
+    # --- Tenant-owned payment gateway credentials (app/payment_gateways/credentials.py) ---
+    # Comma-separated Fernet keys: the FIRST encrypts, all decrypt (key
+    # rotation). Deliberately separate from SECRETS_ENCRYPTION_KEY so a leak
+    # of router secrets never exposes tenants' payment credentials. Unset =
+    # tenants cannot save gateway credentials (fails closed, never falls
+    # back to another key).
+    payment_credentials_encryption_key: str | None = None
+
     # --- Public website contact form (POST /api/v1/public/contact) ---
     # Where enquiries are delivered; the visitor's address goes in Reply-To.
     contact_inbox_email: str = "info@infinitybilling.co.tz"

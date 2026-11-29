@@ -21,6 +21,7 @@ from app.schemas.audit import AuditLogRead
 from app.schemas.common import MetricValue, ResourceListResponse
 from app.schemas.dashboard import CollectionsTrendPoint
 from app.schemas.envelope import ApiListResponse, ApiResponse
+from app.schemas.payment_gateways import AdminPaymentInfrastructureRead
 from app.schemas.super_admin_dashboard import (
     PendingPayoutRow,
     ReconciliationHealthRead,
@@ -28,6 +29,7 @@ from app.schemas.super_admin_dashboard import (
     TenantGrowthPoint,
 )
 from app.services.audit import AuditService
+from app.services.payment_infrastructure import PaymentInfrastructureService
 from app.services.super_admin_dashboard import SuperAdminDashboardService
 
 router = APIRouter()
@@ -188,3 +190,13 @@ async def list_platform_audit_logs(
         data=[AuditLogRead.model_validate(item) for item in items],
         meta=build_pagination_meta(total=total, params=params),
     )
+
+
+@router.get("/payment-infrastructure", response_model=ApiResponse[AdminPaymentInfrastructureRead])
+async def get_payment_infrastructure(
+    user: AuthenticatedUser = Depends(require_super_admin),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[AdminPaymentInfrastructureRead]:
+    """Every tenant's payment mode, gateway health and open withdrawals.
+    Gateway credentials are never included in any form."""
+    return ApiResponse(data=await PaymentInfrastructureService(db).overview())

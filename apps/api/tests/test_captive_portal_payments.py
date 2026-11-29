@@ -572,3 +572,59 @@ def test_manual_and_captive_send_identical_create_order_fields(
     # Confirm the field SET itself matches too, including the keys we
     # excluded from the value comparison above.
     assert set(manual_call.keys()) == set(captive_call.keys())
+
+
+def test_tenant_gateway_default_blocks_captive_payment_without_side_effects(
+    gate_open: None,
+) -> None:
+    """A tenant whose chosen collection gateway is their own provider must
+    never be charged through the Infinity Billing Gateway (no fallback):
+    the payment is refused before any customer, subscription, transaction
+    or session consumption — exactly like a closed kill switch."""
+    with SeededContext() as ctx:
+        tenant_id = ctx.new_tenant()
+        user_id = ctx.new_user(role_code="TENANT_ADMIN", tenant_id=tenant_id)
+        headers = auth_header(user_id=user_id)
+        router_id, package_id = _create_router_and_package(headers)
+        router_token = client.get(
+            f"/api/v1/routers/{router_id}/provisioning/public-token", headers=headers
+        ).json()["data"]["router_token"]
+        intent = _open_session(router_token)
+
+        assert ctx._conn is not None
+        with ctx._conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO tenant_payment_gateways "
+                "(tenant_id, provider, display_name, environment, status, "
+                " encrypted_credentials, public_reference) "
+                "VALUES (%s, 'own_provider', 'Own', 'production', 'connected', 'x', %s) "
+                "RETURNING id",
+                (tenant_id, f"gw_test_{tenant_id}"),
+            )
+            row = cur.fetchone()
+            assert row is not None
+            cur.execute(
+                "INSERT INTO tenant_payment_preferences "
+                "(tenant_id, collection_gateway, default_gateway_id) "
+                "VALUES (%s, 'tenant_gateway', %s)",
+                (tenant_id, row[0]),
+            )
+
+        response = client.post(
+            "/api/v1/public/captive-portal/payments/initiate",
+            json={"intent_token": intent, "package_id": package_id, "phone": "0755900009"},
+        )
+
+        with ctx._conn.cursor() as cur:
+            cur.execute("SELECT count(*) FROM transactions WHERE tenant_id = %s", (tenant_id,))
+            transactions = cur.fetchone()
+            cur.execute(
+                "SELECT count(*) FROM captive_sessions "
+                "WHERE tenant_id = %s AND consumed_at IS NOT NULL",
+                (tenant_id,),
+            )
+            consumed = cur.fetchone()
+
+    assert response.json()["status"] == "unavailable", response.text
+    assert transactions == (0,)
+    assert consumed == (0,)

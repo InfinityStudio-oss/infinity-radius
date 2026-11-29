@@ -27,6 +27,7 @@ from app.core.errors import DomainValidationError, NotFoundError
 from app.core.phone import normalize_tz_phone
 from app.integrations.selcom_collection.schemas import OrderStatusData
 from app.models.finance import Transaction
+from app.payment_gateways.routing import require_infinity_billing_route
 from app.repositories.customers import CustomerRepository
 from app.repositories.finance import TransactionRepository
 from app.services.audit import write_audit_log
@@ -104,6 +105,9 @@ class CollectionService:
                 "Selcom Collection production initiation is not enabled — the second "
                 "kill switch (SELCOM_COLLECTION_PRODUCTION_ENABLED) is still off"
             )
+        # Collections here go through the Infinity Billing Gateway. Refuse
+        # (never re-route) when this tenant's chosen gateway is their own.
+        await require_infinity_billing_route(self.db, tenant_id=tenant_id)
         if currency != "TZS":
             raise DomainValidationError("Only TZS is supported for Collection at this time")
         if amount <= 0:

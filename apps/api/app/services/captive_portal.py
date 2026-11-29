@@ -45,6 +45,7 @@ from app.core.transaction_token import create_transaction_token, resolve_transac
 from app.integrations.selcom_collection.schemas import OrderStatusData
 from app.models.finance import Transaction
 from app.models.network import Customer, Package
+from app.payment_gateways.routing import GatewayUnavailableError, require_infinity_billing_route
 from app.repositories.billing import PackageRepository
 from app.repositories.finance import TransactionRepository
 from app.repositories.network import RouterRepository
@@ -234,6 +235,19 @@ class CaptivePortalService:
             raise DomainValidationError(
                 "This payment session has expired. Please start again."
             ) from exc
+
+        # --- gateway routing: no persistence, no provider contact -------
+        # This flow charges through the Infinity Billing Gateway (Selcom).
+        # A tenant whose chosen collection gateway is their own provider is
+        # refused here rather than silently charged through Infinity
+        # Billing — see app/payment_gateways/routing.py (no fallback).
+        try:
+            await require_infinity_billing_route(self.db, tenant_id=session.tenant_id)
+        except GatewayUnavailableError:
+            return CaptivePortalPaymentInitiateResult(
+                status="unavailable",
+                message=UNAVAILABLE_MESSAGE,
+            )
 
         # Looked up scoped to the SESSION's tenant, so a package id
         # belonging to another tenant simply does not resolve.

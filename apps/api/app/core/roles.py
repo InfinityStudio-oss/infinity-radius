@@ -38,3 +38,13 @@ MANAGEMENT_ROLES = (Role.TENANT_OWNER, Role.TENANT_ADMIN)
 FINANCE_ROLES = (Role.TENANT_OWNER, Role.TENANT_ADMIN, Role.ACCOUNTANT)
 FRONTLINE_ROLES = (Role.TENANT_OWNER, Role.TENANT_ADMIN, Role.CUSTOMER_CARE, Role.CASHIER)
 NETWORK_ROLES = (Role.TENANT_OWNER, Role.TENANT_ADMIN, Role.NETWORK_TECHNICIAN)
+
+# Payment gateways (app/api/v1/payment_gateways.py). Conceptual permissions
+# map onto the existing role groups rather than a parallel permission system:
+#   gateway.view                                   -> GATEWAY_VIEW_ROLES
+#   gateway.configure / rotate_credentials /
+#   disconnect / set_default                       -> GATEWAY_MANAGE_ROLES
+# Only the tenant owner and admins may touch credentials or routing; an
+# accountant can see which gateways exist (never their secrets).
+GATEWAY_VIEW_ROLES = FINANCE_ROLES
+GATEWAY_MANAGE_ROLES = MANAGEMENT_ROLES
