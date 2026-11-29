@@ -38,7 +38,7 @@ describe("PaymentsPage", () => {
     render(<PaymentsPage />);
 
     expect((await screen.findAllByText("col-abc123")).length).toBeGreaterThan(0);
-    expect(fetchMock.mock.calls[0][0]).toBe("/api/v1/payments?page=1&page_size=20");
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/v1/payments?page=1&page_size=20");
     // Paid but access failed: both answers visible, never merged.
     expect(screen.getAllByText("Failed").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Infinity Billing Gateway").length).toBeGreaterThan(0);

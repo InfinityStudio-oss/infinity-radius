@@ -10,9 +10,14 @@ import {
   DataTable,
   formatMoney,
 } from "@infinity-radius/ui";
-import type { StatusVariant } from "@infinity-radius/ui";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
 import { WithdrawDialog } from "@/components/dashboard/withdraw-dialog";
+import {
+  WITHDRAWAL_AVAILABILITY_MESSAGE,
+  WITHDRAWAL_STATUS_LABEL,
+  WITHDRAWAL_STATUS_VARIANT,
+  useWithdrawalAvailability,
+} from "@/lib/withdrawals";
 
 interface Wallet {
   available_balance_tzs: string;
@@ -40,37 +45,12 @@ interface Withdrawal {
   created_at: string;
 }
 
-const STATUS_VARIANT: Record<string, StatusVariant> = {
-  DRAFT: "neutral",
-  PENDING_APPROVAL: "pending",
-  APPROVED: "pending",
-  PROCESSING: "pending",
-  AMBIGUOUS: "warning",
-  SUCCESS: "success",
-  FAILED: "danger",
-  REJECTED: "danger",
-  CANCELLED: "neutral",
-  REVERSED: "warning",
-};
-
-const STATUS_LABEL: Record<string, string> = {
-  DRAFT: "Awaiting confirmation",
-  PENDING_APPROVAL: "Awaiting approval",
-  APPROVED: "Approved",
-  PROCESSING: "Processing",
-  AMBIGUOUS: "Under review",
-  SUCCESS: "Completed",
-  FAILED: "Failed",
-  REJECTED: "Rejected",
-  CANCELLED: "Cancelled",
-  REVERSED: "Reversed",
-};
-
 export default function WalletPage() {
   const wallet = useApiQuery<{ data: Wallet }>("/api/v1/wallet");
   const destinations = useApiQuery<{ data: Destination[] }>("/api/v1/payouts/destinations");
   const withdrawals = useApiQuery<{ data: Withdrawal[] }>("/api/v1/payouts");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const availability = useWithdrawalAvailability();
 
   const balance = wallet.data?.data;
 
@@ -83,7 +63,7 @@ export default function WalletPage() {
           <button
             type="button"
             onClick={() => setDialogOpen(true)}
-            disabled={wallet.state !== "success"}
+            disabled={wallet.state !== "success" || availability !== "available"}
             className="bg-primary-container text-on-primary-container flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50"
           >
             <ArrowUpFromLine size={16} />
@@ -91,6 +71,12 @@ export default function WalletPage() {
           </button>
         }
       />
+
+      {availability !== "available" && availability !== "loading" && (
+        <p role="status" className="bg-surface-container-low border-outline-variant/60 text-on-surface-variant rounded-xl border px-4 py-3 text-sm">
+          {WITHDRAWAL_AVAILABILITY_MESSAGE[availability]}
+        </p>
+      )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <MetricCard
@@ -133,8 +119,8 @@ export default function WalletPage() {
             align: "right",
             render: (row) => (
               <StatusBadge
-                variant={STATUS_VARIANT[row.status] ?? "neutral"}
-                label={STATUS_LABEL[row.status] ?? row.status}
+                variant={WITHDRAWAL_STATUS_VARIANT[row.status] ?? "neutral"}
+                label={WITHDRAWAL_STATUS_LABEL[row.status] ?? row.status}
               />
             ),
           },
