@@ -3,6 +3,14 @@ Base.metadata — required by alembic/env.py for autogenerate and by
 scripts that need the full schema (e.g. `Base.metadata.create_all`).
 """
 
+from app.models.ai import (
+    AIActionProposal,
+    AIConversation,
+    AIKnowledgeEntry,
+    AIMessage,
+    AITenantSettings,
+    AIUsageEvent,
+)
 from app.models.audit import AuditLog
 from app.models.finance import (
     LedgerEntry,
@@ -41,6 +49,12 @@ from app.models.tenancy import (
 )
 
 __all__ = [
+    "AIActionProposal",
+    "AIConversation",
+    "AIKnowledgeEntry",
+    "AIMessage",
+    "AITenantSettings",
+    "AIUsageEvent",
     "AuditLog",
     "Customer",
     "CustomerDevice",

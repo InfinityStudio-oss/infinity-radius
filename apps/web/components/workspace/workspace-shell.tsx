@@ -14,6 +14,7 @@ import { CommandPalette, type PaletteAction } from "./command-palette";
 import { ADMIN_NAV, FINANCE, FRONTLINE, NETWORK, TENANT_NAV, canSee, type NavItem, type NavSection } from "./nav-config";
 import { Popover, TOPBAR_ICON_BUTTON } from "./popover";
 import { AppLauncher, NotificationsMenu, ProfileMenu, WhatsNewMenu } from "./topbar-menus";
+import { AI_PORTAL_ID, InfinityAI } from "@/components/ai/infinity-ai";
 
 type Variant = "tenant" | "admin";
 
@@ -266,6 +267,7 @@ export function WorkspaceShell({ variant, children }: { variant: Variant; childr
                 )}
               </Popover>
             </div>
+            <InfinityAI enabled={Boolean(me)} helpHref={config.help} />
             {variant === "tenant" && <NotificationsMenu userKey={userKey} enabled={Boolean(me)} />}
             <ProfileMenu
               name={me?.full_name ?? null}
@@ -279,6 +281,7 @@ export function WorkspaceShell({ variant, children }: { variant: Variant; childr
         </header>
 
         <main className="p-4 sm:p-6 lg:p-8">{children}</main>
+        <div id={AI_PORTAL_ID} />
       </div>
 
       <CommandPalette

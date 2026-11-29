@@ -2,6 +2,7 @@ import { Database, HeartPulse, RadioTower, ServerCog } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@infinity-radius/ui";
 import { OverviewMetricsGrid } from "@/components/shell/overview-metrics-grid";
+import { AIProviderHealth } from "@/components/ai/ai-provider-health";
 
 type HealthLabel = "radius" | "agents" | "database" | "gateway";
 
@@ -34,6 +35,7 @@ export default async function SystemHealthPage() {
     <div className="flex flex-col gap-6">
       <PageHeader title={t("title")} description={t("description")} />
       <OverviewMetricsGrid overviewPath="/api/v1/super-admin/system-health" metrics={metrics} />
+      <AIProviderHealth />
     </div>
   );
 }

@@ -1535,6 +1535,177 @@ CATALOGUE['admin']['auditLogs'] = {'title': ('Audit Logs', 'Kumbukumbu za Ukaguz
 # end
 
 
+
+
+CATALOGUE['ai'] = {'title': ('Infinity AI', 'Infinity AI'),
+ 'ask': ('Ask Infinity AI', 'Uliza Infinity AI'),
+ 'placeholder': ('Ask Infinity AI anything...', 'Uliza Infinity AI chochote...'),
+ 'newChat': ('New Chat', 'Mazungumzo Mapya'),
+ 'suggested': ('Suggested Questions', 'Maswali Yanayopendekezwa'),
+ 'send': ('Send', 'Tuma'),
+ 'stop': ('Stop', 'Simamisha'),
+ 'retry': ('Retry', 'Jaribu tena'),
+ 'close': ('Close Infinity AI', 'Funga Infinity AI'),
+ 'history': ('Conversation history', 'Historia ya mazungumzo'),
+ 'backToChat': ('Back to chat', 'Rudi kwenye mazungumzo'),
+ 'noHistory': ('No conversations yet.', 'Bado hakuna mazungumzo.'),
+ 'deleteConversation': ('Delete conversation', 'Futa mazungumzo'),
+ 'you': ('You', 'Wewe'),
+ 'thinking': ('Looking up your data…', 'Inatafuta taarifa zako…'),
+ 'stopped': ('Stopped.', 'Imesimamishwa.'),
+ 'disclaimer': ('Infinity AI can make mistakes. It never moves money or changes settings.',
+                'Infinity AI inaweza kukosea. Haihamishi pesa wala kubadilisha mipangilio.'),
+ 'usage': ('{used} of {limit} messages today', 'Ujumbe {used} kati ya {limit} leo'),
+ 'greeting': {'morning': ('Good morning, {name}', 'Habari za asubuhi, {name}'),
+              'afternoon': ('Good afternoon, {name}', 'Habari za mchana, {name}'),
+              'evening': ('Good evening, {name}', 'Habari za jioni, {name}'),
+              'morningNoName': ('Good morning', 'Habari za asubuhi'),
+              'afternoonNoName': ('Good afternoon', 'Habari za mchana'),
+              'eveningNoName': ('Good evening', 'Habari za jioni')},
+ 'allClear': ('Nothing needs attention today.', 'Hakuna jambo linalohitaji hatua yako leo.'),
+ 'needsAttention': ('Needs attention', 'Inahitaji hatua'),
+ 'attention': {'failed_payments_today': ('{count, plural, one {# failed payment today} other {# failed '
+                                         'payments today}}',
+                                         '{count, plural, one {Malipo # yameshindwa leo} other {Malipo # '
+                                         'yameshindwa leo}}'),
+               'pending_payments_today': ('{count, plural, one {# payment still pending} other {# payments '
+                                          'still pending}}',
+                                          '{count, plural, one {Malipo # bado yanasubiri} other {Malipo # '
+                                          'bado yanasubiri}}'),
+               'subscriptions_expiring_24h': ('{count, plural, one {# subscription expires within 24 hours} '
+                                              'other {# subscriptions expire within 24 hours}}',
+                                              '{count, plural, one {Usajili # unaisha ndani ya saa 24} other '
+                                              '{Usajili # inaisha ndani ya saa 24}}'),
+               'gateway_attention': ('{count, plural, one {# payment gateway needs attention} other {# '
+                                     'payment gateways need attention}}',
+                                     '{count, plural, one {Lango # la malipo linahitaji uangalizi} other '
+                                     '{Malango # ya malipo yanahitaji uangalizi}}'),
+               'pending_payouts': ('{count, plural, one {# payout awaiting approval} other {# payouts '
+                                   'awaiting approval}}',
+                                   '{count, plural, one {Malipo # yanasubiri idhini} other {Malipo # '
+                                   'yanasubiri idhini}}'),
+               'failed_webhooks': ('{count, plural, one {# failed webhook} other {# failed webhooks}}',
+                                   '{count, plural, one {Webhook # imeshindwa} other {Webhooks # '
+                                   'zimeshindwa}}')},
+ 'cards': {'revenue_today': ('Revenue Today', 'Mapato ya Leo'),
+           'successful_payments_today': ('Payments Today', 'Malipo ya Leo'),
+           'failed_payments_today': ('Failed Payments', 'Malipo Yaliyoshindwa'),
+           'subscriptions_expiring_24h': ('Expiring Subscriptions', 'Usajili Unaoisha'),
+           'routers_online': ('Routers Online', 'Ruta Mtandaoni'),
+           'gateway_health': ('Gateway Health', 'Hali ya Malango'),
+           'gatewayOk': ('All connected', 'Yote yameunganishwa'),
+           'gatewayIssues': ('{count} need attention', '{count} yanahitaji uangalizi'),
+           'active_tenants': ('Active Tenants', 'Wateja Hai'),
+           'collections_today': ('Collections Today', 'Makusanyo ya Leo'),
+           'pending_payouts': ('Pending Payouts', 'Malipo Yanayosubiri'),
+           'failed_webhooks': ('Failed Webhooks', 'Webhooks Zilizoshindwa'),
+           'networkNotConnected': ('Network monitoring is not currently connected.',
+                                   'Ufuatiliaji wa mtandao haujaunganishwa kwa sasa.')},
+ 'sourcesLabel': ('Based on', 'Kulingana na'),
+ 'sources': {'daily_metrics': ("today's activity", 'shughuli za leo'),
+             'payments': ('payment records', 'kumbukumbu za malipo'),
+             'customers': ('customer records', 'kumbukumbu za wateja'),
+             'subscriptions': ('subscription records', 'kumbukumbu za usajili'),
+             'packages': ('your packages', 'vifurushi vyako'),
+             'vouchers': ('voucher records', 'kumbukumbu za vocha'),
+             'routers': ('router records', 'kumbukumbu za ruta'),
+             'payment_gateways': ('gateway status', 'hali ya malango'),
+             'withdrawals': ('withdrawal records', 'kumbukumbu za utoaji'),
+             'help_center': ('Infinity Billing Help Center', 'Kituo cha Msaada cha Infinity Billing'),
+             'support': ('support request', 'ombi la msaada'),
+             'platform': ('platform metrics', 'vipimo vya jukwaa')},
+ 'escalate': {'prompt': ('Need a person to help?', 'Unahitaji mtu akusaidie?'),
+              'contact': ('Contact Support', 'Wasiliana na Msaada')},
+ 'proposal': {'title': ('Send this to Infinity Billing support?',
+                        'Tuma ujumbe huu kwa msaada wa Infinity Billing?'),
+              'hint': ('Nothing is sent until you confirm. Replies come to your account email.',
+                       'Hakuna kitakachotumwa hadi uthibitishe. Majibu yatakuja kwenye barua pepe ya akaunti '
+                       'yako.'),
+              'confirm': ('Send to support', 'Tuma kwa msaada'),
+              'cancel': ("Don't send", 'Usitume'),
+              'sent': ('Sent. Support will reply by email.',
+                       'Umetumwa. Timu ya msaada itajibu kwa barua pepe.'),
+              'cancelled': ('Not sent.', 'Haujatumwa.'),
+              'expired': ('This suggestion expired. Ask again.', 'Pendekezo hili limeisha muda. Uliza tena.'),
+              'failed': ("Couldn't send. Please try again.", 'Imeshindwa kutuma. Tafadhali jaribu tena.')},
+ 'errors': {'unavailable': ('Infinity AI is temporarily unavailable. Your Infinity Billing services are not '
+                            'affected.',
+                            'Infinity AI haipatikani kwa muda. Huduma zako za Infinity Billing zinaendelea '
+                            'kufanya kazi.'),
+            'rateLimited': ("You've reached the Infinity AI limit for now. Please try again later.",
+                            'Umefikia kikomo cha Infinity AI kwa sasa. Tafadhali jaribu tena baadaye.'),
+            'disabled': ('Infinity AI is turned off for this account.',
+                         'Infinity AI imezimwa kwa akaunti hii.'),
+            'tooLong': ('That message is too long.', 'Ujumbe huo ni mrefu mno.')},
+ 'health': {'title': ('AI Provider', 'Mtoa Huduma wa AI'),
+            'description': ('Infinity AI provider status over the last hour. Credentials are never shown.',
+                            'Hali ya mtoa huduma wa Infinity AI katika saa iliyopita. Vitambulisho '
+                            'havionyeshwi kamwe.'),
+            'status': {'healthy': ('Healthy', 'Inafanya kazi vizuri'),
+                       'degraded': ('Degraded', 'Inasuasua'),
+                       'offline': ('Offline', 'Haipatikani'),
+                       'no_recent_traffic': ('No recent requests', 'Hakuna maombi ya hivi karibuni'),
+                       'not_configured': ('Not configured', 'Haijasanidiwa'),
+                       'disabled': ('Disabled', 'Imezimwa')},
+            'provider': ('Provider', 'Mtoa huduma'),
+            'model': ('Model', 'Modeli'),
+            'requests': ('Requests (1h)', 'Maombi (saa 1)'),
+            'errorRate': ('Error rate (1h)', 'Kiwango cha hitilafu (saa 1)'),
+            'latency': ('Avg. latency', 'Muda wa wastani'),
+            'lastSuccess': ('Last successful request', 'Ombi la mwisho lililofanikiwa'),
+            'never': ('Never', 'Haijawahi'),
+            'checkNow': ('Check now', 'Kagua sasa'),
+            'checkOk': ('Provider reachable ({latency} ms)', 'Mtoa huduma anapatikana ({latency} ms)'),
+            'checkFailed': ('Provider check failed: {code}', 'Ukaguzi umeshindwa: {code}'),
+            'loadError': ('Unable to load AI provider health',
+                          'Imeshindwa kupakia hali ya mtoa huduma wa AI')},
+ 'customer': {'open': ('Need help?', 'Unahitaji msaada?'),
+              'title': ('WiFi support', 'Msaada wa WiFi'),
+              'close': ('Close', 'Funga'),
+              'send': ('Send', 'Tuma'),
+              'placeholder': ('Ask about packages, payments or connecting…',
+                              'Uliza kuhusu vifurushi, malipo au kuunganisha…'),
+              'intro': ('Hi! I can help with packages, prices, vouchers and connection problems.',
+                        'Habari! Ninaweza kukusaidia kuhusu vifurushi, bei, vocha na matatizo ya '
+                        'kuunganisha.'),
+              'escalate': ("For questions about your own payment or account, please contact your provider's "
+                           'support.',
+                           'Kwa maswali kuhusu malipo au akaunti yako, tafadhali wasiliana na msaada wa mtoa '
+                           'huduma wako.')},
+ 'knowledge': {'title': ('Infinity AI Knowledge', 'Maarifa ya Infinity AI'),
+               'description': ('Information Infinity AI can use when answering your team and, later, your '
+                               'customers — opening hours, support contacts, payment instructions, FAQs.',
+                               'Taarifa ambazo Infinity AI inaweza kutumia kujibu timu yako na, baadaye, '
+                               'wateja wako — saa za kazi, mawasiliano ya msaada, maelekezo ya malipo, '
+                               'maswali ya mara kwa mara.'),
+               'add': ('Add entry', 'Ongeza taarifa'),
+               'type': ('Type', 'Aina'),
+               'entryTitle': ('Title', 'Kichwa'),
+               'body': ('Content', 'Maudhui'),
+               'customerVisible': ('Customers may see this', 'Wateja wanaweza kuona hii'),
+               'save': ('Save', 'Hifadhi'),
+               'delete': ('Delete', 'Futa'),
+               'empty': ('No entries yet', 'Bado hakuna taarifa'),
+               'emptyDescription': ('Add your opening hours, support contacts or payment instructions so '
+                                    'Infinity AI can answer accurately.',
+                                    'Ongeza saa za kazi, mawasiliano ya msaada au maelekezo ya malipo ili '
+                                    'Infinity AI ijibu kwa usahihi.'),
+               'loadError': ('Unable to load knowledge entries', 'Imeshindwa kupakia taarifa'),
+               'saveError': ("Couldn't save. Please try again.",
+                             'Imeshindwa kuhifadhi. Tafadhali jaribu tena.'),
+               'readOnly': ('Only the owner or an admin can change these entries.',
+                            'Mmiliki au msimamizi pekee ndiye anaweza kubadilisha taarifa hizi.'),
+               'types': {'faq': ('FAQ', 'Maswali ya mara kwa mara'),
+                         'package_info': ('Package information', 'Taarifa za vifurushi'),
+                         'support_contact': ('Support contacts', 'Mawasiliano ya msaada'),
+                         'operating_hours': ('Operating hours', 'Saa za kazi'),
+                         'installation': ('Installation instructions', 'Maelekezo ya ufungaji'),
+                         'service_area': ('Service areas', 'Maeneo ya huduma'),
+                         'payment_instructions': ('Payment instructions', 'Maelekezo ya malipo'),
+                         'other': ('Other', 'Mengineyo')}}}
+# end
+
+
 def split(node, index):
     if isinstance(node, tuple):
         return node[index]

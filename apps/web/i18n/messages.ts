@@ -7,6 +7,7 @@
  * if any locale is missing a key English has.
  */
 import enAdmin from "@/messages/en/admin.json";
+import enAi from "@/messages/en/ai.json";
 import enAuth from "@/messages/en/auth.json";
 import enCommon from "@/messages/en/common.json";
 import enDashboard from "@/messages/en/dashboard.json";
@@ -18,6 +19,7 @@ import enSettings from "@/messages/en/settings.json";
 import enStatus from "@/messages/en/status.json";
 import enTopbar from "@/messages/en/topbar.json";
 import swAdmin from "@/messages/sw/admin.json";
+import swAi from "@/messages/sw/ai.json";
 import swAuth from "@/messages/sw/auth.json";
 import swCommon from "@/messages/sw/common.json";
 import swDashboard from "@/messages/sw/dashboard.json";
@@ -35,6 +37,7 @@ export type Messages = Record<string, unknown>;
 export const CATALOGUE: Record<Locale, Messages> = {
   en: {
     admin: enAdmin,
+    ai: enAi,
     auth: enAuth,
     common: enCommon,
     dashboard: enDashboard,
@@ -48,6 +51,7 @@ export const CATALOGUE: Record<Locale, Messages> = {
   },
   sw: {
     admin: swAdmin,
+    ai: swAi,
     auth: swAuth,
     common: swCommon,
     dashboard: swDashboard,

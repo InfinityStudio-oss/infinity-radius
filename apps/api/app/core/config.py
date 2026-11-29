@@ -8,7 +8,14 @@ from decimal import Decimal
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from pydantic import Field, PostgresDsn, RedisDsn, field_validator, model_validator
+from pydantic import (
+    Field,
+    PostgresDsn,
+    RedisDsn,
+    SecretStr,
+    field_validator,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -107,6 +114,32 @@ class Settings(BaseSettings):
     # --- Rate limiting (fixed window, per client IP; see app.middleware.rate_limit) ---
     rate_limit_requests: int = 120
     rate_limit_window_seconds: int = 60
+
+    # --- Infinity AI (app/services/ai/) ---
+    # Off by default. The provider key is a server-side secret only: it is
+    # never returned by any endpoint, written to the database, logged, or
+    # sent to the browser. AI_MODEL has no default on purpose — the model is
+    # an operator decision, and an unset model reads as "not configured".
+    ai_enabled: bool = False
+    ai_provider: Literal["openai"] = "openai"
+    openai_api_key: SecretStr | None = None
+    openai_base_url: str = "https://api.openai.com/v1"
+    ai_model: str | None = None
+    # Optional; only needed if embedding-based retrieval is switched on.
+    ai_embedding_model: str | None = None
+    ai_request_timeout_seconds: float = 45.0
+    ai_max_output_tokens: int = 1200
+    ai_max_tool_rounds: int = 4
+    ai_max_input_chars: int = 2000
+    ai_history_messages: int = 12
+    # Usage controls (per UTC day) and a short-window burst limit.
+    ai_daily_messages_per_user: int = 100
+    ai_daily_messages_per_tenant: int = 500
+    ai_burst_per_user_per_minute: int = 8
+    # Customer-facing assistant: separate gate, off until customer identity
+    # verification and privacy review are complete.
+    customer_ai_enabled: bool = False
+    customer_ai_per_ip_per_hour: int = 30
 
     # --- Network Agent (Railway -> HTTPS -> Network Agent VPS -> WireGuard -> MikroTik) ---
     network_agent_base_url: str | None = None
