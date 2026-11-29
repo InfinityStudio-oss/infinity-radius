@@ -1,4 +1,5 @@
 import {
+  CreditCard,
   LayoutDashboard,
   Building2,
   Layers,
@@ -44,6 +45,11 @@ export const SUPER_ADMIN_SECTIONS: SidebarNavSection[] = [
       { label: "Wallets", href: "/super-admin/financial/wallets", icon: <Wallet /> },
       { label: "Disbursements", href: "/super-admin/financial/disbursements", icon: <Send /> },
       { label: "Reconciliation", href: "/super-admin/financial/reconciliation", icon: <Scale /> },
+      {
+        label: "Payment Infrastructure",
+        href: "/super-admin/financial/payment-infrastructure",
+        icon: <CreditCard />,
+      },
     ],
   },
   {
