@@ -1,21 +1,11 @@
-import { RadioTower } from "lucide-react";
-import { ResourceListPage } from "@/components/shell/resource-list-page";
+import { ModuleUnavailable } from "@/components/shell/module-unavailable";
 
-export default function RadiusPage() {
+export default function Page() {
   return (
-    <ResourceListPage
-      title="RADIUS"
-      description="FreeRADIUS server clusters backing authentication and accounting."
-      resourcePath="/api/v1/super-admin/resources/radius-servers"
-      columns={[
-        { key: "cluster", header: "Cluster" },
-        { key: "region", header: "Region" },
-        { key: "load", header: "Load" },
-        { key: "status", header: "Status", align: "right" },
-      ]}
-      emptyIcon={<RadioTower size={28} />}
-      emptyTitle="No RADIUS clusters configured"
-      emptyDescription="RADIUS infrastructure will appear here once a server is provisioned."
+    <ModuleUnavailable
+      title={"RADIUS"}
+      description={"RADIUS servers authenticating hotspot customers."}
+      reason={"Cross-tenant network views need the network service (Network Agent and FreeRADIUS), which isn't connected yet."}
     />
   );
 }

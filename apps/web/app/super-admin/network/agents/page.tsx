@@ -1,21 +1,11 @@
-import { ServerCog } from "lucide-react";
-import { ResourceListPage } from "@/components/shell/resource-list-page";
+import { ModuleUnavailable } from "@/components/shell/module-unavailable";
 
-export default function NetworkAgentsPage() {
+export default function Page() {
   return (
-    <ResourceListPage
-      title="Network Agents"
-      description="WireGuard-connected agent processes bridging Railway to MikroTik routers."
-      resourcePath="/api/v1/super-admin/resources/network-agents"
-      columns={[
-        { key: "host", header: "Host" },
-        { key: "region", header: "Region" },
-        { key: "routers", header: "Routers", align: "right" },
-        { key: "status", header: "Status", align: "right" },
-      ]}
-      emptyIcon={<ServerCog size={28} />}
-      emptyTitle="No network agents registered"
-      emptyDescription="Deploy a Network Agent on the Network VPS to see it here."
+    <ModuleUnavailable
+      title={"Network Agents"}
+      description={"Network Agent services connecting the platform to routers."}
+      reason={"Cross-tenant network views need the network service (Network Agent and FreeRADIUS), which isn't connected yet."}
     />
   );
 }

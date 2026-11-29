@@ -1,22 +1,20 @@
+"use client";
+
 import { Activity } from "lucide-react";
-import { ResourceListPage } from "@/components/shell/resource-list-page";
+import { ApiListPage } from "@/components/shell/api-list-page";
+import { SESSION_COLUMNS, SESSION_SOURCE_NOTE, type SessionRow } from "@/lib/session-columns";
 
 export default function SessionsPage() {
   return (
-    <ResourceListPage
+    <ApiListPage<SessionRow>
       title="Sessions"
-      description="Real-time RADIUS interim-accounting stream."
-      resourcePath="/api/v1/tenant/resources/sessions"
-      columns={[
-        { key: "user", header: "User / MAC" },
-        { key: "site", header: "Hotspot Node" },
-        { key: "traffic", header: "Traffic (DL / UL)" },
-        { key: "uptime", header: "Uptime", align: "right" },
-      ]}
+      description="Every WiFi session on your network, current and past."
+      apiPath="/api/v1/sessions"
+      searchPlaceholder="Search session ID or IP address…"
+      columns={SESSION_COLUMNS}
       emptyIcon={<Activity size={28} />}
-      emptyTitle="No active sessions"
-      emptyDescription="Active subscriber sessions will stream here in real time."
-      searchPlaceholder="Filter MAC, IP, user…"
+      emptyTitle="No sessions recorded"
+      emptyDescription={SESSION_SOURCE_NOTE}
     />
   );
 }

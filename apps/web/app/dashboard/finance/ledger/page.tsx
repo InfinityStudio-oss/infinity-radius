@@ -1,29 +1,54 @@
 "use client";
 
-import { BookOpen } from "lucide-react";
+import { BookOpenCheck } from "lucide-react";
 import { MoneyDisplay } from "@infinity-radius/ui";
-import { ResourceListPage } from "@/components/shell/resource-list-page";
+import { ApiListPage } from "@/components/shell/api-list-page";
+import { humanize } from "@/lib/format";
+import { formatDateTime } from "@/lib/payment-gateways";
+
+interface LedgerRow {
+  id: string;
+  entry_type: string;
+  direction: string;
+  wallet_bucket: string | null;
+  amount: string;
+  balance_after: string | null;
+  description: string | null;
+  created_at: string;
+}
 
 export default function LedgerPage() {
   return (
-    <ResourceListPage
+    <ApiListPage<LedgerRow>
       title="Ledger"
-      description="Immutable double-entry record of every financial event."
-      resourcePath="/api/v1/tenant/resources/ledger"
+      description="Every movement in your Infinity Billing wallet. Entries are permanent and never edited."
+      apiPath="/api/v1/wallet/ledger"
       columns={[
-        { key: "entry", header: "Entry" },
-        { key: "account", header: "Account" },
+        { key: "created_at", header: "Date", render: (r) => formatDateTime(r.created_at) },
+        { key: "entry_type", header: "Entry", render: (r) => humanize(r.entry_type) },
+        { key: "description", header: "Description", render: (r) => r.description ?? "—" },
+        { key: "wallet_bucket", header: "Balance", render: (r) => humanize(r.wallet_bucket) },
         {
           key: "amount",
           header: "Amount",
           align: "right",
-          render: (row) => <MoneyDisplay amount={(row.amount as string) ?? null} />,
+          render: (r) => (
+            <span className={r.direction === "credit" ? "text-success" : "text-on-surface"}>
+              {r.direction === "credit" ? "+" : "−"}
+              <MoneyDisplay amount={r.amount} />
+            </span>
+          ),
         },
-        { key: "date", header: "Date", align: "right" },
+        {
+          key: "balance_after",
+          header: "Balance after",
+          align: "right",
+          render: (r) => <MoneyDisplay amount={r.balance_after} />,
+        },
       ]}
-      emptyIcon={<BookOpen size={28} />}
-      emptyTitle="No ledger entries"
-      emptyDescription="Every payment, payout, and adjustment will be recorded here."
+      emptyIcon={<BookOpenCheck size={28} />}
+      emptyTitle="No ledger entries yet"
+      emptyDescription="Entries are added when payments are completed and when withdrawals move money."
     />
   );
 }

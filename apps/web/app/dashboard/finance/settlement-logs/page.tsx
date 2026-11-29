@@ -1,21 +1,12 @@
-import { FileText } from "lucide-react";
-import { ResourceListPage } from "@/components/shell/resource-list-page";
+import { ModuleUnavailable } from "@/components/shell/module-unavailable";
 
-export default function SettlementLogsPage() {
+export default function Page() {
   return (
-    <ResourceListPage
-      title="Settlement Logs"
-      description="Batch settlement runs between collections and your wallet."
-      resourcePath="/api/v1/tenant/resources/settlement-logs"
-      columns={[
-        { key: "batch", header: "Batch" },
-        { key: "channel", header: "Channel" },
-        { key: "count", header: "Transactions" },
-        { key: "status", header: "Status", align: "right" },
-      ]}
-      emptyIcon={<FileText size={28} />}
-      emptyTitle="No settlement logs"
-      emptyDescription="Settlement runs will be logged here as they occur."
+    <ModuleUnavailable
+      title={"Settlements"}
+      description={"Batch settlement runs between collections and your wallet."}
+      reason={"Settlement batch reports aren't available yet. Every completed payment and withdrawal is already recorded in your ledger."}
+      alternative={{ href: "/dashboard/finance/ledger", label: "View your ledger" }}
     />
   );
 }

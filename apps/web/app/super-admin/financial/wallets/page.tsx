@@ -1,27 +1,12 @@
-import { Wallet } from "lucide-react";
-import { MoneyDisplay } from "@infinity-radius/ui";
-import { ResourceListPage } from "@/components/shell/resource-list-page";
+import { ModuleUnavailable } from "@/components/shell/module-unavailable";
 
-export default function WalletsPage() {
+export default function Page() {
   return (
-    <ResourceListPage
-      title="Wallets"
-      description="Provider wallet balances platform-wide."
-      resourcePath="/api/v1/super-admin/resources/wallets"
-      columns={[
-        { key: "tenant", header: "Provider" },
-        {
-          key: "balance",
-          header: "Balance",
-          align: "right",
-          render: (row) => <MoneyDisplay amount={(row.balance as string) ?? null} />,
-        },
-        { key: "updated", header: "Last Updated", align: "right" },
-      ]}
-      emptyIcon={<Wallet size={28} />}
-      emptyTitle="No provider wallets found"
-      emptyDescription="Provider wallet balances will appear here once tenants are onboarded."
-      searchPlaceholder="Search provider…"
+    <ModuleUnavailable
+      title={"Wallets"}
+      description={"Tenant wallet balances."}
+      reason={"A cross-tenant wallet list isn't available yet. Each tenant's custody mode and open withdrawals are on Payment Infrastructure."}
+      alternative={{ href: "/super-admin/financial/payment-infrastructure", label: "Open Payment Infrastructure" }}
     />
   );
 }

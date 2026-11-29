@@ -1,26 +1,11 @@
-import { Layers } from "lucide-react";
-import { MoneyDisplay } from "@infinity-radius/ui";
-import { ResourceListPage } from "@/components/shell/resource-list-page";
+import { ModuleUnavailable } from "@/components/shell/module-unavailable";
 
-export default function TenantPlansPage() {
+export default function Page() {
   return (
-    <ResourceListPage
-      title="Tenant Plans"
-      description="Subscription tiers offered to providers on the platform."
-      resourcePath="/api/v1/super-admin/resources/tenant-plans"
-      columns={[
-        { key: "name", header: "Plan" },
-        {
-          key: "price",
-          header: "Price",
-          align: "right",
-          render: (row) => <MoneyDisplay amount={(row.price as string) ?? null} />,
-        },
-        { key: "tenants", header: "Tenants", align: "right" },
-      ]}
-      emptyIcon={<Layers size={28} />}
-      emptyTitle="No plans configured"
-      emptyDescription="Define subscription tiers to offer to providers."
+    <ModuleUnavailable
+      title={"Tenant Plans"}
+      description={"Infinity Billing subscription plans for tenants."}
+      reason={"Platform subscription plans and billing aren't available yet."}
     />
   );
 }

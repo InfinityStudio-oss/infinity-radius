@@ -1,22 +1,23 @@
-import { Wifi } from "lucide-react";
-import { ResourceListPage } from "@/components/shell/resource-list-page";
+"use client";
 
-export default function OnlineUsersPage() {
+import { UserRoundCheck } from "lucide-react";
+import { ApiListPage } from "@/components/shell/api-list-page";
+import { SESSION_COLUMNS, SESSION_SOURCE_NOTE, type SessionRow } from "@/lib/session-columns";
+
+const ACTIVE = { status: "active" };
+
+export default function ActiveUsersPage() {
   return (
-    <ResourceListPage
-      title="Online Users"
-      description="Customers currently connected to your network in real time."
-      resourcePath="/api/v1/tenant/resources/online-users"
-      columns={[
-        { key: "user", header: "User / MAC" },
-        { key: "site", header: "Hotspot Site" },
-        { key: "ip", header: "IP Address" },
-        { key: "uptime", header: "Uptime", align: "right" },
-      ]}
-      emptyIcon={<Wifi size={28} />}
-      emptyTitle="No online users"
-      emptyDescription="Connected users will appear here once RADIUS accounting is streaming."
-      searchPlaceholder="Filter MAC, IP, user…"
+    <ApiListPage<SessionRow>
+      title="Active Users"
+      description="Customers connected to your WiFi right now."
+      apiPath="/api/v1/sessions"
+      query={ACTIVE}
+      searchPlaceholder="Search session ID or IP address…"
+      columns={SESSION_COLUMNS.filter((c) => c.key !== "ended_at")}
+      emptyIcon={<UserRoundCheck size={28} />}
+      emptyTitle="Nobody is connected right now"
+      emptyDescription={SESSION_SOURCE_NOTE}
     />
   );
 }

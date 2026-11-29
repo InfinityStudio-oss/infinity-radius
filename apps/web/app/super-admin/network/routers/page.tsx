@@ -1,30 +1,11 @@
-import { Router as RouterIcon } from "lucide-react";
-import { RouterStatusIndicator, type RouterStatus } from "@infinity-radius/ui";
-import { ResourceListPage } from "@/components/shell/resource-list-page";
+import { ModuleUnavailable } from "@/components/shell/module-unavailable";
 
-export default function RoutersPage() {
+export default function Page() {
   return (
-    <ResourceListPage
-      title="Routers"
-      description="Every router fleet-wide, across all tenants."
-      resourcePath="/api/v1/super-admin/resources/routers"
-      columns={[
-        { key: "name", header: "Router" },
-        { key: "tenant", header: "Provider" },
-        { key: "firmware", header: "Firmware" },
-        {
-          key: "status",
-          header: "Status",
-          align: "right",
-          render: (row) => (
-            <RouterStatusIndicator status={(row.status as RouterStatus) ?? "unknown"} />
-          ),
-        },
-      ]}
-      emptyIcon={<RouterIcon size={28} />}
-      emptyTitle="No routers found"
-      emptyDescription="Routers will appear here once tenants pair them with the Network Agent."
-      searchPlaceholder="Search routers…"
+    <ModuleUnavailable
+      title={"Routers"}
+      description={"MikroTik routers across every tenant."}
+      reason={"Cross-tenant network views need the network service (Network Agent and FreeRADIUS), which isn't connected yet."}
     />
   );
 }

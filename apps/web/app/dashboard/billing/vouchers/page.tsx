@@ -1,31 +1,79 @@
+"use client";
+
 import { Ticket } from "lucide-react";
-import { ResourceListPage } from "@/components/shell/resource-list-page";
+import { StatusBadge } from "@infinity-radius/ui";
+import { ApiListPage } from "@/components/shell/api-list-page";
+import { useApiQuery } from "@/lib/hooks/use-api-query";
+import { formatDate, humanize, statusVariant } from "@/lib/format";
+import { formatDateTime } from "@/lib/payment-gateways";
+
+interface VoucherRow {
+  id: string;
+  batch_id: string | null;
+  code: string;
+  status: string;
+  redeemed_at: string | null;
+  created_at: string;
+}
+
+interface BatchRow {
+  id: string;
+  quantity: number;
+  prefix: string | null;
+  created_at: string;
+}
+
+function RecentBatches() {
+  const { state, data } = useApiQuery<{ data: BatchRow[]; meta: { total: number } }>(
+    "/api/v1/vouchers/batches?page_size=5",
+  );
+  if (state !== "success" || !data || data.data.length === 0) return null;
+  return (
+    <section
+      aria-label="Recent voucher batches"
+      className="bg-surface-container-low border-outline-variant/60 rounded-2xl border p-4"
+    >
+      <h2 className="text-on-surface text-sm font-semibold">Recent batches · {data.meta.total} total</h2>
+      <ul className="mt-2 flex flex-col gap-1 text-sm">
+        {data.data.map((b) => (
+          <li key={b.id} className="text-on-surface-variant flex justify-between gap-2">
+            <span>
+              {b.prefix ? <span className="font-mono">{b.prefix}</span> : "Batch"} · {b.quantity} codes
+            </span>
+            <span>{formatDate(b.created_at)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export default function VouchersPage() {
   return (
-    <ResourceListPage
+    <ApiListPage<VoucherRow>
       title="Vouchers"
       description="Prepaid scratch-card style access codes."
-      actions={
-        <button
-          type="button"
-          disabled
-          className="bg-tertiary-container text-on-surface cursor-not-allowed rounded-lg px-4 py-2 text-sm font-semibold opacity-60"
-        >
-          Generate Vouchers
-        </button>
-      }
-      resourcePath="/api/v1/tenant/resources/vouchers"
+      apiPath="/api/v1/vouchers/codes"
+      searchPlaceholder="Search voucher code…"
       columns={[
-        { key: "code", header: "Code" },
-        { key: "package", header: "Package" },
-        { key: "status", header: "Status" },
-        { key: "created", header: "Created", align: "right" },
+        { key: "code", header: "Code", render: (r) => <span className="font-mono text-xs">{r.code}</span> },
+        {
+          key: "status",
+          header: "Status",
+          render: (r) => <StatusBadge variant={statusVariant(r.status)} label={humanize(r.status)} />,
+        },
+        {
+          key: "redeemed_at",
+          header: "Redeemed",
+          render: (r) => (r.redeemed_at ? formatDateTime(r.redeemed_at) : "—"),
+        },
+        { key: "created_at", header: "Created", render: (r) => formatDate(r.created_at) },
       ]}
       emptyIcon={<Ticket size={28} />}
-      emptyTitle="No vouchers generated"
-      emptyDescription="Generate a batch of vouchers to sell offline or via agents."
-      searchPlaceholder="Search voucher code…"
-    />
+      emptyTitle="No vouchers yet"
+      emptyDescription="Voucher codes appear here once a batch has been generated."
+    >
+      <RecentBatches />
+    </ApiListPage>
   );
 }
