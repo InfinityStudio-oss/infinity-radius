@@ -961,6 +961,138 @@ CATALOGUE['payments']['collections'] = {'title': ('Collections', 'Makusanyo'),
 # end
 
 
+CATALOGUE['payments']['wallet'] = {'title': ('Wallet', 'Pochi'),
+ 'description': ('Your settlement balance and withdrawal history.',
+                 'Salio lako na historia ya utoaji wa fedha.'),
+ 'withdraw': ('Withdraw', 'Toa fedha'),
+ 'available': ('Available Balance', 'Salio Linalopatikana'),
+ 'reserved': ('Reserved (pending withdrawals)', 'Lililozuiliwa (utoaji unaosubiri)'),
+ 'disbursed': ('Total Disbursed', 'Jumla Iliyotolewa'),
+ 'requested': ('Requested', 'Iliombwa'),
+ 'amount': ('Amount', 'Kiasi'),
+ 'status': ('Status', 'Hali'),
+ 'empty': ('No withdrawals yet', 'Bado hakuna utoaji wa fedha'),
+ 'emptyBody': ('Withdrawals you request will appear here with live status.',
+               'Maombi yako ya kutoa fedha yataonekana hapa pamoja na hali yake.')}
+# end
+
+
+CATALOGUE['payments']['withdrawDialog'] = {'saveDestinationFailed': ('Could not save destination', 'Imeshindikana kuhifadhi mahali pa kupokea'),
+ 'verifyDestinationFailed': ('Could not verify destination', 'Imeshindikana kuthibitisha mahali pa kupokea'),
+ 'emailNotDeliveredCooldown': ("We couldn't deliver the verification email — use Resend once the cooldown "
+                               'ends.',
+                               'Imeshindikana kutuma barua pepe ya uthibitisho — tumia Tuma tena muda wa '
+                               'kusubiri ukiisha.'),
+ 'createFailed': ('Could not create withdrawal', 'Imeshindikana kuunda ombi la kutoa fedha'),
+ 'emailNotDelivered': ("We couldn't deliver the verification email — try again shortly.",
+                       'Imeshindikana kutuma barua pepe ya uthibitisho — jaribu tena baada ya muda mfupi.'),
+ 'resendFailed': ('Could not resend the verification code', 'Imeshindikana kutuma tena namba ya uthibitisho'),
+ 'cancelledDuringVerification': ('Cancelled during verification', 'Imeghairiwa wakati wa uthibitisho'),
+ 'invalidCode': ('Invalid code', 'Namba si sahihi'),
+ 'title': ('Withdraw', 'Toa fedha'),
+ 'addDestination': ('+ Add a new destination', '+ Ongeza mahali pa kupokea'),
+ 'cancel': ('Cancel', 'Ghairi'),
+ 'continue': ('Continue', 'Endelea'),
+ 'labelPlaceholder': ('Label (e.g. Business M-Pesa)', 'Jina (mf. M-Pesa ya Biashara)'),
+ 'mobileMoney': ('Mobile Money', 'Pesa kwa Simu'),
+ 'bank': ('Bank', 'Benki'),
+ 'bankAccount': ('Bank account number', 'Namba ya akaunti ya benki'),
+ 'phone': ('Phone number', 'Namba ya simu'),
+ 'back': ('Back', 'Rudi'),
+ 'saveDestination': ('Save destination', 'Hifadhi mahali pa kupokea'),
+ 'saving': ('Saving…', 'Inahifadhi…'),
+ 'amount': ('Amount (TZS)', 'Kiasi (TZS)'),
+ 'verifyDestination': ('Verify Destination', 'Thibitisha Mahali pa Kupokea'),
+ 'verifying': ('Verifying…', 'Inathibitisha…'),
+ 'amountLabel': ('Amount', 'Kiasi'),
+ 'recipient': ('Verified Recipient', 'Mpokeaji Aliyethibitishwa'),
+ 'couldNotVerify': ('Could not verify', 'Imeshindikana kuthibitisha'),
+ 'operator': ('Operator', 'Mtoa huduma'),
+ 'charges': ('Provider Charges', 'Ada za Mtoa Huduma'),
+ 'approval': ('Approval', 'Idhini'),
+ 'notRequired': ('Not required', 'Haihitajiki'),
+ 'approvalRequired': ('Super Admin approval required', 'Inahitaji idhini ya Msimamizi wa Jukwaa'),
+ 'confirm': ('Confirm Withdrawal', 'Thibitisha Kutoa Fedha'),
+ 'submitting': ('Submitting…', 'Inatuma…'),
+ 'codeSentTo': ('Verification code sent to', 'Namba ya uthibitisho imetumwa kwa'),
+ 'resend': ('Resend code', 'Tuma namba tena'),
+ 'cancelWithdrawal': ('Cancel Withdrawal', 'Ghairi Kutoa Fedha'),
+ 'confirmCode': ('Confirm Code', 'Thibitisha Namba'),
+ 'confirming': ('Confirming…', 'Inathibitisha…'),
+ 'awaitingApproval': ('Withdrawal submitted — awaiting Super Admin approval.',
+                      'Ombi limetumwa — linasubiri idhini ya Msimamizi wa Jukwaa.'),
+ 'processing': ('Withdrawal submitted — processing with the provider.',
+                'Ombi limetumwa — linashughulikiwa na mtoa huduma.'),
+ 'close': ('Close', 'Funga')}
+# end
+
+
+CATALOGUE['auth']['account'] = {'support': ('Support: help@infinitybilling.co.tz · +255 747 730 270',
+             'Msaada: help@infinitybilling.co.tz · +255 747 730 270'),
+ 'verify': {'sent': ('Verification email sent — please check your inbox.',
+                     'Barua pepe ya uthibitisho imetumwa — tafadhali angalia kisanduku chako.'),
+            'sendFailed': ("Couldn't send the email right now — please try again shortly.",
+                           'Imeshindikana kutuma barua pepe kwa sasa — tafadhali jaribu tena baada ya muda '
+                           'mfupi.'),
+            'title': ('Account Created', 'Akaunti Imefunguliwa'),
+            'body': ('Please check your email to verify your Infinity Billing account.',
+                     'Tafadhali angalia barua pepe yako ili kuthibitisha akaunti yako ya Infinity Billing.'),
+            'review': ('Your business details have also been submitted for platform review. You will be able '
+                       'to access the tenant dashboard once your email is verified and the Infinity Billing '
+                       'team approves your business.',
+                       'Taarifa za biashara yako pia zimetumwa kwa ukaguzi. Utaweza kutumia dashibodi barua '
+                       'pepe yako ikishathibitishwa na timu ya Infinity Billing ikiidhinisha biashara yako.'),
+            'sending': ('Sending…', 'Inatuma…'),
+            'resend': ('Resend verification email', 'Tuma tena barua pepe ya uthibitisho')},
+ 'pending': {'title': ('Application Under Review', 'Ombi Linakaguliwa'),
+             'body': ("Here's where your Infinity Billing account stands.",
+                      'Hii ndiyo hali ya akaunti yako ya Infinity Billing.'),
+             'created': ('Account Created', 'Akaunti Imefunguliwa'),
+             'emailVerified': ('Email Verified', 'Barua Pepe Imethibitishwa'),
+             'businessReview': ('Business Review', 'Ukaguzi wa Biashara'),
+             'access': ('Platform Access', 'Ufikiaji wa Jukwaa')},
+ 'suspended': {'title': ('Account Suspended', 'Akaunti Imesimamishwa'),
+               'body': ('Your Infinity Billing account has been suspended and dashboard access is currently '
+                        'restricted. Please contact support if you have questions about this.',
+                        'Akaunti yako ya Infinity Billing imesimamishwa na ufikiaji wa dashibodi umezuiliwa '
+                        'kwa sasa. Tafadhali wasiliana na huduma kwa wateja kama una maswali.')},
+ 'rejected': {'title': ('Application Not Approved', 'Ombi Halijaidhinishwa'),
+              'body': ("After review, we're unable to approve your Infinity Billing business application at "
+                       'this time.',
+                       'Baada ya ukaguzi, hatuwezi kuidhinisha ombi la biashara yako kwenye Infinity Billing '
+                       'kwa sasa.'),
+              'reason': ('Reason', 'Sababu'),
+              'contact': ('If you believe this is a mistake or would like to discuss it, please contact '
+                          'support.',
+                          'Kama unaamini huu ni makosa au ungependa kulijadili, tafadhali wasiliana na '
+                          'huduma kwa wateja.')},
+ 'actionRequired': {'title': ('Additional Information Needed', 'Taarifa Zaidi Zinahitajika'),
+                    'body': ('The Infinity Billing team needs a bit more information before your business '
+                             'can be approved.',
+                             'Timu ya Infinity Billing inahitaji taarifa zaidi kabla ya kuidhinisha biashara '
+                             'yako.'),
+                    'message': ('Message from the Infinity Billing team',
+                                'Ujumbe kutoka kwa timu ya Infinity Billing'),
+                    'selfService': ("Self-service editing of your application isn't available yet — please "
+                                    "contact support with the requested details and we'll update your "
+                                    'application for you.',
+                                    'Kuhariri ombi lako mwenyewe bado hakupatikani — tafadhali wasiliana na '
+                                    'huduma kwa wateja ukiwa na taarifa zinazohitajika nasi tutasasisha ombi '
+                                    'lako.')}}
+# end
+
+
+CATALOGUE['lists']['diagnostics'] = {'title': ('Diagnostics', 'Uchunguzi'),
+ 'description': ('Ping, reboot, and trace tools reaching routers through the Network Agent.',
+                 'Zana za ping, kuwasha upya na kufuatilia ruta kupitia Network Agent.'),
+ 'emptyTitle': ('Diagnostics not configured', 'Uchunguzi haujawekwa'),
+ 'emptyBody': ("This connects to the Network Agent's router-control endpoints, which are not implemented "
+               'yet.',
+               'Hii inaunganisha na huduma za Network Agent za kudhibiti ruta, ambazo bado '
+               'hazijatengenezwa.')}
+# end
+
+
 def split(node, index):
     if isinstance(node, tuple):
         return node[index]

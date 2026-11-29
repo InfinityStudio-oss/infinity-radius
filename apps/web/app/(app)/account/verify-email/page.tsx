@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { MailCheck } from "lucide-react";
@@ -9,6 +10,7 @@ import { apiMutate, ApiClientError } from "@/lib/api-client";
 const RESEND_COOLDOWN_SECONDS = 60;
 
 function VerifyEmailContent() {
+  const t = useTranslations("auth.account");
   const searchParams = useSearchParams();
   const email = searchParams.get("email") ?? "";
   const [cooldown, setCooldown] = useState(0);
@@ -21,7 +23,7 @@ function VerifyEmailContent() {
     setMessage(null);
     try {
       await apiMutate("/api/v1/onboarding/resend-verification-email", { body: { email } });
-      setMessage("Verification email sent — please check your inbox.");
+      setMessage(t("verify.sent"));
       setCooldown(RESEND_COOLDOWN_SECONDS);
       const interval = setInterval(() => {
         setCooldown((current) => {
@@ -36,7 +38,7 @@ function VerifyEmailContent() {
       setMessage(
         error instanceof ApiClientError
           ? error.message
-          : "Couldn't send the email right now — please try again shortly.",
+          : t("verify.sendFailed"),
       );
     } finally {
       setSending(false);
@@ -49,14 +51,12 @@ function VerifyEmailContent() {
         <span className="bg-primary-container/15 text-primary flex h-12 w-12 items-center justify-center rounded-full">
           <MailCheck size={22} />
         </span>
-        <h1 className="text-on-surface mt-4 text-lg font-semibold">Account Created</h1>
+        <h1 className="text-on-surface mt-4 text-lg font-semibold">{t("verify.title")}</h1>
         <p className="text-on-surface-variant mt-2 text-sm leading-relaxed">
-          Please check your email to verify your Infinity Billing account.
+          {t("verify.body")}
         </p>
         <p className="text-on-surface-variant mt-3 text-sm leading-relaxed">
-          Your business details have also been submitted for platform review. You will be able
-          to access the tenant dashboard once your email is verified and the Infinity Billing
-          team approves your business.
+          {t("verify.review")}
         </p>
 
         {email && (
@@ -69,14 +69,14 @@ function VerifyEmailContent() {
             {cooldown > 0
               ? `Resend verification email (${cooldown}s)`
               : sending
-                ? "Sending…"
-                : "Resend verification email"}
+                ? t("verify.sending")
+                : t("verify.resend")}
           </button>
         )}
         {message && <p className="text-on-surface-variant mt-3 text-xs">{message}</p>}
 
         <p className="text-on-surface-variant mt-6 text-xs">
-          Support: help@infinitybilling.co.tz &middot; +255 747 730 270
+          {t("support")}
         </p>
       </div>
     </AccountStatusShell>

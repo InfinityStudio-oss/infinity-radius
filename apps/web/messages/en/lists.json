@@ -142,5 +142,11 @@
     "radius": "RADIUS user listing needs the network service, which isn't connected yet. Customer access is shown on their subscriptions.",
     "radiusDescription": "Authentication identities for customers on your routers.",
     "viewSubscriptions": "View subscriptions"
+  },
+  "diagnostics": {
+    "title": "Diagnostics",
+    "description": "Ping, reboot, and trace tools reaching routers through the Network Agent.",
+    "emptyTitle": "Diagnostics not configured",
+    "emptyBody": "This connects to the Network Agent's router-control endpoints, which are not implemented yet."
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { apiMutate, ApiClientError } from "@/lib/api-client";
 import { useAccessToken } from "@/lib/hooks/use-access-token";
@@ -73,6 +74,7 @@ export function WithdrawDialog({
   destinations,
   onCompleted,
 }: WithdrawDialogProps) {
+  const t = useTranslations("payments.withdrawDialog");
   const { token } = useAccessToken();
   const [step, setStep] = useState<Step>("destination");
   const [destinationId, setDestinationId] = useState<string | null>(
@@ -151,7 +153,7 @@ export function WithdrawDialog({
       setDestinationId(response.data.id);
       setStep("amount");
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Could not save destination");
+      setError(err instanceof ApiClientError ? err.message : t("saveDestinationFailed"));
     } finally {
       setBusy(false);
     }
@@ -169,7 +171,7 @@ export function WithdrawDialog({
       setLookup(response.data);
       setStep("review");
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Could not verify destination");
+      setError(err instanceof ApiClientError ? err.message : t("verifyDestinationFailed"));
     } finally {
       setBusy(false);
     }
@@ -190,11 +192,11 @@ export function WithdrawDialog({
       setStep("two-factor");
       if (!response.otp_sent) {
         setError(
-          "We couldn't deliver the verification email — use Resend once the cooldown ends.",
+          t("emailNotDeliveredCooldown"),
         );
       }
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Could not create withdrawal");
+      setError(err instanceof ApiClientError ? err.message : t("createFailed"));
     } finally {
       setBusy(false);
     }
@@ -213,7 +215,7 @@ export function WithdrawDialog({
       setCode("");
       startResendCooldown(60);
       if (!response.otp_sent) {
-        setError("We couldn't deliver the verification email — try again shortly.");
+        setError(t("emailNotDelivered"));
       }
     } catch (err) {
       if (err instanceof ApiClientError) {
@@ -221,7 +223,7 @@ export function WithdrawDialog({
         const retryAfter = /(\d+)\s*seconds?/.exec(err.message)?.[1];
         if (retryAfter) startResendCooldown(Number(retryAfter));
       } else {
-        setError("Could not resend the verification code");
+        setError(t("resendFailed"));
       }
     } finally {
       setBusy(false);
@@ -234,7 +236,7 @@ export function WithdrawDialog({
     try {
       await apiMutate(`/api/v1/payouts/${withdrawal.withdrawal.id}/cancel`, {
         accessToken: token,
-        body: { reason: "Cancelled during verification" },
+        body: { reason: t("cancelledDuringVerification") },
       });
       onCompleted();
     } catch {
@@ -258,7 +260,7 @@ export function WithdrawDialog({
       setStep("done");
       onCompleted();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Invalid code");
+      setError(err instanceof ApiClientError ? err.message : t("invalidCode"));
     } finally {
       setBusy(false);
     }
@@ -277,7 +279,7 @@ export function WithdrawDialog({
         onClick={(e) => e.stopPropagation()}
         className="border-outline-variant/40 bg-surface-container-low w-full max-w-md rounded-xl border p-6 shadow-2xl"
       >
-        <h2 className="text-on-surface text-lg font-semibold">Withdraw</h2>
+        <h2 className="text-on-surface text-lg font-semibold">{t("title")}</h2>
 
         {error && (
           <p className="bg-danger/10 text-danger mt-3 rounded-lg px-3 py-2 text-sm">{error}</p>
@@ -303,7 +305,7 @@ export function WithdrawDialog({
               className="text-primary text-left text-sm font-medium hover:underline"
               onClick={() => setStep("new-destination")}
             >
-              + Add a new destination
+              {t("addDestination")}
             </button>
             <div className="mt-2 flex justify-end gap-2">
               <button
@@ -311,7 +313,7 @@ export function WithdrawDialog({
                 onClick={close}
                 className="text-on-surface-variant rounded-lg px-4 py-2 text-sm"
               >
-                Cancel
+                {t("cancel")}
               </button>
               <button
                 type="button"
@@ -319,7 +321,7 @@ export function WithdrawDialog({
                 onClick={() => setStep("amount")}
                 className="bg-primary-container text-on-primary-container rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50"
               >
-                Continue
+                {t("continue")}
               </button>
             </div>
           </div>
@@ -328,7 +330,7 @@ export function WithdrawDialog({
         {step === "new-destination" && (
           <div className="mt-4 flex flex-col gap-3">
             <input
-              placeholder="Label (e.g. Business M-Pesa)"
+              placeholder={t("labelPlaceholder")}
               value={newLabel}
               onChange={(e) => setNewLabel(e.target.value)}
               className="bg-surface-container-high text-on-surface rounded-lg px-3 py-2 text-sm"
@@ -342,8 +344,8 @@ export function WithdrawDialog({
               }}
               className="bg-surface-container-high text-on-surface rounded-lg px-3 py-2 text-sm"
             >
-              <option value="mobile_money">Mobile Money</option>
-              <option value="bank">Bank</option>
+              <option value="mobile_money">{t("mobileMoney")}</option>
+              <option value="bank">{t("bank")}</option>
               <option value="selcom">Selcom</option>
             </select>
             <select
@@ -358,7 +360,7 @@ export function WithdrawDialog({
               ))}
             </select>
             <input
-              placeholder={newChannel === "bank" ? "Bank account number" : "Phone number"}
+              placeholder={newChannel === "bank" ? t("bankAccount") : t("phone")}
               value={newAccount}
               onChange={(e) => setNewAccount(e.target.value)}
               className="bg-surface-container-high text-on-surface rounded-lg px-3 py-2 text-sm"
@@ -369,7 +371,7 @@ export function WithdrawDialog({
                 onClick={() => setStep("destination")}
                 className="text-on-surface-variant rounded-lg px-4 py-2 text-sm"
               >
-                Back
+                {t("back")}
               </button>
               <button
                 type="button"
@@ -377,7 +379,7 @@ export function WithdrawDialog({
                 onClick={createDestination}
                 className="bg-primary-container text-on-primary-container rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50"
               >
-                {busy ? "Saving…" : "Save destination"}
+                {busy ? t("saving") : t("saveDestination")}
               </button>
             </div>
           </div>
@@ -386,7 +388,7 @@ export function WithdrawDialog({
         {step === "amount" && (
           <div className="mt-4 flex flex-col gap-3">
             <label className="text-on-surface-variant text-xs font-semibold uppercase">
-              Amount (TZS)
+              {t("amount")}
             </label>
             <input
               type="number"
@@ -403,7 +405,7 @@ export function WithdrawDialog({
                 onClick={() => setStep("destination")}
                 className="text-on-surface-variant rounded-lg px-4 py-2 text-sm"
               >
-                Back
+                {t("back")}
               </button>
               <button
                 type="button"
@@ -411,7 +413,7 @@ export function WithdrawDialog({
                 onClick={runLookup}
                 className="bg-primary-container text-on-primary-container rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50"
               >
-                {busy ? "Verifying…" : "Verify Destination"}
+                {busy ? t("verifying") : t("verifyDestination")}
               </button>
             </div>
           </div>
@@ -420,15 +422,15 @@ export function WithdrawDialog({
         {step === "review" && lookup && (
           <div className="mt-4 flex flex-col gap-3 text-sm">
             <div className="bg-surface-container-high flex flex-col gap-1 rounded-lg p-3">
-              <Row label="Amount" value={`TZS ${Number(amount).toLocaleString()}`} />
-              <Row label="Verified Recipient" value={lookup.account_name ?? "Could not verify"} />
-              <Row label="Operator" value={lookup.operator ?? "—"} />
+              <Row label={t("amountLabel")} value={`TZS ${Number(amount).toLocaleString()}`} />
+              <Row label={t("recipient")} value={lookup.account_name ?? t("couldNotVerify")} />
+              <Row label={t("operator")} value={lookup.operator ?? "—"} />
               {lookup.total_charges && (
-                <Row label="Provider Charges" value={`TZS ${lookup.total_charges}`} />
+                <Row label={t("charges")} value={`TZS ${lookup.total_charges}`} />
               )}
               <Row
-                label="Approval"
-                value={lookup.approval_required ? "Super Admin approval required" : "Not required"}
+                label={t("approval")}
+                value={lookup.approval_required ? t("approvalRequired") : t("notRequired")}
               />
             </div>
             <div className="mt-2 flex justify-end gap-2">
@@ -437,7 +439,7 @@ export function WithdrawDialog({
                 onClick={() => setStep("amount")}
                 className="text-on-surface-variant rounded-lg px-4 py-2 text-sm"
               >
-                Back
+                {t("back")}
               </button>
               <button
                 type="button"
@@ -445,7 +447,7 @@ export function WithdrawDialog({
                 onClick={confirmWithdrawal}
                 className="bg-primary-container text-on-primary-container rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50"
               >
-                {busy ? "Submitting…" : "Confirm Withdrawal"}
+                {busy ? t("submitting") : t("confirm")}
               </button>
             </div>
           </div>
@@ -454,7 +456,7 @@ export function WithdrawDialog({
         {step === "two-factor" && withdrawal && (
           <div className="mt-4 flex flex-col gap-3">
             <p className="text-on-surface-variant text-sm">
-              Verification code sent to <span className="font-medium">{withdrawal.masked_email}</span>.
+              {t("codeSentTo")} <span className="font-medium">{withdrawal.masked_email}</span>.
               Enter it below to confirm this withdrawal. It expires in{" "}
               {Math.round(withdrawal.expires_in_seconds / 60)} minutes.
             </p>
@@ -474,7 +476,7 @@ export function WithdrawDialog({
               onClick={resendOtp}
               className="text-primary text-left text-sm font-medium hover:underline disabled:text-on-surface-variant disabled:no-underline"
             >
-              {resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : "Resend code"}
+              {resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : t("resend")}
             </button>
             <div className="mt-2 flex justify-end gap-2">
               <button
@@ -483,7 +485,7 @@ export function WithdrawDialog({
                 onClick={cancelDuringOtp}
                 className="text-on-surface-variant rounded-lg px-4 py-2 text-sm disabled:opacity-50"
               >
-                Cancel Withdrawal
+                {t("cancelWithdrawal")}
               </button>
               <button
                 type="button"
@@ -491,7 +493,7 @@ export function WithdrawDialog({
                 onClick={confirmTwoFactor}
                 className="bg-primary-container text-on-primary-container rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50"
               >
-                {busy ? "Confirming…" : "Confirm Code"}
+                {busy ? t("confirming") : t("confirmCode")}
               </button>
             </div>
           </div>
@@ -501,8 +503,8 @@ export function WithdrawDialog({
           <div className="mt-4 flex flex-col gap-3">
             <p className="text-on-surface text-sm">
               {withdrawal?.withdrawal.approval_required
-                ? "Withdrawal submitted — awaiting Super Admin approval."
-                : "Withdrawal submitted — processing with the provider."}
+                ? t("awaitingApproval")
+                : t("processing")}
             </p>
             <div className="mt-2 flex justify-end">
               <button
@@ -510,7 +512,7 @@ export function WithdrawDialog({
                 onClick={close}
                 className="bg-primary-container text-on-primary-container rounded-lg px-4 py-2 text-sm font-semibold"
               >
-                Close
+                {t("close")}
               </button>
             </div>
           </div>

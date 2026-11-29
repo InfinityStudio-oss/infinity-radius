@@ -142,5 +142,11 @@
     "radius": "Orodha ya watumiaji wa RADIUS inahitaji huduma ya mtandao, ambayo bado haijaunganishwa. Ufikiaji wa wateja unaonekana kwenye usajili wao.",
     "radiusDescription": "Utambulisho wa wateja kwenye ruta zako.",
     "viewSubscriptions": "Angalia usajili"
+  },
+  "diagnostics": {
+    "title": "Uchunguzi",
+    "description": "Zana za ping, kuwasha upya na kufuatilia ruta kupitia Network Agent.",
+    "emptyTitle": "Uchunguzi haujawekwa",
+    "emptyBody": "Hii inaunganisha na huduma za Network Agent za kudhibiti ruta, ambazo bado hazijatengenezwa."
   }
 }

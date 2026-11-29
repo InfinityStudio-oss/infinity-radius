@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { CheckCircle2, Circle } from "lucide-react";
 import { AccountStatusShell } from "@/components/account/account-status-shell";
@@ -28,6 +29,7 @@ function ChecklistRow({ label, complete }: { label: string; complete: boolean })
 }
 
 export default async function PendingReviewPage() {
+  const t = await getTranslations("auth.account");
   await requireUser();
   const status = await getAccountStatus();
 
@@ -44,20 +46,20 @@ export default async function PendingReviewPage() {
 
   return (
     <AccountStatusShell>
-      <h1 className="text-on-surface text-lg font-semibold">Application Under Review</h1>
+      <h1 className="text-on-surface text-lg font-semibold">{t("pending.title")}</h1>
       <p className="text-on-surface-variant mt-1 text-sm">
-        Here&apos;s where your Infinity Billing account stands.
+        {t("pending.body")}
       </p>
 
       <div className="mt-6 space-y-3">
-        <ChecklistRow label="Account Created" complete />
-        <ChecklistRow label="Email Verified" complete={status.email_verified} />
-        <ChecklistRow label="Business Review" complete={false} />
-        <ChecklistRow label="Platform Access" complete={false} />
+        <ChecklistRow label={t("pending.created")} complete />
+        <ChecklistRow label={t("pending.emailVerified")} complete={status.email_verified} />
+        <ChecklistRow label={t("pending.businessReview")} complete={false} />
+        <ChecklistRow label={t("pending.access")} complete={false} />
       </div>
 
       <p className="text-on-surface-variant mt-6 text-xs">
-        Support: help@infinitybilling.co.tz &middot; +255 747 730 270
+        {t("support")}
       </p>
     </AccountStatusShell>
   );
