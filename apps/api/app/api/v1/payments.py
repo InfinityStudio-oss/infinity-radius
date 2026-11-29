@@ -3,9 +3,11 @@
 Populated once app.integrations.selcom's Collection API is implemented;
 until then this legitimately (not fabricated) returns an empty list."""
 
+from datetime import date
+from decimal import Decimal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.context import TenantContext, require_tenant_role
@@ -22,11 +24,25 @@ router = APIRouter()
 @router.get("", response_model=ApiListResponse[TransactionRead])
 async def list_payments(
     params: ListParams = Depends(list_params),
+    date_from: date | None = Query(default=None, description="Created on/after (YYYY-MM-DD)"),
+    date_to: date | None = Query(default=None, description="Created on/before (YYYY-MM-DD)"),
+    amount_min: Decimal | None = Query(default=None, ge=0, max_digits=14, decimal_places=2),
+    amount_max: Decimal | None = Query(default=None, ge=0, max_digits=14, decimal_places=2),
     ctx: TenantContext = Depends(require_tenant_role(*FRONTLINE_ROLES)),
     db: AsyncSession = Depends(get_db),
 ) -> ApiListResponse[TransactionRead]:
+    """Every payment row for the caller's tenant — Collections and captive
+    portal payments alike. Exact-match filters (status, transaction_type,
+    payment_provider, channel) come through the generic list params."""
     service = PaymentService(db)
-    items, total = await service.list(tenant_id=ctx.tenant_id, params=params)
+    items, total = await service.list(
+        tenant_id=ctx.tenant_id,
+        params=params,
+        date_from=date_from,
+        date_to=date_to,
+        amount_min=amount_min,
+        amount_max=amount_max,
+    )
     return ApiListResponse(
         data=[TransactionRead.from_transaction(item) for item in items],
         meta=build_pagination_meta(total=total, params=params),

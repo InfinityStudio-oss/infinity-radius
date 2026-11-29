@@ -9,10 +9,11 @@ clause whenever the model has a `tenant_id` column, so a service simply
 cannot forget to scope a query.
 """
 
+from collections.abc import Sequence
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import ColumnElement, Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.pagination import ListParams
@@ -55,9 +56,18 @@ class BaseRepository[ModelType: Base]:
         return result.scalar_one_or_none()
 
     async def list_paginated(
-        self, *, tenant_id: UUID | None, params: ListParams
+        self,
+        *,
+        tenant_id: UUID | None,
+        params: ListParams,
+        extra_conditions: Sequence[ColumnElement[bool]] = (),
     ) -> tuple[list[ModelType], int]:
+        """`extra_conditions` lets a service add typed range filters (dates,
+        amounts) that the generic exact-match `filters` can't express. They
+        are ANDed onto the tenant-scoped query, never replacing its scope."""
         stmt = self._base_query(tenant_id=tenant_id)
+        for condition in extra_conditions:
+            stmt = stmt.where(condition)
 
         if params.search and self.search_fields:
             pattern = f"%{params.search}%"
