@@ -30,6 +30,7 @@ from app.api.v1.tenants import router as tenants_router
 from app.api.v1.vouchers import router as vouchers_router
 from app.api.v1.wallet import router as wallet_router
 from app.api.v1.webhooks import router as webhooks_router
+from app.api.v1.workspace import router as workspace_router
 
 api_router = APIRouter()
 
@@ -54,6 +55,7 @@ api_router.include_router(
 )
 api_router.include_router(reports_router, prefix="/reports", tags=["reports"])
 api_router.include_router(audit_router, prefix="/audit", tags=["audit"])
+api_router.include_router(workspace_router, prefix="/workspace", tags=["workspace"])
 
 # --- Client signup + business onboarding (unauthenticated) and the Super
 # Admin approval workflow that follows it (SUPER_ADMIN-only) -----------
