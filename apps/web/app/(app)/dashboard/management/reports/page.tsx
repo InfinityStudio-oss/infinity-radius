@@ -2,6 +2,7 @@
 
 import { Activity, Receipt, Router as RouterIcon, UsersRound, Wallet } from "lucide-react";
 import { ErrorState, MetricCard, PageHeader, formatMoney } from "@infinity-radius/ui";
+import { useTranslations } from "next-intl";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
 
 interface TenantSummary {
@@ -14,9 +15,10 @@ interface TenantSummary {
 }
 
 export default function ReportsPage() {
+  const t = useTranslations("lists.reports");
   const { state, data, error, refetch } = useApiQuery<{ data: TenantSummary }>("/api/v1/reports/summary");
   const header = (
-    <PageHeader title="Reports" description="A summary of your business on Infinity Billing, from live data." />
+    <PageHeader title={t("title")} description={t("description")} />
   );
 
   if (state === "error") {
@@ -25,8 +27,8 @@ export default function ReportsPage() {
       <div className="flex flex-col gap-6">
         {header}
         <ErrorState
-          title={forbidden ? "You don't have access to reports" : "Unable to load reports"}
-          description={forbidden ? "Reports are available to owners, admins and accountants." : error?.message}
+          title={forbidden ? t("noAccess") : t("loadError")}
+          description={forbidden ? t("noAccessBody") : error?.message}
           onRetry={forbidden ? undefined : refetch}
         />
       </div>
@@ -40,23 +42,23 @@ export default function ReportsPage() {
     <div className="flex flex-col gap-6">
       {header}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <MetricCard label="Customers" icon={<UsersRound size={18} />} status={status} value={s?.customers_total} />
+        <MetricCard label={t("customers")} icon={<UsersRound size={18} />} status={status} value={s?.customers_total} />
         <MetricCard
-          label="Active subscriptions"
+          label={t("activeSubscriptions")}
           icon={<Activity size={18} />}
           status={status}
           value={s?.active_subscriptions}
         />
-        <MetricCard label="Payments recorded" icon={<Receipt size={18} />} status={status} value={s?.transactions_total} />
+        <MetricCard label={t("paymentsRecorded")} icon={<Receipt size={18} />} status={status} value={s?.transactions_total} />
         <MetricCard
-          label="Routers (last known online)"
+          label={t("routersOnline")}
           icon={<RouterIcon size={18} />}
           status={status}
           value={s ? `${s.routers_online} / ${s.routers_total}` : undefined}
           progress={s && s.routers_total > 0 ? s.routers_online / s.routers_total : undefined}
         />
         <MetricCard
-          label="Wallet balance"
+          label={t("walletBalance")}
           icon={<Wallet size={18} />}
           accent="primary"
           status={status}

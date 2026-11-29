@@ -1,4 +1,5 @@
 {
+  "label": "Menyu kuu",
   "sections": {
     "overview": "Muhtasari",
     "customers": "Wateja",
@@ -44,6 +45,7 @@
     "wallets": "Pochi",
     "auditLogs": "Kumbukumbu za Ukaguzi",
     "systemHealth": "Afya ya Mfumo",
+    "paymentInfrastructure": "Miundombinu ya Malipo",
     "support": "Msaada"
   }
 }

@@ -1,11 +1,16 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { ModuleUnavailable } from "@/components/shell/module-unavailable";
 
 export default function Page() {
+  const t = useTranslations("lists.unavailable");
+  const tNav = useTranslations("nav.items");
   return (
     <ModuleUnavailable
-      title={"Team & Roles"}
-      description={"Team members with access to this tenant's dashboard."}
-      reason={"Managing team members and their roles from the dashboard isn't available yet."}
+      title={tNav("team")}
+      description={t("teamDescription")}
+      reason={t("team")}
     />
   );
 }

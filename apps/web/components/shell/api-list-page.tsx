@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DataTable, ErrorState, PageHeader, SearchInput, type DataTableColumn } from "@infinity-radius/ui";
+import { useTranslations } from "next-intl";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
 
 export interface ApiListEnvelope<T> {
@@ -49,6 +50,7 @@ export function ApiListPage<T extends { id: string }>({
   pageSize = 20,
   children,
 }: ApiListPageProps<T>) {
+  const t = useTranslations("common");
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -84,8 +86,8 @@ export function ApiListPage<T extends { id: string }>({
       <div className="flex flex-col gap-6">
         {header}
         <ErrorState
-          title={forbidden ? "You don't have access to this page" : "Unable to load data"}
-          description={forbidden ? "Ask your account owner or an admin if you need access." : error?.message}
+          title={forbidden ? t("noAccessTitle") : t("loadErrorTitle")}
+          description={forbidden ? t("noAccessBody") : error?.message}
           onRetry={forbidden ? undefined : refetch}
         />
       </div>
@@ -117,15 +119,15 @@ export function ApiListPage<T extends { id: string }>({
         state={tableState}
         emptyState={{
           icon: emptyIcon,
-          title: search ? "No results" : emptyTitle,
-          description: search ? `Nothing matches “${search}”.` : emptyDescription,
+          title: search ? t("noResults") : emptyTitle,
+          description: search ? t("nothingMatches", { query: search }) : emptyDescription,
         }}
       />
 
       {meta && meta.total_pages > 1 && (
-        <nav className="flex items-center justify-between text-sm" aria-label="Pagination">
+        <nav className="flex items-center justify-between text-sm" aria-label={t("pagination")}>
           <span className="text-on-surface-variant">
-            Page {meta.page} of {meta.total_pages} · {meta.total} total
+            {t("pageOf", { page: meta.page, pages: meta.total_pages, total: meta.total })}
           </span>
           <div className="flex gap-2">
             <button
@@ -134,7 +136,7 @@ export function ApiListPage<T extends { id: string }>({
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
             >
-              Previous
+              {t("previous")}
             </button>
             <button
               type="button"
@@ -142,7 +144,7 @@ export function ApiListPage<T extends { id: string }>({
               disabled={page >= meta.total_pages}
               onClick={() => setPage((p) => p + 1)}
             >
-              Next
+              {t("next")}
             </button>
           </div>
         </nav>

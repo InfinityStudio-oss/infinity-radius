@@ -1,4 +1,5 @@
 {
+  "label": "Main navigation",
   "sections": {
     "overview": "Overview",
     "customers": "Customers",
@@ -44,6 +45,7 @@
     "wallets": "Wallets",
     "auditLogs": "Audit Logs",
     "systemHealth": "System Health",
+    "paymentInfrastructure": "Payment Infrastructure",
     "support": "Support"
   }
 }

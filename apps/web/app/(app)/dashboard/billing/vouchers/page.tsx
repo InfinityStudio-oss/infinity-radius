@@ -4,7 +4,9 @@ import { Ticket } from "lucide-react";
 import { StatusBadge } from "@infinity-radius/ui";
 import { ApiListPage } from "@/components/shell/api-list-page";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
-import { formatDate, humanize, statusVariant } from "@/lib/format";
+import { useTranslations } from "next-intl";
+import { formatDate, statusVariant } from "@/lib/format";
+import { useStatusLabel } from "@/lib/use-status-label";
 import { formatDateTime } from "@/lib/payment-gateways";
 
 interface VoucherRow {
@@ -24,6 +26,7 @@ interface BatchRow {
 }
 
 function RecentBatches() {
+  const t = useTranslations("lists.vouchers");
   const { state, data } = useApiQuery<{ data: BatchRow[]; meta: { total: number } }>(
     "/api/v1/vouchers/batches?page_size=5",
   );
@@ -33,12 +36,12 @@ function RecentBatches() {
       aria-label="Recent voucher batches"
       className="bg-surface-container-low border-outline-variant/60 rounded-2xl border p-4"
     >
-      <h2 className="text-on-surface text-sm font-semibold">Recent batches · {data.meta.total} total</h2>
+      <h2 className="text-on-surface text-sm font-semibold">{t("recentBatches", { total: data.meta.total })}</h2>
       <ul className="mt-2 flex flex-col gap-1 text-sm">
         {data.data.map((b) => (
           <li key={b.id} className="text-on-surface-variant flex justify-between gap-2">
             <span>
-              {b.prefix ? <span className="font-mono">{b.prefix}</span> : "Batch"} · {b.quantity} codes
+              {b.prefix ? <span className="font-mono">{b.prefix}</span> : t("batch")} · {t("codes", { count: b.quantity })}
             </span>
             <span>{formatDate(b.created_at)}</span>
           </li>
@@ -49,29 +52,31 @@ function RecentBatches() {
 }
 
 export default function VouchersPage() {
+  const t = useTranslations("lists.vouchers");
+  const status = useStatusLabel();
   return (
     <ApiListPage<VoucherRow>
-      title="Vouchers"
-      description="Prepaid scratch-card style access codes."
+      title={t("title")}
+      description={t("description")}
       apiPath="/api/v1/vouchers/codes"
-      searchPlaceholder="Search voucher code…"
+      searchPlaceholder={t("search")}
       columns={[
-        { key: "code", header: "Code", render: (r) => <span className="font-mono text-xs">{r.code}</span> },
+        { key: "code", header: t("code"), render: (r) => <span className="font-mono text-xs">{r.code}</span> },
         {
           key: "status",
-          header: "Status",
-          render: (r) => <StatusBadge variant={statusVariant(r.status)} label={humanize(r.status)} />,
+          header: t("status"),
+          render: (r) => <StatusBadge variant={statusVariant(r.status)} label={status("generic", r.status)} />,
         },
         {
           key: "redeemed_at",
-          header: "Redeemed",
+          header: t("redeemed"),
           render: (r) => (r.redeemed_at ? formatDateTime(r.redeemed_at) : "—"),
         },
-        { key: "created_at", header: "Created", render: (r) => formatDate(r.created_at) },
+        { key: "created_at", header: t("created"), render: (r) => formatDate(r.created_at) },
       ]}
       emptyIcon={<Ticket size={28} />}
-      emptyTitle="No vouchers yet"
-      emptyDescription="Voucher codes appear here once a batch has been generated."
+      emptyTitle={t("empty")}
+      emptyDescription={t("emptyBody")}
     >
       <RecentBatches />
     </ApiListPage>

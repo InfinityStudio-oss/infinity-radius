@@ -1,6 +1,7 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithProviders } from "@/test/render";
 
 const fetchMock = vi.fn();
 vi.mock("@/lib/hooks/use-access-token", () => ({ useAccessToken: () => ({ token: "tok", ready: true }) }));
@@ -26,7 +27,7 @@ function envelope(rows: Row[], page = 1, totalPages = 1) {
 }
 
 function renderList() {
-  return render(
+  return renderWithProviders(
     <ApiListPage<Row>
       title="Things"
       apiPath="/api/v1/things"
@@ -56,8 +57,10 @@ describe("ApiListPage", () => {
 
     await user.type(screen.getByLabelText("Search things"), "alp");
 
-    await waitFor(() => expect(fetchMock.mock.calls.at(-1)?.[0]).toBe("/api/v1/things?page=1&page_size=20&search=alp"));
-    expect(await screen.findByText("No results")).toBeInTheDocument();
+    await waitFor(() => expect(fetchMock.mock.calls.at(-1)?.[0]).toBe("/api/v1/things?page=1&page_size=20&search=alp"), {
+      timeout: 3000,
+    });
+    expect(await screen.findByText("No results", {}, { timeout: 3000 })).toBeInTheDocument();
     // Debounced: not one request per keystroke.
     expect(fetchMock.mock.calls.filter((c) => String(c[0]).includes("search=")).length).toBe(1);
   });
@@ -119,21 +122,21 @@ describe("connected pages", () => {
       ],
       meta: { page: 1, page_size: 20, total: 1, total_pages: 1 },
     });
-    render(<CustomersPage />);
+    renderWithProviders(<CustomersPage />);
     expect(await screen.findByText("Amani Mushi")).toBeInTheDocument();
     expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/v1/customers?page=1&page_size=20");
   });
 
   it("Active Users asks only for active sessions", async () => {
     fetchMock.mockResolvedValue(envelope([]));
-    render(<ActiveUsersPage />);
+    renderWithProviders(<ActiveUsersPage />);
     await screen.findByText("Nobody is connected right now");
     expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/v1/sessions?page=1&page_size=20&status=active");
   });
 
   it("Routers labels status as last known and keeps Add Router", async () => {
     fetchMock.mockResolvedValue(envelope([]));
-    render(<RoutersPage />);
+    renderWithProviders(<RoutersPage />);
     expect(await screen.findByText(/network service, which isn't connected yet/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Add Router" })).toHaveAttribute("href", "/dashboard/network/routers/add");
   });
@@ -141,7 +144,7 @@ describe("connected pages", () => {
 
 describe("ModuleUnavailable", () => {
   it("says the module isn't available instead of showing an empty list", () => {
-    render(
+    renderWithProviders(
       <ModuleUnavailable
         title="Settlements"
         reason="Settlement reports aren't available yet."

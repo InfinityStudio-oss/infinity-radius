@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { Banknote, HandCoins, Receipt, Router as RouterIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 const OUTLINED_CLASS =
   "border-outline-variant text-on-surface hover:bg-surface-container-high flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500";
@@ -13,19 +16,20 @@ const PRIMARY_CLASS =
  * perform it.
  */
 export function DashboardHeaderActions() {
+  const t = useTranslations("dashboard.actions");
   return (
     <>
       <Link href="/dashboard/finance/payments" className={OUTLINED_CLASS}>
-        <Receipt size={16} aria-hidden="true" /> View Payments
+        <Receipt size={16} aria-hidden="true" /> {t("viewPayments")}
       </Link>
       <Link href="/dashboard/finance/wallet" className={OUTLINED_CLASS}>
-        <Banknote size={16} aria-hidden="true" /> Request Withdrawal
+        <Banknote size={16} aria-hidden="true" /> {t("requestWithdrawal")}
       </Link>
       <Link href="/dashboard/network/routers/add" className={OUTLINED_CLASS}>
-        <RouterIcon size={16} aria-hidden="true" /> Add Router
+        <RouterIcon size={16} aria-hidden="true" /> {t("addRouter")}
       </Link>
       <Link href="/dashboard/finance/collections" className={PRIMARY_CLASS}>
-        <HandCoins size={16} aria-hidden="true" /> Collect Payment
+        <HandCoins size={16} aria-hidden="true" /> {t("collectPayment")}
       </Link>
     </>
   );

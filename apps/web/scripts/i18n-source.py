@@ -38,6 +38,7 @@ CATALOGUE = {
         "none": ("None", "Hakuna"),
         "unlimited": ("Unlimited", "Bila kikomo"),
         "search": ("Search", "Tafuta"),
+        "pagination": ("Pagination", "Kurasa"),
     },
     "auth": {
         "welcomeBack": ("Welcome back", "Karibu tena"),
@@ -123,6 +124,7 @@ CATALOGUE = {
         },
     },
     "nav": {
+        "label": ("Main navigation", "Menyu kuu"),
         "sections": {
             "overview": ("Overview", "Muhtasari"),
             "customers": ("Customers", "Wateja"),
@@ -168,6 +170,7 @@ CATALOGUE = {
             "wallets": ("Wallets", "Pochi"),
             "auditLogs": ("Audit Logs", "Kumbukumbu za Ukaguzi"),
             "systemHealth": ("System Health", "Afya ya Mfumo"),
+            "paymentInfrastructure": ("Payment Infrastructure", "Miundombinu ya Malipo"),
             "support": ("Support", "Msaada"),
         },
     },

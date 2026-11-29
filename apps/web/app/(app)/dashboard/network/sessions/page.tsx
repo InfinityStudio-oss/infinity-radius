@@ -1,20 +1,23 @@
 "use client";
 
 import { Activity } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { ApiListPage } from "@/components/shell/api-list-page";
-import { SESSION_COLUMNS, SESSION_SOURCE_NOTE, type SessionRow } from "@/lib/session-columns";
+import { useSessionColumns, type SessionRow } from "@/lib/session-columns";
 
 export default function SessionsPage() {
+  const t = useTranslations("lists.sessions");
+  const columns = useSessionColumns();
   return (
     <ApiListPage<SessionRow>
-      title="Sessions"
-      description="Every WiFi session on your network, current and past."
+      title={t("title")}
+      description={t("description")}
       apiPath="/api/v1/sessions"
-      searchPlaceholder="Search session ID or IP address…"
-      columns={SESSION_COLUMNS}
+      searchPlaceholder={t("search")}
+      columns={columns}
       emptyIcon={<Activity size={28} />}
-      emptyTitle="No sessions recorded"
-      emptyDescription={SESSION_SOURCE_NOTE}
+      emptyTitle={t("empty")}
+      emptyDescription={t("sourceNote")}
     />
   );
 }

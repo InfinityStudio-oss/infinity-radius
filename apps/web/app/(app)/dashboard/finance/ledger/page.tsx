@@ -3,6 +3,7 @@
 import { BookOpenCheck } from "lucide-react";
 import { MoneyDisplay } from "@infinity-radius/ui";
 import { ApiListPage } from "@/components/shell/api-list-page";
+import { useTranslations } from "next-intl";
 import { humanize } from "@/lib/format";
 import { formatDateTime } from "@/lib/payment-gateways";
 
@@ -18,19 +19,20 @@ interface LedgerRow {
 }
 
 export default function LedgerPage() {
+  const t = useTranslations("lists.ledger");
   return (
     <ApiListPage<LedgerRow>
-      title="Ledger"
-      description="Every movement in your Infinity Billing wallet. Entries are permanent and never edited."
+      title={t("title")}
+      description={t("description")}
       apiPath="/api/v1/wallet/ledger"
       columns={[
-        { key: "created_at", header: "Date", render: (r) => formatDateTime(r.created_at) },
-        { key: "entry_type", header: "Entry", render: (r) => humanize(r.entry_type) },
-        { key: "description", header: "Description", render: (r) => r.description ?? "—" },
-        { key: "wallet_bucket", header: "Balance", render: (r) => humanize(r.wallet_bucket) },
+        { key: "created_at", header: t("date"), render: (r) => formatDateTime(r.created_at) },
+        { key: "entry_type", header: t("entry"), render: (r) => humanize(r.entry_type) },
+        { key: "description", header: t("descriptionCol"), render: (r) => r.description ?? "—" },
+        { key: "wallet_bucket", header: t("balance"), render: (r) => humanize(r.wallet_bucket) },
         {
           key: "amount",
-          header: "Amount",
+          header: t("amount"),
           align: "right",
           render: (r) => (
             <span className={r.direction === "credit" ? "text-success" : "text-on-surface"}>
@@ -41,14 +43,14 @@ export default function LedgerPage() {
         },
         {
           key: "balance_after",
-          header: "Balance after",
+          header: t("balanceAfter"),
           align: "right",
           render: (r) => <MoneyDisplay amount={r.balance_after} />,
         },
       ]}
       emptyIcon={<BookOpenCheck size={28} />}
-      emptyTitle="No ledger entries yet"
-      emptyDescription="Entries are added when payments are completed and when withdrawals move money."
+      emptyTitle={t("empty")}
+      emptyDescription={t("emptyBody")}
     />
   );
 }

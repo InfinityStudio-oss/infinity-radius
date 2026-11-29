@@ -1,12 +1,17 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { ModuleUnavailable } from "@/components/shell/module-unavailable";
 
 export default function Page() {
+  const t = useTranslations("lists.unavailable");
+  const tNav = useTranslations("nav.items");
   return (
     <ModuleUnavailable
-      title={"Settlements"}
-      description={"Batch settlement runs between collections and your wallet."}
-      reason={"Settlement batch reports aren't available yet. Every completed payment and withdrawal is already recorded in your ledger."}
-      alternative={{ href: "/dashboard/finance/ledger", label: "View your ledger" }}
+      title={tNav("settlements")}
+      description={t("settlementsDescription")}
+      reason={t("settlements")}
+      alternative={{ href: "/dashboard/finance/ledger", label: t("viewLedger") }}
     />
   );
 }

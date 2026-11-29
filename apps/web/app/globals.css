@@ -195,23 +195,3 @@ body {
   color-scheme: light;
 }
 
-/**
- * The tenant sidebar's active nav item, restyled to match the softer,
- * translucent highlight already used by the documentation page's own dark
- * sidebar (components/docs/docs-sidebar.tsx: `bg-primary-container/15
- * text-primary`) instead of the shared Sidebar component's default solid,
- * glowing pill — which is the right look for Super Admin's sidebar but
- * reads as too heavy/bright here. Scoped to `.tenant-scope aside` and
- * keyed off the real `aria-current="page"` attribute NavLink already
- * sets, so this is a pure CSS restyle with zero changes to the shared
- * Sidebar/NavLink component — Super Admin's sidebar (`.super-admin-scope`)
- * is untouched. The sidebar itself is never inside `.tenant-light`, so
- * `--color-primary`/`--color-primary-container` here are still the base
- * dark-theme tokens (#c0c1ff / #8083ff) — the exact same values the docs
- * sidebar's "dark" variant reads, for an identical result. */
-.tenant-scope aside a[aria-current="page"] {
-  background-color: color-mix(in srgb, var(--color-primary-container) 15%, transparent);
-  color: var(--color-primary);
-  font-weight: 600;
-  box-shadow: none;
-}

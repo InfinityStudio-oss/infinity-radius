@@ -1,18 +1,15 @@
-import { Settings } from "lucide-react";
-import { EmptyState, PageHeader } from "@infinity-radius/ui";
+"use client";
+
+import { useTranslations } from "next-intl";
+import { PageHeader } from "@infinity-radius/ui";
+import { PreferencesSettings } from "@/components/preferences/preferences-settings";
 
 export default function SettingsPage() {
+  const t = useTranslations("settings");
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Settings"
-        description="Tenant profile, branding, and integration configuration."
-      />
-      <EmptyState
-        icon={<Settings size={28} />}
-        title="Settings not configured"
-        description="Tenant configuration options will be available here in a later phase."
-      />
+    <div className="flex max-w-4xl flex-col gap-6">
+      <PageHeader title={t("title")} description={t("description")} />
+      <PreferencesSettings />
     </div>
   );
 }

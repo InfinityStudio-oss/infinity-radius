@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { DashboardSection, PageHeader } from "@infinity-radius/ui";
 import { CollectionsUsagePanel } from "@/components/dashboard/collections-usage-panel";
 import { DashboardHeaderActions } from "@/components/dashboard/dashboard-header-actions";
@@ -9,12 +12,13 @@ import { RecentSessionsTable } from "@/components/dashboard/recent-sessions-tabl
 import { RecentTransactionsTable } from "@/components/dashboard/recent-transactions-table";
 
 export default function DashboardOverviewPage() {
+  const t = useTranslations("dashboard");
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
         size="large"
-        title="Hotspot Operations Command Center"
-        description="Real-time visibility into routers, sessions, billing, and settlements across your network."
+        title={t("title")}
+        description={t("description")}
         actions={<DashboardHeaderActions />}
         titleClassName="lg:text-[42px] lg:leading-[1.08]"
       />
@@ -22,35 +26,29 @@ export default function DashboardOverviewPage() {
       <DashboardSummaryCards />
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <DashboardSection
-          title="Collections & Usage Trends"
-          className="xl:col-span-2"
-        >
+        <DashboardSection title={t("sections.trends")} className="xl:col-span-2">
           <CollectionsUsagePanel />
         </DashboardSection>
 
-        <DashboardSection
-          title="Network Health"
-          description="Live MikroTik RouterOS & RADIUS NAS status."
-        >
+        <DashboardSection title={t("sections.networkHealth")} description={t("sections.networkHealthDescription")}>
           <NetworkHealthPanel />
         </DashboardSection>
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <DashboardSection title="Recent Transactions" className="xl:col-span-2">
+        <DashboardSection title={t("sections.recentTransactions")} className="xl:col-span-2">
           <RecentTransactionsTable />
         </DashboardSection>
 
-        <DashboardSection title="Recent Sessions">
+        <DashboardSection title={t("sections.recentSessions")}>
           <RecentSessionsTable />
         </DashboardSection>
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <DashboardSection
-          title="Package Performance"
-          description="Active subscriptions and revenue per package."
+          title={t("sections.packagePerformance")}
+          description={t("sections.packagePerformanceDescription")}
           className="xl:col-span-2"
         >
           <PackagePerformancePanel />

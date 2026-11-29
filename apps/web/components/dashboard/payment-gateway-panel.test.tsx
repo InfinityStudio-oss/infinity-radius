@@ -1,5 +1,6 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithProviders } from "@/test/render";
 
 const fetchMock = vi.fn();
 vi.mock("@/lib/hooks/use-access-token", () => ({ useAccessToken: () => ({ token: "tok", ready: true }) }));
@@ -29,7 +30,7 @@ describe("PaymentGatewayPanel", () => {
         gateways: [],
       },
     });
-    render(<PaymentGatewayPanel />);
+    renderWithProviders(<PaymentGatewayPanel />);
 
     expect(await screen.findByText("Infinity Billing Gateway")).toBeInTheDocument();
     expect(screen.getByText("Active")).toBeInTheDocument();
@@ -38,7 +39,7 @@ describe("PaymentGatewayPanel", () => {
 
   it("renders nothing for staff without access to payment settings", async () => {
     fetchMock.mockRejectedValue(new ApiClientError("Forbidden", 403));
-    const { container } = render(<PaymentGatewayPanel />);
+    const { container } = renderWithProviders(<PaymentGatewayPanel />);
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     await waitFor(() => expect(container).toBeEmptyDOMElement());
