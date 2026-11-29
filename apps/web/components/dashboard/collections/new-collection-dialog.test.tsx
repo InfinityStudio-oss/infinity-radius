@@ -1,6 +1,7 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithProviders } from "@/test/render";
 
 const mutateMock = vi.fn();
 const fetchMock = vi.fn();
@@ -59,7 +60,7 @@ describe("NewCollectionDialog", () => {
   });
 
   it("renders nothing while closed", () => {
-    const { container } = render(
+    const { container } = renderWithProviders(
       <NewCollectionDialog open={false} onOpenChange={() => {}} onCreated={() => {}} />,
     );
     expect(container).toBeEmptyDOMElement();
@@ -67,7 +68,7 @@ describe("NewCollectionDialog", () => {
 
   it("rejects an invalid phone number before any request is made", async () => {
     const user = userEvent.setup();
-    render(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
+    renderWithProviders(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
 
     await user.type(screen.getByLabelText(/customer phone number/i), "12345");
     await user.type(screen.getByLabelText(/^amount/i), "1000");
@@ -83,7 +84,7 @@ describe("NewCollectionDialog", () => {
     ["non-numeric", "abc"],
   ])("rejects a %s amount before any request is made", async (_label, amount) => {
     const user = userEvent.setup();
-    render(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
+    renderWithProviders(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
 
     await user.type(screen.getByLabelText(/customer phone number/i), "0762474101");
     await user.type(screen.getByLabelText(/^amount/i), amount);
@@ -95,7 +96,7 @@ describe("NewCollectionDialog", () => {
 
   it("shows a confirmation naming the normalized phone and amount", async () => {
     const user = userEvent.setup();
-    render(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
+    renderWithProviders(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
 
     await fillAndContinue(user);
 
@@ -108,7 +109,7 @@ describe("NewCollectionDialog", () => {
   it("sends exactly one request with a normalized phone and decimal-string amount", async () => {
     mutateMock.mockResolvedValue({ success: true, data: transaction() });
     const user = userEvent.setup();
-    render(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
+    renderWithProviders(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
 
     await fillAndContinue(user);
     await user.click(screen.getByRole("button", { name: /send payment request/i }));
@@ -127,7 +128,7 @@ describe("NewCollectionDialog", () => {
   it("includes the description only when one was typed", async () => {
     mutateMock.mockResolvedValue({ success: true, data: transaction() });
     const user = userEvent.setup();
-    render(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
+    renderWithProviders(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
 
     await user.type(screen.getByLabelText(/customer phone number/i), "0762474101");
     await user.type(screen.getByLabelText(/^amount/i), "1000");
@@ -151,7 +152,7 @@ describe("NewCollectionDialog", () => {
         }),
     );
     const user = userEvent.setup();
-    render(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
+    renderWithProviders(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
 
     await fillAndContinue(user);
     const send = screen.getByRole("button", { name: /send payment request/i });
@@ -166,7 +167,7 @@ describe("NewCollectionDialog", () => {
   it("disables the confirm button while the request is in flight", async () => {
     mutateMock.mockImplementation(() => new Promise(() => {}));
     const user = userEvent.setup();
-    render(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
+    renderWithProviders(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
 
     await fillAndContinue(user);
     await user.click(screen.getByRole("button", { name: /send payment request/i }));
@@ -184,7 +185,7 @@ describe("NewCollectionDialog", () => {
       ),
     );
     const user = userEvent.setup();
-    render(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
+    renderWithProviders(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
 
     await fillAndContinue(user);
     await user.click(screen.getByRole("button", { name: /send payment request/i }));
@@ -198,7 +199,7 @@ describe("NewCollectionDialog", () => {
   it("does not auto-retry after a failure", async () => {
     mutateMock.mockRejectedValue(new ApiClientError("boom", 500));
     const user = userEvent.setup();
-    render(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
+    renderWithProviders(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
 
     await fillAndContinue(user);
     await user.click(screen.getByRole("button", { name: /send payment request/i }));
@@ -212,7 +213,7 @@ describe("NewCollectionDialog", () => {
     mutateMock.mockResolvedValue({ success: true, data: transaction() });
     const onCreated = vi.fn();
     const user = userEvent.setup();
-    render(<NewCollectionDialog open onOpenChange={() => {}} onCreated={onCreated} />);
+    renderWithProviders(<NewCollectionDialog open onOpenChange={() => {}} onCreated={onCreated} />);
 
     await fillAndContinue(user);
     await user.click(screen.getByRole("button", { name: /send payment request/i }));
@@ -230,7 +231,7 @@ describe("NewCollectionDialog", () => {
       data: transaction({ status: "STK_SENT", provider_reference: "DIK1X2R6BW" }),
     });
     const user = userEvent.setup();
-    render(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
+    renderWithProviders(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
 
     await fillAndContinue(user);
     await user.click(screen.getByRole("button", { name: /send payment request/i }));
@@ -242,7 +243,7 @@ describe("NewCollectionDialog", () => {
   it("never sends a request directly to a provider URL", async () => {
     mutateMock.mockResolvedValue({ success: true, data: transaction() });
     const user = userEvent.setup();
-    render(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
+    renderWithProviders(<NewCollectionDialog open onOpenChange={() => {}} onCreated={() => {}} />);
 
     await fillAndContinue(user);
     await user.click(screen.getByRole("button", { name: /send payment request/i }));

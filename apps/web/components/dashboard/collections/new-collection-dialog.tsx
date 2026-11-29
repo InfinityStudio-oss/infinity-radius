@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useCollectionStatusText } from "@/lib/collections/use-collection-status-text";
 import { useEffect, useRef, useState } from "react";
 import { formatMoney } from "@infinity-radius/ui";
 import { apiFetch, apiMutate, ApiClientError } from "@/lib/api-client";
@@ -35,6 +37,8 @@ export function NewCollectionDialog({
   onOpenChange,
   onCreated,
 }: NewCollectionDialogProps) {
+  const tc = useTranslations("payments.collections");
+  const t = useTranslations("payments.collections.dialog");
   const { token } = useAccessToken();
   const [step, setStep] = useState<Step>("form");
   const [phone, setPhone] = useState("");
@@ -113,10 +117,10 @@ export function NewCollectionDialog({
         // message names an environment variable, which a tenant must never
         // see, so anything the gate rejects gets generic operator-safe copy.
         setError(
-          "Collection requests are temporarily unavailable. Please try again later or contact support.",
+          t("unavailable"),
         );
       } else {
-        setError("Could not create the payment request. Please try again or contact support.");
+        setError(t("createFailed"));
       }
       setStep("form");
       submittedRef.current = false;
@@ -137,15 +141,15 @@ export function NewCollectionDialog({
       <div className="bg-surface-container-low max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-2xl p-5 sm:rounded-2xl sm:p-6">
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 id="new-collection-title" className="text-on-surface text-lg font-semibold">
-            {step === "tracking" ? "Payment request" : "Request payment"}
+            {step === "tracking" ? tc("paymentRequest") : tc("requestPayment")}
           </h2>
           <button
             type="button"
             onClick={close}
             className="text-on-surface-variant hover:text-on-surface text-sm"
-            aria-label="Close"
+            aria-label={t("close")}
           >
-            Close
+            {t("close")}
           </button>
         </div>
 
@@ -202,6 +206,7 @@ function FormStep({
   onDescription: (v: string) => void;
   onContinue: () => void;
 }) {
+  const t = useTranslations("payments.collections.dialog");
   return (
     <form
       className="flex flex-col gap-4"
@@ -212,7 +217,7 @@ function FormStep({
     >
       <div className="flex flex-col gap-1.5">
         <label htmlFor="collection-phone" className="text-on-surface text-sm font-medium">
-          Customer phone number
+          {t("phone")}
         </label>
         <input
           id="collection-phone"
@@ -226,13 +231,13 @@ function FormStep({
           className="border-outline bg-surface text-on-surface focus:border-primary rounded-lg border px-3 py-2 text-sm outline-none"
         />
         <p className="text-on-surface-variant text-xs">
-          Accepts 07…, +255… or 255… formats.
+          {t("phoneHint")}
         </p>
       </div>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="collection-amount" className="text-on-surface text-sm font-medium">
-          Amount (TZS)
+          {t("amount")}
         </label>
         <input
           id="collection-amount"
@@ -248,7 +253,7 @@ function FormStep({
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="collection-description" className="text-on-surface text-sm font-medium">
-          Description <span className="text-on-surface-variant">(optional)</span>
+          {t("description")} <span className="text-on-surface-variant">{t("optional")}</span>
         </label>
         <input
           id="collection-description"
@@ -256,7 +261,7 @@ function FormStep({
           type="text"
           value={description}
           onChange={(e) => onDescription(e.target.value)}
-          placeholder="What is this payment for?"
+          placeholder={t("descriptionPlaceholder")}
           className="border-outline bg-surface text-on-surface focus:border-primary rounded-lg border px-3 py-2 text-sm outline-none"
         />
       </div>
@@ -276,7 +281,7 @@ function FormStep({
         type="submit"
         className="bg-primary text-on-primary rounded-lg px-4 py-2.5 text-sm font-semibold"
       >
-        Continue
+        {t("continue")}
       </button>
     </form>
   );
@@ -295,16 +300,18 @@ function ConfirmStep({
   onBack: () => void;
   onConfirm: () => void;
 }) {
+  const t = useTranslations("payments.collections.dialog");
   return (
     <div className="flex flex-col gap-4">
       <p className="text-on-surface text-sm">
-        An STK payment request for{" "}
-        <strong className="font-semibold">{formatMoney(amount) ?? `TZS ${amount}`}</strong> will
-        be sent to <strong className="font-semibold">{phone}</strong>.
+        {t.rich("confirmSend", {
+          amount: formatMoney(amount) ?? `TZS ${amount}`,
+          phone,
+          b: (chunks) => <strong className="font-semibold">{chunks}</strong>,
+        })}
       </p>
       <p className="text-on-surface-variant text-sm">
-        The customer approves it on their phone. Only send this once — sending again would ask
-        the customer to pay twice.
+        {t("confirmWarning")}
       </p>
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -314,7 +321,7 @@ function ConfirmStep({
           disabled={busy}
           className="border-outline text-on-surface rounded-lg border px-4 py-2.5 text-sm font-medium disabled:opacity-50"
         >
-          Back
+          {t("back")}
         </button>
         <button
           type="button"
@@ -322,7 +329,7 @@ function ConfirmStep({
           disabled={busy}
           className="bg-primary text-on-primary rounded-lg px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
         >
-          {busy ? "Sending…" : "Send payment request"}
+          {busy ? t("sending") : t("send")}
         </button>
       </div>
     </div>
@@ -336,6 +343,8 @@ function TrackingStep({
   transaction: TransactionRead;
   onClose: () => void;
 }) {
+  const statusText = useCollectionStatusText();
+  const t = useTranslations("payments.collections.dialog");
   const live = useCollectionPolling(transaction);
   const presentation = presentCollectionStatus(live.status);
 
@@ -348,20 +357,20 @@ function TrackingStep({
         <CollectionStatusBadge status={live.status} />
       </div>
 
-      <p className="text-on-surface-variant text-sm">{presentation.message}</p>
+      <p className="text-on-surface-variant text-sm">{statusText(live.status).message}</p>
 
       <dl className="flex flex-col gap-2 text-sm">
         <div className="flex justify-between gap-4">
-          <dt className="text-on-surface-variant">Customer</dt>
+          <dt className="text-on-surface-variant">{t("customer")}</dt>
           <dd className="text-on-surface font-mono">{live.payer_phone_masked ?? "—"}</dd>
         </div>
         <div className="flex justify-between gap-4">
-          <dt className="text-on-surface-variant">Infinity Billing Order ID</dt>
+          <dt className="text-on-surface-variant">{t("orderId")}</dt>
           <dd className="text-on-surface break-all font-mono text-xs">{live.reference}</dd>
         </div>
         {presentation.isPaid && live.provider_reference && (
           <div className="flex justify-between gap-4">
-            <dt className="text-on-surface-variant">Mobile Money Reference</dt>
+            <dt className="text-on-surface-variant">{t("mobileMoneyRef")}</dt>
             <dd className="text-on-surface font-mono text-xs">{live.provider_reference}</dd>
           </div>
         )}
@@ -372,7 +381,7 @@ function TrackingStep({
         onClick={onClose}
         className="bg-primary text-on-primary rounded-lg px-4 py-2.5 text-sm font-semibold"
       >
-        Done
+        {t("done")}
       </button>
     </div>
   );

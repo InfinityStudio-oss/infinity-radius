@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import { Receipt } from "lucide-react";
 import {
@@ -26,6 +27,7 @@ import { NewCollectionDialog } from "@/components/dashboard/collections/new-coll
 const PAGE_SIZE = 20;
 
 export default function CollectionsPage() {
+  const t = useTranslations("payments.collections");
   const [page, setPage] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selected, setSelected] = useState<TransactionRead | null>(null);
@@ -54,37 +56,37 @@ export default function CollectionsPage() {
   const columns: DataTableColumn<TransactionRead & { id: string }>[] = [
     {
       key: "created_at",
-      header: "Created",
+      header: t("created"),
       render: (row) => (
         <span className="whitespace-nowrap">{formatDateTimeShort(row.created_at)}</span>
       ),
     },
     {
       key: "amount",
-      header: "Amount",
+      header: t("amount"),
       align: "right",
       render: (row) => <MoneyDisplay amount={row.amount} currency={row.currency} />,
     },
     {
       key: "payer_phone_masked",
-      header: "Customer",
+      header: t("customer"),
       render: (row) => <span className="font-mono text-xs">{orDash(row.payer_phone_masked)}</span>,
     },
     {
       key: "status",
-      header: "Status",
+      header: t("status"),
       render: (row) => <CollectionStatusBadge status={row.status} />,
     },
     {
       key: "reference",
-      header: "Order ID",
+      header: t("orderId"),
       render: (row) => (
         <span className="font-mono text-xs break-all">{row.reference}</span>
       ),
     },
     {
       key: "provider_reference",
-      header: "Mobile Money Ref",
+      header: t("mobileMoneyRef"),
       render: (row) => (
         <span className="font-mono text-xs">{orDash(row.provider_reference)}</span>
       ),
@@ -99,7 +101,7 @@ export default function CollectionsPage() {
           onClick={() => setSelected(row)}
           className="text-primary text-sm font-medium hover:underline"
         >
-          View
+          {t("view")}
         </button>
       ),
     },
@@ -108,9 +110,9 @@ export default function CollectionsPage() {
   if (list.state === "error") {
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader title="Collections" description={DESCRIPTION} />
+        <PageHeader title={t("title")} description={t("description")} />
         <ErrorState
-          title="Unable to load collections"
+          title={t("loadError")}
           description={list.error?.message}
           onRetry={list.refetch}
         />
@@ -124,15 +126,15 @@ export default function CollectionsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Collections"
-        description={DESCRIPTION}
+        title={t("title")}
+        description={t("description")}
         actions={
           <button
             type="button"
             onClick={() => setDialogOpen(true)}
             className="bg-primary text-on-primary rounded-lg px-4 py-2 text-sm font-semibold"
           >
-            Request payment
+            {t("requestPayment")}
           </button>
         }
       />
@@ -145,22 +147,22 @@ export default function CollectionsPage() {
       ) : (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <DashboardMetricCard
-            label="Total requests"
+            label={t("totalRequests")}
             value={totals?.total}
             status={totals ? "ok" : "unavailable"}
           />
           <DashboardMetricCard
-            label="Completed"
+            label={t("completed")}
             value={totals?.completed}
             status={totals ? "ok" : "unavailable"}
           />
           <DashboardMetricCard
-            label="In progress"
+            label={t("inProgress")}
             value={totals?.in_progress}
             status={totals ? "ok" : "unavailable"}
           />
           <DashboardMetricCard
-            label="Needs review"
+            label={t("needsReview")}
             value={totals?.requires_attention}
             status={totals ? "ok" : "unavailable"}
           />
@@ -173,16 +175,16 @@ export default function CollectionsPage() {
         state={tableState}
         emptyState={{
           icon: <Receipt size={28} />,
-          title: "No payments yet",
+          title: t("empty"),
           description:
-            "Payment requests you send to customers will appear here, with their live status.",
+            t("emptyBody"),
         }}
       />
 
       {meta && meta.total_pages > 1 && (
         <nav
           className="flex items-center justify-between gap-4"
-          aria-label="Collections pagination"
+          aria-label={t("pagination")}
         >
           <button
             type="button"
@@ -190,7 +192,7 @@ export default function CollectionsPage() {
             disabled={page <= 1}
             className="border-outline text-on-surface rounded-lg border px-3 py-1.5 text-sm disabled:opacity-40"
           >
-            Previous
+            {t("previous")}
           </button>
           <span className="text-on-surface-variant text-sm">
             Page {meta.page} of {meta.total_pages}
@@ -201,7 +203,7 @@ export default function CollectionsPage() {
             disabled={page >= meta.total_pages}
             className="border-outline text-on-surface rounded-lg border px-3 py-1.5 text-sm disabled:opacity-40"
           >
-            Next
+            {t("next")}
           </button>
         </nav>
       )}
@@ -216,5 +218,3 @@ export default function CollectionsPage() {
   );
 }
 
-const DESCRIPTION =
-  "Request mobile-money payments from customers and track each request's status.";

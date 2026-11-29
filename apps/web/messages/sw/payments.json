@@ -52,5 +52,130 @@
     "available": "Inapatikana",
     "settledDirectly": "Malipo ya moja kwa moja",
     "pausedShort": "Imesitishwa kwa muda"
+  },
+  "collections": {
+    "title": "Makusanyo",
+    "description": "Omba malipo ya pesa kwa simu kutoka kwa wateja na ufuatilie hali ya kila ombi.",
+    "loadError": "Imeshindikana kupakia makusanyo",
+    "requestPayment": "Omba malipo",
+    "paymentRequest": "Ombi la malipo",
+    "totalRequests": "Jumla ya maombi",
+    "completed": "Yaliyokamilika",
+    "inProgress": "Yanaendelea",
+    "needsReview": "Yanahitaji ukaguzi",
+    "empty": "Bado hakuna malipo",
+    "emptyBody": "Maombi ya malipo unayotuma kwa wateja yataonekana hapa pamoja na hali yake.",
+    "pagination": "Kurasa za makusanyo",
+    "previous": "Iliyotangulia",
+    "next": "Inayofuata",
+    "view": "Angalia",
+    "created": "Liliundwa",
+    "amount": "Kiasi",
+    "customer": "Mteja",
+    "status": "Hali",
+    "orderId": "Namba ya Oda",
+    "mobileMoneyRef": "Kumbukumbu ya Pesa kwa Simu",
+    "dialog": {
+      "unavailable": "Maombi ya makusanyo hayapatikani kwa muda. Tafadhali jaribu tena baadaye au wasiliana na huduma kwa wateja.",
+      "createFailed": "Imeshindikana kuunda ombi la malipo. Tafadhali jaribu tena au wasiliana na huduma kwa wateja.",
+      "close": "Funga",
+      "phone": "Namba ya simu ya mteja",
+      "phoneHint": "Inakubali muundo wa 07…, +255… au 255….",
+      "amount": "Kiasi (TZS)",
+      "description": "Maelezo",
+      "optional": "(si lazima)",
+      "descriptionPlaceholder": "Malipo haya ni ya nini?",
+      "continue": "Endelea",
+      "confirmSend": "Ombi la malipo (STK) la <b>{amount}</b> litatumwa kwa <b>{phone}</b>.",
+      "confirmWarning": "Mteja ataidhinisha kwenye simu yake. Tuma mara moja tu — kutuma tena kutamtaka mteja alipe mara mbili.",
+      "back": "Rudi",
+      "send": "Tuma ombi la malipo",
+      "sending": "Inatuma…",
+      "customer": "Mteja",
+      "orderId": "Namba ya Oda ya Infinity Billing",
+      "mobileMoneyRef": "Kumbukumbu ya Pesa kwa Simu",
+      "done": "Imekamilika"
+    },
+    "drawer": {
+      "transactionId": "Namba ya Muamala",
+      "title": "Maelezo ya malipo",
+      "close": "Funga",
+      "payment": "Malipo",
+      "customer": "Mteja",
+      "channel": "Njia",
+      "currency": "Sarafu",
+      "providerStatus": "Hali kwa mtoa huduma",
+      "references": "Kumbukumbu",
+      "orderId": "Namba ya Oda ya Infinity Billing",
+      "localRequestId": "Namba ya Ombi",
+      "orderIdHint": "Imetolewa na Infinity Billing kwa ombi la malipo.",
+      "mobileMoneyRef": "Kumbukumbu ya Pesa kwa Simu",
+      "mobileMoneyRefHint": "Risiti ya njia ya malipo yenyewe, inapatikana malipo yakikamilika.",
+      "internalId": "Namba ya Ndani",
+      "timeline": "Mfuatano",
+      "created": "Liliundwa",
+      "requestSent": "Ombi lilitumwa",
+      "completed": "Lilikamilika",
+      "ended": "Liliisha",
+      "lastUpdated": "Lilisasishwa mwisho"
+    },
+    "statusUi": {
+      "CREATED": {
+        "label": "Limeundwa",
+        "message": "Ombi la malipo limeundwa."
+      },
+      "STK_SENT": {
+        "label": "Limetumwa kwa simu",
+        "message": "Ombi la malipo limetumwa kwa simu ya mteja."
+      },
+      "PENDING": {
+        "label": "Inasubiri",
+        "message": "Tunasubiri mtoa huduma wa pesa kwa simu athibitishe malipo."
+      },
+      "INPROGRESS": {
+        "label": "Inashughulikiwa",
+        "message": "Malipo yanashughulikiwa na mtoa huduma wa pesa kwa simu."
+      },
+      "REQUIRES_REVIEW": {
+        "label": "Inahakikiwa",
+        "message": "Uthibitisho wa mtoa huduma unachukua muda zaidi ya kawaida. Infinity Billing bado inahakiki malipo haya kiotomatiki."
+      },
+      "COMPLETED": {
+        "label": "Imekamilika",
+        "message": "Malipo yamekamilika kwa mafanikio."
+      },
+      "CANCELLED": {
+        "label": "Imeghairiwa",
+        "message": "Ombi la malipo limeghairiwa."
+      },
+      "USERCANCELLED": {
+        "label": "Mteja ameghairi",
+        "message": "Mteja ameghairi malipo."
+      },
+      "REJECTED": {
+        "label": "Imekataliwa",
+        "message": "Malipo yamekataliwa."
+      },
+      "DECLINED": {
+        "label": "Imekataliwa",
+        "message": "Malipo yamekataliwa."
+      },
+      "FAILED": {
+        "label": "Imeshindikana",
+        "message": "Malipo yameshindikana."
+      },
+      "EXPIRED": {
+        "label": "Muda umeisha",
+        "message": "Muda wa ombi la malipo umeisha."
+      },
+      "AMBIGUOUS": {
+        "label": "Inahakikiwa",
+        "message": "Infinity Billing imepokea jibu lisilotarajiwa kutoka kwa mtoa huduma. Malipo yanahakikiwa kiotomatiki. Usitume ombi lingine."
+      },
+      "UNKNOWN": {
+        "label": "Inahitaji ukaguzi",
+        "message": "Malipo haya yako katika hali ambayo Infinity Billing bado inahakiki. Usitume ombi lingine."
+      }
+    }
   }
 }

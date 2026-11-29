@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { renderWithProviders } from "@/test/render";
 import type { TransactionRead } from "@/lib/api-types";
 import { CollectionDetailDrawer } from "./collection-detail-drawer";
 import { CollectionStatusBadge } from "./collection-status-badge";
@@ -31,14 +32,14 @@ function transaction(overrides: Partial<TransactionRead> = {}): TransactionRead 
 
 describe("CollectionDetailDrawer", () => {
   it("renders nothing without a transaction", () => {
-    const { container } = render(
+    const { container } = renderWithProviders(
       <CollectionDetailDrawer transaction={null} onClose={() => {}} />,
     );
     expect(container).toBeEmptyDOMElement();
   });
 
   it("labels the four identifiers distinctly so they cannot be confused", () => {
-    render(
+    renderWithProviders(
       <CollectionDetailDrawer
         transaction={transaction({ status: "COMPLETED", provider_reference: "DIK1X2R6BW" })}
         onClose={() => {}}
@@ -60,13 +61,13 @@ describe("CollectionDetailDrawer", () => {
   });
 
   it("renders an em dash for a provider reference that does not exist yet", () => {
-    render(<CollectionDetailDrawer transaction={transaction()} onClose={() => {}} />);
+    renderWithProviders(<CollectionDetailDrawer transaction={transaction()} onClose={() => {}} />);
     const row = screen.getByText("Mobile Money Reference").parentElement;
     expect(row).toHaveTextContent("—");
   });
 
   it("shows the amount with its currency", () => {
-    render(<CollectionDetailDrawer transaction={transaction()} onClose={() => {}} />);
+    renderWithProviders(<CollectionDetailDrawer transaction={transaction()} onClose={() => {}} />);
     expect(screen.getByText(/TZS\s*1,000/)).toBeInTheDocument();
   });
 
@@ -85,14 +86,14 @@ describe("CollectionDetailDrawer", () => {
     ["REQUIRES_REVIEW", /taking longer than usual/i],
     ["AMBIGUOUS", /unexpected provider response/i],
   ])("renders the %s status message", (status, expected) => {
-    render(
+    renderWithProviders(
       <CollectionDetailDrawer transaction={transaction({ status })} onClose={() => {}} />,
     );
     expect(screen.getByText(expected)).toBeInTheDocument();
   });
 
   it("renders an unknown status safely without claiming success", () => {
-    render(
+    renderWithProviders(
       <CollectionDetailDrawer
         transaction={transaction({ status: "SOME_FUTURE_STATUS" })}
         onClose={() => {}}
@@ -104,7 +105,7 @@ describe("CollectionDetailDrawer", () => {
   });
 
   it("shows completion and failure timestamps only when present", () => {
-    render(
+    renderWithProviders(
       <CollectionDetailDrawer
         transaction={transaction({ status: "COMPLETED", completed_at: "2026-09-20T05:10:00Z" })}
         onClose={() => {}}
@@ -118,7 +119,7 @@ describe("CollectionDetailDrawer", () => {
   });
 
   it("never renders the raw payer phone, only the masked form", () => {
-    const { container } = render(
+    const { container } = renderWithProviders(
       <CollectionDetailDrawer transaction={transaction()} onClose={() => {}} />,
     );
     expect(screen.getByText("2557*****101")).toBeInTheDocument();
@@ -142,17 +143,17 @@ describe("CollectionStatusBadge", () => {
     ["EXPIRED", "Expired"],
     ["CREATED", "Created"],
   ])("renders %s as %s", (status, label) => {
-    render(<CollectionStatusBadge status={status} />);
+    renderWithProviders(<CollectionStatusBadge status={status} />);
     expect(screen.getByText(label)).toBeInTheDocument();
   });
 
   it("renders an unknown status as a neutral needs-review badge", () => {
-    render(<CollectionStatusBadge status="WHAT_IS_THIS" />);
+    renderWithProviders(<CollectionStatusBadge status="WHAT_IS_THIS" />);
     expect(screen.getByText("Needs review")).toBeInTheDocument();
   });
 
   it("does not throw on a null status", () => {
-    render(<CollectionStatusBadge status={null} />);
+    renderWithProviders(<CollectionStatusBadge status={null} />);
     expect(screen.getByText("Needs review")).toBeInTheDocument();
   });
 });

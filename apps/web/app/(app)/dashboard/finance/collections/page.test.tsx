@@ -1,5 +1,6 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithProviders } from "@/test/render";
 import { ApiClientError } from "@/lib/api-client";
 import type { TransactionRead } from "@/lib/api-types";
 
@@ -71,7 +72,7 @@ describe("CollectionsPage", () => {
       list: { state: "loading" },
       summary: { state: "loading" },
     });
-    render(<CollectionsPage />);
+    renderWithProviders(<CollectionsPage />);
 
     const paths = queryMock.mock.calls.map(([p]) => p as string);
     const listPath = paths.find((p) => p.startsWith("/api/v1/collections?"));
@@ -92,7 +93,7 @@ describe("CollectionsPage", () => {
 
   it("shows a loading state before data arrives", () => {
     mockQueries({ list: { state: "loading" }, summary: { state: "loading" } });
-    render(<CollectionsPage />);
+    renderWithProviders(<CollectionsPage />);
     expect(screen.getByText("Collections")).toBeInTheDocument();
     expect(screen.queryByText(/no payments yet/i)).not.toBeInTheDocument();
   });
@@ -105,7 +106,7 @@ describe("CollectionsPage", () => {
       },
       summary: { state: "success", data: summaryData },
     });
-    render(<CollectionsPage />);
+    renderWithProviders(<CollectionsPage />);
     expect(screen.getByText(/no payments yet/i)).toBeInTheDocument();
   });
 
@@ -121,7 +122,7 @@ describe("CollectionsPage", () => {
       },
       summary: { state: "success", data: summaryData },
     });
-    render(<CollectionsPage />);
+    renderWithProviders(<CollectionsPage />);
 
     // Scoped to the table: "Completed" is also a summary-card label.
     const table = within(screen.getByRole("table"));
@@ -136,7 +137,7 @@ describe("CollectionsPage", () => {
       list: { state: "error", error: new ApiClientError("Request failed with 500", 500) },
       summary: { state: "error" },
     });
-    render(<CollectionsPage />);
+    renderWithProviders(<CollectionsPage />);
     expect(screen.getByText(/unable to load collections/i)).toBeInTheDocument();
   });
 
@@ -153,7 +154,7 @@ describe("CollectionsPage", () => {
       },
       summary: { state: "success", data: summaryData },
     });
-    render(<CollectionsPage />);
+    renderWithProviders(<CollectionsPage />);
 
     expect(screen.getByText("Total requests")).toBeInTheDocument();
     // 3 total, despite a single row being rendered.
@@ -168,7 +169,7 @@ describe("CollectionsPage", () => {
       },
       summary: { state: "success", data: null },
     });
-    render(<CollectionsPage />);
+    renderWithProviders(<CollectionsPage />);
     await waitFor(() => expect(screen.getByText("Total requests")).toBeInTheDocument());
     // A failed summary must not be rendered as a confident "0".
     expect(screen.queryByText(/^0$/)).not.toBeInTheDocument();
@@ -186,7 +187,7 @@ describe("CollectionsPage", () => {
       },
       summary: { state: "success", data: summaryData },
     });
-    render(<CollectionsPage />);
+    renderWithProviders(<CollectionsPage />);
     // Scoped: "Needs review" is also a summary-card label.
     expect(within(screen.getByRole("table")).getByText("Needs review")).toBeInTheDocument();
   });
@@ -203,7 +204,7 @@ describe("CollectionsPage", () => {
       },
       summary: { state: "success", data: summaryData },
     });
-    render(<CollectionsPage />);
+    renderWithProviders(<CollectionsPage />);
     expect(screen.queryByRole("navigation", { name: /pagination/i })).not.toBeInTheDocument();
   });
 
@@ -219,7 +220,7 @@ describe("CollectionsPage", () => {
       },
       summary: { state: "success", data: summaryData },
     });
-    render(<CollectionsPage />);
+    renderWithProviders(<CollectionsPage />);
     expect(screen.getByRole("navigation", { name: /pagination/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /previous/i })).toBeDisabled();
   });

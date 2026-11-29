@@ -2,6 +2,7 @@
 
 import { StatusBadge } from "@infinity-radius/ui";
 import { presentCollectionStatus } from "@/lib/collections/status";
+import { useCollectionStatusText } from "@/lib/collections/use-collection-status-text";
 
 export interface CollectionStatusBadgeProps {
   status: string | null | undefined;
@@ -14,10 +15,11 @@ export interface CollectionStatusBadgeProps {
  */
 export function CollectionStatusBadge({ status, pulse }: CollectionStatusBadgeProps) {
   const presentation = presentCollectionStatus(status);
+  const statusText = useCollectionStatusText();
   return (
     <StatusBadge
       variant={presentation.variant}
-      label={presentation.label}
+      label={statusText(status).label}
       pulse={pulse ?? presentation.isPolling}
     />
   );
