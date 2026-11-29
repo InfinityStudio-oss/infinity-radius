@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Receipt } from "lucide-react";
 import { DataTable, MoneyDisplay, PageHeader, StatusBadge } from "@infinity-radius/ui";
 import type { DataTableColumn } from "@infinity-radius/ui";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
 import { COLLECTION_STATUSES, presentCollectionStatus } from "@/lib/collections/status";
 import { formatDateTime } from "@/lib/payment-gateways";
+import { useStatusLabel } from "@/lib/use-status-label";
 
 /**
  * Every customer payment, from BOTH sources — the tenant's unified
@@ -46,71 +48,69 @@ interface PaymentsResponse {
 
 const PROVIDER_LABEL: Record<string, string> = { SELCOM_COLLECTION: "Infinity Billing Gateway" };
 
-/** Which business flow created the row — not which provider settled it. */
-function sourceLabel(value: string | null): string {
-  switch (value) {
-    case "CAPTIVE_PORTAL":
-      return "Captive Portal";
-    case "COLLECTION":
-      return "Collection";
-    default:
-      // Rows predating the discriminator: shown honestly as unknown.
-      return "—";
-  }
-}
-
-function providerLabel(value: string | null): string {
-  if (!value) return "—";
-  return PROVIDER_LABEL[value] ?? value;
-}
-
-/** Access state, kept separate from payment state on purpose. */
-function accessLabel(row: PaymentRow): string {
-  if (!row.activation_status) {
-    // Only captive-portal purchases grant access; a manual Collection has
-    // nothing to activate, so blank is correct rather than "pending".
-    return row.transaction_type === "CAPTIVE_PORTAL" ? "Not started" : "—";
-  }
-  const labels: Record<string, string> = {
-    ACTIVE: "Active",
-    ACTIVATING: "Activating",
-    PENDING: "Not started",
-    FAILED: "Failed",
-    REQUIRES_REVIEW: "Needs review",
-  };
-  return labels[row.activation_status] ?? row.activation_status;
+/** Display helpers bound to the active language. */
+function usePaymentLabels() {
+  const t = useTranslations("payments");
+  const status = useStatusLabel();
+  return useMemo(
+    () => ({
+      source: (value: string | null) => (value && t.has(`types.${value}`) ? t(`types.${value}`) : "—"),
+      provider: (value: string | null) => (!value ? "—" : (PROVIDER_LABEL[value] ?? value)),
+      // Only captive-portal purchases grant access; a manual Collection has
+      // nothing to activate, so blank is correct rather than "pending".
+      access: (row: PaymentRow) =>
+        row.activation_status
+          ? status("access", row.activation_status)
+          : row.transaction_type === "CAPTIVE_PORTAL"
+            ? status("access", "NOT_STARTED")
+            : "—",
+      status: (value: string) => status("collection", value),
+    }),
+    [t, status],
+  );
 }
 
 function StatusCell({ status }: { status: string }) {
-  const p = presentCollectionStatus(status);
-  return <StatusBadge variant={p.variant} label={p.label} />;
+  const labels = usePaymentLabels();
+  return <StatusBadge variant={presentCollectionStatus(status).variant} label={labels.status(status)} />;
 }
 
 const FIELD =
   "border-outline bg-surface text-on-surface rounded-lg border px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/40";
 
-const COLUMNS: DataTableColumn<PaymentRow>[] = [
-  { key: "reference", header: "Transaction", render: (r) => <span className="font-mono text-xs">{r.reference}</span> },
-  { key: "payer_phone_masked", header: "Customer", render: (r) => r.payer_phone_masked ?? "—" },
-  { key: "amount", header: "Amount", align: "right", render: (r) => <MoneyDisplay amount={r.amount} /> },
-  { key: "payment_provider", header: "Provider", render: (r) => <span className="text-xs">{providerLabel(r.payment_provider)}</span> },
-  { key: "transaction_type", header: "Type", render: (r) => <span className="text-xs">{sourceLabel(r.transaction_type)}</span> },
-  { key: "status", header: "Status", render: (r) => <StatusCell status={r.status} /> },
-  { key: "activation_status", header: "Access", render: (r) => <span className="text-xs">{accessLabel(r)}</span> },
-  {
-    key: "provider_reference",
-    header: "Provider Ref",
-    render: (r) => <span className="font-mono text-xs">{r.provider_reference || "—"}</span>,
-  },
-  { key: "created_at", header: "Created", render: (r) => <span className="text-xs">{formatDateTime(r.created_at)}</span> },
-  {
-    key: "completed_at",
-    header: "Completed",
-    render: (r) => <span className="text-xs">{r.completed_at ? formatDateTime(r.completed_at) : "—"}</span>,
-  },
-];
+function usePaymentColumns(): DataTableColumn<PaymentRow>[] {
+  const t = useTranslations("payments.columns");
+  const labels = usePaymentLabels();
+  return useMemo(
+    () => [
+      { key: "reference", header: t("transaction"), render: (r) => <span className="font-mono text-xs">{r.reference}</span> },
+      { key: "payer_phone_masked", header: t("customer"), render: (r) => r.payer_phone_masked ?? "—" },
+      { key: "amount", header: t("amount"), align: "right", render: (r) => <MoneyDisplay amount={r.amount} /> },
+      { key: "payment_provider", header: t("provider"), render: (r) => <span className="text-xs">{labels.provider(r.payment_provider)}</span> },
+      { key: "transaction_type", header: t("type"), render: (r) => <span className="text-xs">{labels.source(r.transaction_type)}</span> },
+      { key: "status", header: t("status"), render: (r) => <StatusCell status={r.status} /> },
+      { key: "activation_status", header: t("access"), render: (r) => <span className="text-xs">{labels.access(r)}</span> },
+      {
+        key: "provider_reference",
+        header: t("providerRef"),
+        render: (r) => <span className="font-mono text-xs">{r.provider_reference || "—"}</span>,
+      },
+      { key: "created_at", header: t("created"), render: (r) => <span className="text-xs">{formatDateTime(r.created_at)}</span> },
+      {
+        key: "completed_at",
+        header: t("completed"),
+        render: (r) => <span className="text-xs">{r.completed_at ? formatDateTime(r.completed_at) : "—"}</span>,
+      },
+    ],
+    [t, labels],
+  );
+}
 
 export default function PaymentsPage() {
+  const t = useTranslations("payments");
+  const labels = usePaymentLabels();
+  const status = useStatusLabel();
+  const columns = usePaymentColumns();
   const [filters, setFilters] = useState({
     search: "",
     status: "",
@@ -145,51 +145,51 @@ export default function PaymentsPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        title="Payments"
-        description="Every customer payment across your gateways — staff-requested Collections and captive portal purchases."
+        title={t("title")}
+        description={t("description")}
       />
 
       <form
         role="search"
-        aria-label="Filter payments"
+        aria-label={t("filters.label")}
         className="bg-surface-container-low border-outline-variant/60 grid grid-cols-2 gap-2 rounded-2xl border p-3 md:grid-cols-4 xl:grid-cols-9"
         onSubmit={(e) => e.preventDefault()}
       >
         <label className="col-span-2 flex flex-col gap-1 text-xs md:col-span-2">
-          <span className="text-on-surface-variant">Search reference</span>
+          <span className="text-on-surface-variant">{t("filters.search")}</span>
           <input className={FIELD} value={filters.search} onChange={(e) => update("search", e.target.value)} />
         </label>
         <label className="flex flex-col gap-1 text-xs">
-          <span className="text-on-surface-variant">Status</span>
+          <span className="text-on-surface-variant">{t("filters.status")}</span>
           <select className={FIELD} value={filters.status} onChange={(e) => update("status", e.target.value)}>
-            <option value="">All</option>
+            <option value="">{t("filters.all")}</option>
             {COLLECTION_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {presentCollectionStatus(s).label}
+                {status("collection", s)}
               </option>
             ))}
           </select>
         </label>
         <label className="flex flex-col gap-1 text-xs">
-          <span className="text-on-surface-variant">Type</span>
+          <span className="text-on-surface-variant">{t("filters.type")}</span>
           <select
             className={FIELD}
             value={filters.transaction_type}
             onChange={(e) => update("transaction_type", e.target.value)}
           >
-            <option value="">All</option>
-            <option value="COLLECTION">Collection</option>
-            <option value="CAPTIVE_PORTAL">Captive Portal</option>
+            <option value="">{t("filters.all")}</option>
+            <option value="COLLECTION">{t("types.COLLECTION")}</option>
+            <option value="CAPTIVE_PORTAL">{t("types.CAPTIVE_PORTAL")}</option>
           </select>
         </label>
         <label className="flex flex-col gap-1 text-xs">
-          <span className="text-on-surface-variant">Provider</span>
+          <span className="text-on-surface-variant">{t("filters.provider")}</span>
           <select
             className={FIELD}
             value={filters.payment_provider}
             onChange={(e) => update("payment_provider", e.target.value)}
           >
-            <option value="">All</option>
+            <option value="">{t("filters.all")}</option>
             {Object.entries(PROVIDER_LABEL).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -198,15 +198,15 @@ export default function PaymentsPage() {
           </select>
         </label>
         <label className="flex flex-col gap-1 text-xs">
-          <span className="text-on-surface-variant">From</span>
+          <span className="text-on-surface-variant">{t("filters.from")}</span>
           <input type="date" className={FIELD} value={filters.date_from} onChange={(e) => update("date_from", e.target.value)} />
         </label>
         <label className="flex flex-col gap-1 text-xs">
-          <span className="text-on-surface-variant">To</span>
+          <span className="text-on-surface-variant">{t("filters.to")}</span>
           <input type="date" className={FIELD} value={filters.date_to} onChange={(e) => update("date_to", e.target.value)} />
         </label>
         <label className="flex flex-col gap-1 text-xs">
-          <span className="text-on-surface-variant">Min TZS</span>
+          <span className="text-on-surface-variant">{t("filters.minAmount")}</span>
           <input
             inputMode="decimal"
             className={FIELD}
@@ -215,7 +215,7 @@ export default function PaymentsPage() {
           />
         </label>
         <label className="flex flex-col gap-1 text-xs">
-          <span className="text-on-surface-variant">Max TZS</span>
+          <span className="text-on-surface-variant">{t("filters.maxAmount")}</span>
           <input
             inputMode="decimal"
             className={FIELD}
@@ -236,10 +236,10 @@ export default function PaymentsPage() {
               </div>
               <p className="text-on-surface-variant mt-1 font-mono text-xs">{r.reference}</p>
               <p className="text-on-surface-variant mt-1 text-xs">
-                {sourceLabel(r.transaction_type)} · {providerLabel(r.payment_provider)} · {r.payer_phone_masked ?? "—"}
+                {labels.source(r.transaction_type)} · {labels.provider(r.payment_provider)} · {r.payer_phone_masked ?? "—"}
               </p>
               <p className="text-on-surface-variant mt-1 text-xs">
-                {formatDateTime(r.created_at)} · Access: {accessLabel(r)}
+                {formatDateTime(r.created_at)} · {t("accessPrefix", { status: labels.access(r) })}
               </p>
             </li>
           ))}
@@ -247,17 +247,17 @@ export default function PaymentsPage() {
 
       <div className={tableState === "success" ? "hidden md:block" : ""}>
         <DataTable<PaymentRow>
-          columns={COLUMNS}
+          columns={columns}
           rows={rows}
           state={tableState}
           emptyState={{
             icon: <Receipt size={28} />,
-            title: filtered ? "No payments match these filters" : "No payments yet",
+            title: filtered ? t("emptyFiltered") : t("empty"),
             description: filtered
-              ? "Try widening the date or amount range."
-              : "Customer payments will appear here — both payment requests your team sends and packages bought at your hotspots.",
+              ? t("emptyFilteredBody")
+              : t("emptyBody"),
           }}
-          errorState={{ title: "Unable to load payments", description: error?.message, onRetry: refetch }}
+          errorState={{ title: t("loadError"), description: error?.message, onRetry: refetch }}
         />
       </div>
 

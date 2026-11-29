@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithProviders } from "@/test/render";
 
 const fetchMock = vi.fn();
 vi.mock("@/lib/hooks/use-access-token", () => ({ useAccessToken: () => ({ token: "tok", ready: true }) }));
@@ -58,7 +59,7 @@ describe("WithdrawalsPage", () => {
 
   it("explains direct settlement and does not offer a withdrawal the server would refuse", async () => {
     serve("not_enabled");
-    render(<WithdrawalsPage />);
+    renderWithProviders(<WithdrawalsPage />);
 
     expect(await screen.findByText(/managed directly through your payment provider/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /request withdrawal/i })).toBeDisabled();
@@ -66,7 +67,7 @@ describe("WithdrawalsPage", () => {
 
   it("offers withdrawals when available and shows history with destination and status", async () => {
     serve("available");
-    render(<WithdrawalsPage />);
+    renderWithProviders(<WithdrawalsPage />);
 
     expect(await screen.findByText("Awaiting approval")).toBeInTheDocument();
     expect(await screen.findByText("CRDB Main")).toBeInTheDocument();
@@ -76,9 +77,19 @@ describe("WithdrawalsPage", () => {
 
   it("pauses requests while platform payouts are switched off", async () => {
     serve("paused");
-    render(<WithdrawalsPage />);
+    renderWithProviders(<WithdrawalsPage />);
 
     expect(await screen.findByText(/temporarily paused/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /request withdrawal/i })).toBeDisabled();
+  });
+
+  it("renders in Kiswahili with localized statuses and no raw translation keys", async () => {
+    serve("not_enabled");
+    renderWithProviders(<WithdrawalsPage />, { locale: "sw" });
+
+    expect(await screen.findByRole("heading", { name: "Utoaji wa Fedha" })).toBeInTheDocument();
+    expect(await screen.findByText(/moja kwa moja na mtoa huduma wako wa malipo/)).toBeInTheDocument();
+    expect(await screen.findByText("Inasubiri idhini")).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/payments\.(withdrawals|columns)\./);
   });
 });

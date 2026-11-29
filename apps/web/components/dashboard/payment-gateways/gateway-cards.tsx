@@ -13,11 +13,12 @@ import {
   Trash2,
   Webhook,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { StatusBadge } from "@infinity-radius/ui";
+import { useStatusLabel } from "@/lib/use-status-label";
 import {
   CAPABILITY_LABEL,
   GATEWAY_STATUS,
-  WITHDRAWALS_LABEL,
   formatDateTime,
   type InfinityBillingGateway,
   type TenantGateway,
@@ -47,6 +48,8 @@ export function InfinityBillingGatewayCard({
   busy: boolean;
   onMakeDefault: () => void;
 }) {
+  const t = useTranslations("gateways.infinity");
+  const tw = useTranslations("payments.withdrawals");
   return (
     <section aria-labelledby="ib-gateway-title" className={`${CARD} relative overflow-hidden`}>
       <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-cyan-400/10 blur-2xl" />
@@ -59,37 +62,41 @@ export function InfinityBillingGatewayCard({
             <h3 id="ib-gateway-title" className="text-on-surface font-semibold">
               Infinity Billing Gateway
             </h3>
-            <p className="text-on-surface-variant text-xs">Managed by Infinity Billing</p>
+            <p className="text-on-surface-variant text-xs">{t("managed")}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {gateway.is_default && (
             <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/10 px-2.5 py-1 text-xs font-semibold text-cyan-600">
-              <Star size={12} aria-hidden="true" /> Default
+              <Star size={12} aria-hidden="true" /> {t("default")}
             </span>
           )}
           <StatusBadge
             variant={gateway.collections_enabled ? "success" : "warning"}
-            label={gateway.collections_enabled ? "Active" : "Collections paused"}
+            label={gateway.collections_enabled ? t("active") : t("paused")}
           />
         </div>
       </div>
 
       <dl className="divide-outline-variant/40 mt-4 divide-y">
-        <Row label="Collections">{gateway.collections_enabled ? "Enabled" : "Paused by the platform"}</Row>
-        <Row label="Withdrawals">{WITHDRAWALS_LABEL[gateway.withdrawals]}</Row>
+        <Row label={t("collections")}>{gateway.collections_enabled ? t("enabled") : t("pausedByPlatform")}</Row>
+        <Row label={t("withdrawals")}>
+          {gateway.withdrawals === "available"
+            ? tw("available")
+            : gateway.withdrawals === "paused"
+              ? tw("pausedShort")
+              : tw("settledDirectly")}
+        </Row>
       </dl>
 
       <p className="text-on-surface-variant mt-4 text-sm leading-relaxed">
-        Payments are processed through Infinity Billing&apos;s configured payment infrastructure.{" "}
-        {gateway.settlement_mode === "platform_managed_wallet"
-          ? "Eligible funds can be withdrawn according to your account and settlement configuration."
-          : "Funds for your account are settled directly according to your settlement configuration, so withdrawals through Infinity Billing don't apply."}
+        {t("disclosure")}{" "}
+        {gateway.settlement_mode === "platform_managed_wallet" ? t("disclosureWallet") : t("disclosureDirect")}
       </p>
 
       {canManage && !gateway.is_default && (
         <button type="button" onClick={onMakeDefault} disabled={busy} className={`${ACTION} mt-4`}>
-          <Star size={14} aria-hidden="true" /> Use as default
+          <Star size={14} aria-hidden="true" /> {t("useAsDefault")}
         </button>
       )}
     </section>
@@ -135,6 +142,7 @@ export function TenantGatewayCard({
   busyAction: string | null;
   actions: GatewayCardActions;
 }) {
+  const statusLabel = useStatusLabel();
   const status = GATEWAY_STATUS[gateway.status] ?? GATEWAY_STATUS.unverified;
   const hints = gateway.credential_fields.filter((f) => gateway.credential_hints[f.key]);
   const withdrawals = gateway.capabilities.includes("payouts")
@@ -157,7 +165,7 @@ export function TenantGatewayCard({
             </span>
           )}
           {!gateway.is_enabled && <StatusBadge variant="neutral" label="Disabled" />}
-          <StatusBadge variant={status.variant} label={status.label} />
+          <StatusBadge variant={status.variant} label={statusLabel("gateway", gateway.status)} />
         </div>
       </div>
 

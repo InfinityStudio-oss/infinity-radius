@@ -1,18 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { ArrowUpFromLine, Banknote } from "lucide-react";
 import { DataTable, MoneyDisplay, PageHeader, StatusBadge } from "@infinity-radius/ui";
 import type { DataTableColumn } from "@infinity-radius/ui";
 import { WithdrawDialog } from "@/components/dashboard/withdraw-dialog";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
 import { formatDateTime } from "@/lib/payment-gateways";
-import {
-  WITHDRAWAL_AVAILABILITY_MESSAGE,
-  WITHDRAWAL_STATUS_LABEL,
-  WITHDRAWAL_STATUS_VARIANT,
-  useWithdrawalAvailability,
-} from "@/lib/withdrawals";
+import { WITHDRAWAL_STATUS_VARIANT, useWithdrawalAvailability } from "@/lib/withdrawals";
+import { useStatusLabel } from "@/lib/use-status-label";
 
 interface Destination {
   id: string;
@@ -47,6 +44,9 @@ interface WithdrawalRow {
  * the server would refuse.
  */
 export default function WithdrawalsPage() {
+  const t = useTranslations("payments.withdrawals");
+  const tc = useTranslations("payments.columns");
+  const status = useStatusLabel();
   const availability = useWithdrawalAvailability();
   const withdrawals = useApiQuery<{ data: WithdrawalRow[] }>("/api/v1/payouts");
   const destinations = useApiQuery<{ data: Destination[] }>("/api/v1/payouts/destinations");
@@ -56,23 +56,23 @@ export default function WithdrawalsPage() {
   const rows = withdrawals.data?.data ?? [];
 
   const columns: DataTableColumn<WithdrawalRow>[] = [
-    { key: "created_at", header: "Requested", render: (r) => <span className="text-xs">{formatDateTime(r.created_at)}</span> },
-    { key: "amount", header: "Amount", align: "right", render: (r) => <MoneyDisplay amount={r.amount} currency={r.currency} /> },
+    { key: "created_at", header: t("requested"), render: (r) => <span className="text-xs">{formatDateTime(r.created_at)}</span> },
+    { key: "amount", header: tc("amount"), align: "right", render: (r) => <MoneyDisplay amount={r.amount} currency={r.currency} /> },
     {
       key: "provider_charge",
-      header: "Provider fee",
+      header: t("fee"),
       align: "right",
       render: (r) => (r.provider_charge ? <MoneyDisplay amount={r.provider_charge} currency={r.currency} /> : "—"),
     },
-    { key: "destination_id", header: "Destination", render: (r) => destinationLabel.get(r.destination_id) ?? "—" },
+    { key: "destination_id", header: t("destination"), render: (r) => destinationLabel.get(r.destination_id) ?? "—" },
     {
       key: "status",
-      header: "Status",
+      header: tc("status"),
       render: (r) => (
         <div className="flex flex-col gap-0.5">
           <StatusBadge
             variant={WITHDRAWAL_STATUS_VARIANT[r.status] ?? "neutral"}
-            label={WITHDRAWAL_STATUS_LABEL[r.status] ?? r.status}
+            label={status("withdrawal", r.status)}
           />
           {r.failure_reason && <span className="text-on-surface-variant text-[11px]">{r.failure_reason}</span>}
         </div>
@@ -80,17 +80,17 @@ export default function WithdrawalsPage() {
     },
     {
       key: "provider_reference",
-      header: "Provider Ref",
+      header: tc("providerRef"),
       render: (r) => <span className="font-mono text-xs">{r.provider_reference ?? "—"}</span>,
     },
-    { key: "completed_at", header: "Completed", render: (r) => <span className="text-xs">{r.completed_at ? formatDateTime(r.completed_at) : "—"}</span> },
+    { key: "completed_at", header: tc("completed"), render: (r) => <span className="text-xs">{r.completed_at ? formatDateTime(r.completed_at) : "—"}</span> },
   ];
 
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        title="Withdrawals"
-        description="Withdrawals from your Infinity Billing Gateway balance to your bank or mobile money account."
+        title={t("title")}
+        description={t("description")}
         actions={
           <button
             type="button"
@@ -99,14 +99,14 @@ export default function WithdrawalsPage() {
             className="bg-primary text-on-primary flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50"
           >
             <ArrowUpFromLine size={16} aria-hidden="true" />
-            Request withdrawal
+            {t("request")}
           </button>
         }
       />
 
       {availability !== "available" && availability !== "loading" && (
         <p role="status" className="bg-surface-container-low border-outline-variant/60 text-on-surface-variant rounded-xl border px-4 py-3 text-sm">
-          {WITHDRAWAL_AVAILABILITY_MESSAGE[availability]}
+          {t(availability === "not_enabled" ? "notEnabled" : availability)}
         </p>
       )}
 
@@ -124,10 +124,10 @@ export default function WithdrawalsPage() {
         }
         emptyState={{
           icon: <Banknote size={28} />,
-          title: "No withdrawals yet",
-          description: "Withdrawals you request will appear here with their live status.",
+          title: t("empty"),
+          description: t("emptyBody"),
         }}
-        errorState={{ title: "Unable to load withdrawals", description: withdrawals.error?.message, onRetry: withdrawals.refetch }}
+        errorState={{ title: t("loadError"), description: withdrawals.error?.message, onRetry: withdrawals.refetch }}
       />
 
       <WithdrawDialog

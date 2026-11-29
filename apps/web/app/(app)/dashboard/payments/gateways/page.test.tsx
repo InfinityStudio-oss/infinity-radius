@@ -1,6 +1,7 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithProviders } from "@/test/render";
 import type { PaymentGatewaysOverview, ProviderDef, TenantGateway } from "@/lib/payment-gateways";
 
 const fetchMock = vi.fn();
@@ -96,7 +97,7 @@ describe("PaymentGatewaysPage", () => {
 
   it("shows the Infinity Billing Gateway as default with an honest settlement disclosure", async () => {
     serve(overview());
-    render(<PaymentGatewaysPage />);
+    renderWithProviders(<PaymentGatewaysPage />);
 
     const card = await screen.findByRole("region", { name: /infinity billing gateway/i });
     expect(within(card).getByText("Default")).toBeInTheDocument();
@@ -108,7 +109,7 @@ describe("PaymentGatewaysPage", () => {
 
   it("shows only masked hints and the callback URL for a connected gateway", async () => {
     serve(overview({ gateways: [gateway()] }));
-    render(<PaymentGatewaysPage />);
+    renderWithProviders(<PaymentGatewaysPage />);
 
     const card = await screen.findByRole("article", { name: "My FakePay" });
     expect(within(card).getByText("••••7Y3K")).toBeInTheDocument();
@@ -119,7 +120,7 @@ describe("PaymentGatewaysPage", () => {
 
   it("does not offer Set default for a gateway that cannot collect", async () => {
     serve(overview({ gateways: [gateway({ status: "unverified", can_collect: false })] }));
-    render(<PaymentGatewaysPage />);
+    renderWithProviders(<PaymentGatewaysPage />);
 
     const card = await screen.findByRole("article", { name: "My FakePay" });
     expect(within(card).queryByRole("button", { name: /set default/i })).not.toBeInTheDocument();
@@ -128,7 +129,7 @@ describe("PaymentGatewaysPage", () => {
 
   it("lists coming-soon providers without a Connect action", async () => {
     serve(overview());
-    render(<PaymentGatewaysPage />);
+    renderWithProviders(<PaymentGatewaysPage />);
 
     await screen.findByText("Card Gateway");
     const connectButtons = screen.getAllByRole("button", { name: /^connect$/i });
@@ -140,7 +141,7 @@ describe("PaymentGatewaysPage", () => {
     serve(overview());
     mutateMock.mockResolvedValue({ success: true, data: gateway({ status: "unverified" }) });
     const user = userEvent.setup();
-    render(<PaymentGatewaysPage />);
+    renderWithProviders(<PaymentGatewaysPage />);
 
     await user.click(await screen.findByRole("button", { name: /^connect$/i }));
     const dialog = screen.getByRole("dialog", { name: /connect fakepay/i });
@@ -167,7 +168,7 @@ describe("PaymentGatewaysPage", () => {
 
   it("is read-only for staff who cannot manage gateways", async () => {
     serve(overview({ can_manage: false, gateways: [gateway()] }));
-    render(<PaymentGatewaysPage />);
+    renderWithProviders(<PaymentGatewaysPage />);
 
     const card = await screen.findByRole("article", { name: "My FakePay" });
     expect(within(card).queryByRole("button", { name: /test connection/i })).not.toBeInTheDocument();
@@ -182,7 +183,7 @@ describe("PaymentGatewaysPage", () => {
       data: { outcome: "invalid_credentials", message: "Invalid API key", gateway: gateway() },
     });
     const user = userEvent.setup();
-    render(<PaymentGatewaysPage />);
+    renderWithProviders(<PaymentGatewaysPage />);
 
     await user.click(await screen.findByRole("button", { name: /test connection/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent("My FakePay: Invalid API key");

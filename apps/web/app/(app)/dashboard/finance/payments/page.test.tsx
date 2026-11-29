@@ -1,6 +1,7 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithProviders } from "@/test/render";
 
 const fetchMock = vi.fn();
 vi.mock("@/lib/hooks/use-access-token", () => ({ useAccessToken: () => ({ token: "tok", ready: true }) }));
@@ -35,7 +36,7 @@ describe("PaymentsPage", () => {
 
   it("loads real payments from the tenant payments API", async () => {
     fetchMock.mockResolvedValue(respond([ROW]));
-    render(<PaymentsPage />);
+    renderWithProviders(<PaymentsPage />);
 
     expect((await screen.findAllByText("col-abc123")).length).toBeGreaterThan(0);
     expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/v1/payments?page=1&page_size=20");
@@ -47,7 +48,7 @@ describe("PaymentsPage", () => {
   it("sends filters to the API and explains an empty filtered result", async () => {
     fetchMock.mockResolvedValueOnce(respond([ROW])).mockResolvedValue(respond([]));
     const user = userEvent.setup();
-    render(<PaymentsPage />);
+    renderWithProviders(<PaymentsPage />);
     await screen.findAllByText("col-abc123");
 
     await user.selectOptions(screen.getByLabelText("Type"), "COLLECTION");
@@ -58,5 +59,15 @@ describe("PaymentsPage", () => {
       ),
     );
     expect(await screen.findByText("No payments match these filters")).toBeInTheDocument();
+  });
+
+  it("renders in Kiswahili with mapped status and type labels", async () => {
+    fetchMock.mockResolvedValue(respond([ROW]));
+    renderWithProviders(<PaymentsPage />, { locale: "sw" });
+
+    expect(await screen.findByRole("heading", { name: "Malipo" })).toBeInTheDocument();
+    expect((await screen.findAllByText("Imekamilika")).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Hotspot").length).toBeGreaterThan(0);
+    expect(document.body.textContent).not.toMatch(/payments\.(columns|filters|types)\./);
   });
 });

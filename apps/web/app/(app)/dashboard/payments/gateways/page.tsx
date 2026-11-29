@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { CreditCard, Info, Plus } from "lucide-react";
 import { ConfirmationDialog, ErrorState, LoadingSkeleton, PageHeader, StatusBadge } from "@infinity-radius/ui";
 import { ApiClientError, apiMutate } from "@/lib/api-client";
@@ -30,6 +31,7 @@ const NOTICE_STYLE = {
 } as const;
 
 export default function PaymentGatewaysPage() {
+  const t = useTranslations("gateways");
   const { token } = useAccessToken();
   const overview = useApiQuery<Envelope<PaymentGatewaysOverview>>("/api/v1/payment-gateways");
   const providers = useApiQuery<Envelope<ProviderDef[]>>("/api/v1/payment-gateways/providers");
@@ -52,7 +54,7 @@ export default function PaymentGatewaysPage() {
     } catch (err) {
       setNotice({
         tone: "error",
-        text: err instanceof ApiClientError ? err.message : "Something went wrong. Please try again.",
+        text: err instanceof ApiClientError ? err.message : t("notices.genericError"),
       });
     } finally {
       setBusy(null);
@@ -62,7 +64,7 @@ export default function PaymentGatewaysPage() {
   function setDefault(body: { collection_gateway: string; gateway_id?: string }, label: string) {
     return run(body.gateway_id ?? "infinity_billing", "default", () =>
       apiMutate("/api/v1/payment-gateways/default", { accessToken: token, method: "PUT", body }),
-      `${label} is now your default for collecting payments.`,
+      t("notices.defaultSet", { name: label }),
     );
   }
 
@@ -87,7 +89,7 @@ export default function PaymentGatewaysPage() {
   if (overview.state === "loading") {
     return (
       <div className="flex flex-col gap-5">
-        <PageHeader title="Payment Gateways" description="Choose how you collect payments from customers." />
+        <PageHeader title={t("title")} description={t("description")} />
         <LoadingSkeleton className="h-48 w-full rounded-2xl" />
       </div>
     );
@@ -96,10 +98,10 @@ export default function PaymentGatewaysPage() {
   if (overview.state === "error" || !overview.data) {
     return (
       <div className="flex flex-col gap-5">
-        <PageHeader title="Payment Gateways" description="Choose how you collect payments from customers." />
+        <PageHeader title={t("title")} description={t("description")} />
         <ErrorState
-          title="Unable to load payment gateways"
-          description={overview.error?.status === 403 ? "You don't have access to payment settings." : overview.error?.message}
+          title={t("loadError")}
+          description={overview.error?.status === 403 ? t("noAccess") : overview.error?.message}
           onRetry={overview.refetch}
         />
       </div>
@@ -114,8 +116,8 @@ export default function PaymentGatewaysPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Payment Gateways"
-        description="Choose how you collect payments from customers — through the Infinity Billing Gateway or your own payment provider."
+        title={t("title")}
+        description={t("description")}
       />
 
       {notice && (
@@ -127,10 +129,10 @@ export default function PaymentGatewaysPage() {
       {showPrompt && (
         <section aria-labelledby="collect-choice" className="rounded-2xl border border-cyan-500/30 bg-cyan-500/5 p-5">
           <h2 id="collect-choice" className="text-on-surface font-semibold">
-            How would you like to collect payments?
+            {t("choice.title")}
           </h2>
           <p className="text-on-surface-variant mt-1 text-sm">
-            You&apos;re currently collecting through the Infinity Billing Gateway. You can change this at any time.
+            {t("choice.body")}
           </p>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             <button
@@ -139,20 +141,20 @@ export default function PaymentGatewaysPage() {
               onClick={() => setDefault({ collection_gateway: "infinity_billing" }, "Infinity Billing Gateway")}
               disabled={busy !== null}
             >
-              Use Infinity Billing Gateway
+              {t("choice.useInfinity")}
             </button>
             <a
               href="#add-gateway"
               className="border-outline-variant text-on-surface rounded-lg border px-4 py-2 text-center text-sm font-semibold"
             >
-              I have my own payment gateway
+              {t("choice.ownGateway")}
             </a>
             <button
               type="button"
               className="text-on-surface-variant rounded-lg px-4 py-2 text-sm font-semibold"
               onClick={() => setPromptDismissed(true)}
             >
-              Configure later
+              {t("choice.later")}
             </button>
           </div>
         </section>
@@ -167,14 +169,14 @@ export default function PaymentGatewaysPage() {
 
       <section aria-labelledby="my-gateways" className="flex flex-col gap-3">
         <h2 id="my-gateways" className="text-on-surface text-lg font-semibold">
-          My gateways
+          {t("mine.title")}
         </h2>
         {data.gateways.length === 0 ? (
           <div className="border-outline-variant/60 flex flex-col items-center rounded-2xl border border-dashed p-8 text-center">
             <CreditCard size={28} className="text-on-surface-variant" aria-hidden="true" />
-            <p className="text-on-surface mt-3 font-semibold">No payment gateway connected</p>
+            <p className="text-on-surface mt-3 font-semibold">{t("mine.emptyTitle")}</p>
             <p className="text-on-surface-variant mt-1 max-w-md text-sm">
-              Connect your own payment provider, or keep using the Infinity Billing Gateway to collect payments.
+              {t("mine.emptyBody")}
             </p>
           </div>
         ) : (
@@ -198,7 +200,7 @@ export default function PaymentGatewaysPage() {
                         apiMutate(`/api/v1/payment-gateways/${gateway.id}/${gateway.is_enabled ? "disable" : "enable"}`, {
                           accessToken: token,
                         }),
-                      `${gateway.display_name} ${gateway.is_enabled ? "disabled" : "enabled"}.`,
+                      t(gateway.is_enabled ? "notices.disabled" : "notices.enabled", { name: gateway.display_name }),
                     ),
                   onRemove: () => setRemoving(gateway),
                 }}
@@ -212,13 +214,13 @@ export default function PaymentGatewaysPage() {
         <div className="flex items-center gap-2">
           <Plus size={18} className="text-on-surface-variant" aria-hidden="true" />
           <h2 id="add-gateway-title" className="text-on-surface text-lg font-semibold">
-            Add a payment gateway
+            {t("add.title")}
           </h2>
         </div>
         {!data.credential_storage_available && (
           <p className="text-on-surface-variant flex items-start gap-2 text-sm">
             <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-            Connecting your own gateway isn&apos;t available on this platform yet.
+            {t("add.unavailable")}
           </p>
         )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -228,7 +230,7 @@ export default function PaymentGatewaysPage() {
               <div key={provider.key} className="bg-surface-container-low border-outline-variant/60 flex flex-col rounded-2xl border p-4">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="text-on-surface text-sm font-semibold">{provider.name}</h3>
-                  <StatusBadge variant={available ? "success" : "neutral"} label={available ? "Available" : "Coming soon"} />
+                  <StatusBadge variant={available ? "success" : "neutral"} label={available ? t("add.available") : t("add.comingSoon")} />
                 </div>
                 <p className="text-on-surface-variant mt-2 flex-1 text-xs leading-relaxed">{provider.description}</p>
                 {provider.capabilities.length > 0 && (
@@ -243,7 +245,7 @@ export default function PaymentGatewaysPage() {
                     onClick={() => setDialog({ kind: "connect", provider })}
                     className="bg-primary text-on-primary mt-3 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
                   >
-                    Connect
+                    {t("add.connect")}
                   </button>
                 )}
               </div>
@@ -251,7 +253,7 @@ export default function PaymentGatewaysPage() {
           })}
         </div>
         <p className="text-on-surface-variant text-xs">
-          Providers marked “Coming soon” are planned integrations and can&apos;t be connected yet.
+          {t("add.comingSoonNote")}
         </p>
       </section>
 
@@ -261,7 +263,7 @@ export default function PaymentGatewaysPage() {
         onSaved={() => {
           setNotice({
             tone: "info",
-            text: "Credentials saved securely. Use “Test connection” to verify them before taking payments.",
+            text: t("notices.saved"),
           });
           overview.refetch();
         }}
@@ -270,9 +272,9 @@ export default function PaymentGatewaysPage() {
       <ConfirmationDialog
         open={removing !== null}
         onOpenChange={(open) => !open && setRemoving(null)}
-        title={`Remove ${removing?.display_name ?? "gateway"}?`}
-        description="Its stored credentials will be permanently deleted. Payments already recorded are not affected."
-        confirmLabel="Remove gateway"
+        title={t("remove.title", { name: removing?.display_name ?? "" })}
+        description={t("remove.body")}
+        confirmLabel={t("remove.confirm")}
         destructive
         busy={busy !== null}
         onConfirm={() => {
@@ -282,7 +284,7 @@ export default function PaymentGatewaysPage() {
             target.id,
             "remove",
             () => apiMutate(`/api/v1/payment-gateways/${target.id}`, { accessToken: token, method: "DELETE" }),
-            `${target.display_name} removed.`,
+            t("notices.removed", { name: target.display_name }),
           ).then(() => setRemoving(null));
         }}
       />
