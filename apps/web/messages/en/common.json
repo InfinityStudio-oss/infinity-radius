@@ -1,0 +1,20 @@
+{
+  "loading": "Loading…",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "save": "Save",
+  "close": "Close",
+  "previous": "Previous",
+  "next": "Next",
+  "pageOf": "Page {page} of {pages} · {total} total",
+  "noResults": "No results",
+  "nothingMatches": "Nothing matches “{query}”.",
+  "noAccessTitle": "You don't have access to this page",
+  "noAccessBody": "Ask your account owner or an admin if you need access.",
+  "loadErrorTitle": "Unable to load data",
+  "notAvailableTitle": "Not available yet",
+  "never": "Never",
+  "none": "None",
+  "unlimited": "Unlimited",
+  "search": "Search"
+}

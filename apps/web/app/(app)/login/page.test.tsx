@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -20,6 +20,8 @@ vi.mock("@/lib/api-client", async () => {
   return { ...actual, apiFetch: (...args: unknown[]) => apiFetchMock(...args) };
 });
 
+import { ThemeRoot } from "@/components/providers/preferences-provider";
+import { renderWithProviders } from "@/test/render";
 import LoginPage from "./page";
 
 async function signIn(user: ReturnType<typeof userEvent.setup>) {
@@ -39,7 +41,7 @@ describe("LoginPage", () => {
   });
 
   it("renders an accessible sign-in form", () => {
-    render(<LoginPage />);
+    renderWithProviders(<LoginPage />);
     expect(screen.getByRole("heading", { name: /welcome back/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/^email$/i)).toHaveAttribute("type", "email");
     expect(screen.getByLabelText(/^password$/i)).toHaveAttribute("type", "password");
@@ -49,7 +51,7 @@ describe("LoginPage", () => {
 
   it("toggles password visibility", async () => {
     const user = userEvent.setup();
-    render(<LoginPage />);
+    renderWithProviders(<LoginPage />);
     const password = screen.getByLabelText(/^password$/i);
 
     await user.click(screen.getByRole("button", { name: /show password/i }));
@@ -62,7 +64,7 @@ describe("LoginPage", () => {
     signInWithPassword.mockResolvedValue({ data: { session: { access_token: "tok" } }, error: null });
     apiFetchMock.mockResolvedValue({ data: { roles: ["TENANT_OWNER"], tenant_status: "ACTIVE" } });
     const user = userEvent.setup();
-    render(<LoginPage />);
+    renderWithProviders(<LoginPage />);
 
     await signIn(user);
 
@@ -74,7 +76,7 @@ describe("LoginPage", () => {
     signInWithPassword.mockResolvedValue({ data: { session: { access_token: "tok" } }, error: null });
     apiFetchMock.mockResolvedValue({ data: { roles: ["SUPER_ADMIN"], tenant_status: null } });
     const user = userEvent.setup();
-    render(<LoginPage />);
+    renderWithProviders(<LoginPage />);
 
     await signIn(user);
 
@@ -84,7 +86,7 @@ describe("LoginPage", () => {
   it("shows a friendly message for wrong credentials and does not navigate", async () => {
     signInWithPassword.mockResolvedValue({ data: {}, error: { message: "Invalid login credentials" } });
     const user = userEvent.setup();
-    render(<LoginPage />);
+    renderWithProviders(<LoginPage />);
 
     await signIn(user);
 
@@ -96,7 +98,7 @@ describe("LoginPage", () => {
     signInWithPassword.mockResolvedValue({ data: { session: { access_token: "tok" } }, error: null });
     apiFetchMock.mockResolvedValue({ data: { roles: ["TENANT_OWNER"], tenant_status: "ACTIVE" } });
     const user = userEvent.setup();
-    render(<LoginPage />);
+    renderWithProviders(<LoginPage />);
 
     await user.click(screen.getByRole("checkbox", { name: /remember me/i }));
     await signIn(user);
@@ -104,5 +106,37 @@ describe("LoginPage", () => {
     await waitFor(() => expect(push).toHaveBeenCalled());
     expect(localStorage.getItem("ib.auth.remember")).toBe("0");
     expect(document.cookie).toContain("ib_session_alive=1");
+  });
+
+  it("renders in Kiswahili when the language is Swahili", () => {
+    renderWithProviders(<LoginPage />, { locale: "sw" });
+    expect(screen.getByRole("heading", { name: "Karibu tena" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Barua pepe")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ingia" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Umesahau nenosiri?" })).toBeInTheDocument();
+  });
+
+  it("switches language from the header and persists it in a cookie", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<LoginPage />);
+    await user.click(screen.getByRole("radio", { name: "sw" }));
+    expect(document.cookie).toContain("ib-locale=sw");
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("toggles the theme immediately and remembers it", async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithProviders(
+      <ThemeRoot lang="en-TZ">
+        <LoginPage />
+      </ThemeRoot>,
+    );
+    const root = container.querySelector("[data-theme]");
+    expect(root).toHaveAttribute("data-theme", "light");
+
+    await user.click(screen.getByRole("button", { name: /switch to dark theme/i }));
+
+    expect(root).toHaveAttribute("data-theme", "dark");
+    expect(document.cookie).toContain("ib-theme=dark");
   });
 });

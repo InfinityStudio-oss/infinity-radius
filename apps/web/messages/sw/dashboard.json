@@ -1,0 +1,30 @@
+{
+  "title": "Muhtasari wa Uendeshaji",
+  "description": "Muonekano wa moja kwa moja wa ruta, vipindi, bili na malipo yako.",
+  "actions": {
+    "viewPayments": "Angalia Malipo",
+    "requestWithdrawal": "Omba Kutoa Fedha",
+    "addRouter": "Ongeza Ruta",
+    "collectPayment": "Kusanya Malipo"
+  },
+  "sections": {
+    "trends": "Mwenendo wa Makusanyo na Matumizi",
+    "networkHealth": "Hali ya Mtandao",
+    "networkHealthDescription": "Hali ya ruta za MikroTik na RADIUS.",
+    "recentTransactions": "Miamala ya Karibuni",
+    "recentSessions": "Vipindi vya Karibuni",
+    "packagePerformance": "Utendaji wa Vifurushi",
+    "packagePerformanceDescription": "Usajili hai na mapato kwa kila kifurushi."
+  },
+  "gatewayPanel": {
+    "title": "Njia ya Malipo",
+    "description": "Mahali malipo ya wateja yanapokusanywa.",
+    "collectingThrough": "Inakusanya kupitia",
+    "active": "Hai",
+    "paused": "Makusanyo yamesitishwa",
+    "withdrawals": "Utoaji wa fedha: {status}",
+    "attention": "{count, plural, one {Njia # ya malipo inahitaji kushughulikiwa.} other {Njia # za malipo zinahitaji kushughulikiwa.}}",
+    "manage": "Simamia njia za malipo →",
+    "unavailable": "Hali ya njia ya malipo haipatikani kwa sasa."
+  }
+}

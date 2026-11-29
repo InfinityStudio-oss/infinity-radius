@@ -1,0 +1,53 @@
+{
+  "title": "Payment Gateways",
+  "description": "Choose how you collect payments from customers — through the Infinity Billing Gateway or your own payment provider.",
+  "loadError": "Unable to load payment gateways",
+  "noAccess": "You don't have access to payment settings.",
+  "choice": {
+    "title": "How would you like to collect payments?",
+    "body": "You're currently collecting through the Infinity Billing Gateway. You can change this at any time.",
+    "useInfinity": "Use Infinity Billing Gateway",
+    "ownGateway": "I have my own payment gateway",
+    "later": "Configure later"
+  },
+  "infinity": {
+    "managed": "Managed by Infinity Billing",
+    "default": "Default",
+    "active": "Active",
+    "paused": "Collections paused",
+    "collections": "Collections",
+    "enabled": "Enabled",
+    "pausedByPlatform": "Paused by the platform",
+    "withdrawals": "Withdrawals",
+    "disclosure": "Payments are processed through Infinity Billing's configured payment infrastructure.",
+    "disclosureWallet": "Eligible funds can be withdrawn according to your account and settlement configuration.",
+    "disclosureDirect": "Funds for your account are settled directly according to your settlement configuration, so withdrawals through Infinity Billing don't apply.",
+    "useAsDefault": "Use as default"
+  },
+  "mine": {
+    "title": "My gateways",
+    "emptyTitle": "No payment gateway connected",
+    "emptyBody": "Connect your own payment provider, or keep using the Infinity Billing Gateway to collect payments."
+  },
+  "add": {
+    "title": "Add a payment gateway",
+    "unavailable": "Connecting your own gateway isn't available on this platform yet.",
+    "available": "Available",
+    "comingSoon": "Coming soon",
+    "connect": "Connect",
+    "comingSoonNote": "Providers marked “Coming soon” are planned integrations and can't be connected yet."
+  },
+  "notices": {
+    "saved": "Credentials saved securely. Use “Test connection” to verify them before taking payments.",
+    "defaultSet": "{name} is now your default for collecting payments.",
+    "disabled": "{name} disabled.",
+    "enabled": "{name} enabled.",
+    "removed": "{name} removed.",
+    "genericError": "Something went wrong. Please try again."
+  },
+  "remove": {
+    "title": "Remove {name}?",
+    "body": "Its stored credentials will be permanently deleted. Payments already recorded are not affected.",
+    "confirm": "Remove gateway"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Settings",
+  "description": "Personalise how Infinity Billing looks and which language it uses.",
+  "language": {
+    "title": "Language",
+    "description": "Used across your dashboard on every device you sign in to.",
+    "en": "English",
+    "sw": "Kiswahili"
+  },
+  "appearance": {
+    "title": "Appearance",
+    "description": "Choose a theme, or follow your device setting.",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "sidebar": {
+    "title": "Sidebar",
+    "description": "Expanded shows labels; compact shows icons only on large screens.",
+    "expanded": "Expanded",
+    "compact": "Compact"
+  },
+  "savedNote": "Changes apply immediately and are saved to your account."
+}

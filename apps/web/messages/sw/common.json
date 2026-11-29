@@ -1,0 +1,20 @@
+{
+  "loading": "Inapakia…",
+  "retry": "Jaribu tena",
+  "cancel": "Ghairi",
+  "save": "Hifadhi",
+  "close": "Funga",
+  "previous": "Iliyotangulia",
+  "next": "Inayofuata",
+  "pageOf": "Ukurasa {page} kati ya {pages} · jumla {total}",
+  "noResults": "Hakuna matokeo",
+  "nothingMatches": "Hakuna kinacholingana na “{query}”.",
+  "noAccessTitle": "Huna ruhusa ya kuona ukurasa huu",
+  "noAccessBody": "Muombe mmiliki wa akaunti au msimamizi akupe ruhusa.",
+  "loadErrorTitle": "Imeshindikana kupakia taarifa",
+  "notAvailableTitle": "Bado haipatikani",
+  "never": "Haijawahi",
+  "none": "Hakuna",
+  "unlimited": "Bila kikomo",
+  "search": "Tafuta"
+}

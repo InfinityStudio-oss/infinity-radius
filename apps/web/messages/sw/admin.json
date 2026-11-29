@@ -1,0 +1,17 @@
+{
+  "paymentInfrastructure": {
+    "title": "Miundombinu ya Malipo",
+    "description": "Jinsi kila kampuni mteja inavyokusanya malipo, hali ya njia zao za malipo, na maombi ya utoaji wa fedha. Taarifa za siri za kampuni hazionyeshwi hapa."
+  },
+  "unavailable": {
+    "payments": "Orodha ya malipo ya kampuni zote bado haipatikani. Kiasi cha malipo cha siku 30 na yaliyoshindikana kwa kila kampuni kipo kwenye Miundombinu ya Malipo.",
+    "wallets": "Orodha ya pochi za kampuni zote bado haipatikani. Mpangilio wa fedha na maombi ya utoaji kwa kila kampuni yapo kwenye Miundombinu ya Malipo.",
+    "network": "Mionekano ya mtandao wa kampuni zote inahitaji huduma ya mtandao (Network Agent na FreeRADIUS), ambayo bado haijaunganishwa.",
+    "sites": "Orodha ya maeneo ya kampuni zote bado haipatikani.",
+    "systemLogs": "Kuangalia kumbukumbu za mfumo bado hakupatikani. Vitendo vya jukwaa vinarekodiwa kwenye kumbukumbu za ukaguzi.",
+    "support": "Huduma ya tiketi za msaada bado haipatikani.",
+    "tenantPlans": "Mipango ya usajili wa jukwaa na bili bado haipatikani.",
+    "openInfrastructure": "Fungua Miundombinu ya Malipo",
+    "openAuditLogs": "Fungua Kumbukumbu za Ukaguzi"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "title": "Njia za Malipo",
+  "description": "Chagua jinsi unavyokusanya malipo kutoka kwa wateja — kupitia Infinity Billing Gateway au mtoa huduma wako mwenyewe wa malipo.",
+  "loadError": "Imeshindikana kupakia njia za malipo",
+  "noAccess": "Huna ruhusa ya kuona mipangilio ya malipo.",
+  "choice": {
+    "title": "Ungependa kukusanya malipo kwa njia gani?",
+    "body": "Kwa sasa unakusanya kupitia Infinity Billing Gateway. Unaweza kubadilisha wakati wowote.",
+    "useInfinity": "Tumia Infinity Billing Gateway",
+    "ownGateway": "Nina njia yangu ya malipo",
+    "later": "Nitaweka baadaye"
+  },
+  "infinity": {
+    "managed": "Inasimamiwa na Infinity Billing",
+    "default": "Chaguo-msingi",
+    "active": "Hai",
+    "paused": "Makusanyo yamesitishwa",
+    "collections": "Makusanyo",
+    "enabled": "Imewezeshwa",
+    "pausedByPlatform": "Imesitishwa na jukwaa",
+    "withdrawals": "Utoaji wa fedha",
+    "disclosure": "Malipo yanashughulikiwa kupitia miundombinu ya malipo iliyowekwa na Infinity Billing.",
+    "disclosureWallet": "Fedha zinazostahili zinaweza kutolewa kulingana na mipangilio ya akaunti na malipo yako.",
+    "disclosureDirect": "Fedha za akaunti yako hulipwa moja kwa moja kulingana na mipangilio yako ya malipo, hivyo kutoa fedha kupitia Infinity Billing hakuhusiki.",
+    "useAsDefault": "Tumia kama chaguo-msingi"
+  },
+  "mine": {
+    "title": "Njia zangu za malipo",
+    "emptyTitle": "Hakuna njia ya malipo iliyounganishwa",
+    "emptyBody": "Unganisha mtoa huduma wako wa malipo, au endelea kutumia Infinity Billing Gateway kukusanya malipo."
+  },
+  "add": {
+    "title": "Ongeza njia ya malipo",
+    "unavailable": "Kuunganisha njia yako ya malipo bado hakupatikani kwenye jukwaa hili.",
+    "available": "Inapatikana",
+    "comingSoon": "Inakuja hivi karibuni",
+    "connect": "Unganisha",
+    "comingSoonNote": "Watoa huduma walio na alama “Inakuja hivi karibuni” bado hawajaunganishwa na hawawezi kuchaguliwa sasa."
+  },
+  "notices": {
+    "saved": "Taarifa zimehifadhiwa kwa usalama. Tumia “Jaribu muunganisho” kuzithibitisha kabla ya kupokea malipo.",
+    "defaultSet": "{name} sasa ndiyo njia yako kuu ya kukusanya malipo.",
+    "disabled": "{name} imezimwa.",
+    "enabled": "{name} imewashwa.",
+    "removed": "{name} imeondolewa.",
+    "genericError": "Kuna hitilafu. Tafadhali jaribu tena."
+  },
+  "remove": {
+    "title": "Ondoa {name}?",
+    "body": "Taarifa zake zilizohifadhiwa zitafutwa kabisa. Malipo yaliyokwisha rekodiwa hayaathiriki.",
+    "confirm": "Ondoa njia ya malipo"
+  }
+}

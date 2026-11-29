@@ -1,0 +1,24 @@
+{
+  "title": "Mipangilio",
+  "description": "Chagua mwonekano wa Infinity Billing na lugha unayotumia.",
+  "language": {
+    "title": "Lugha",
+    "description": "Inatumika kwenye dashibodi yako katika kila kifaa unachoingia.",
+    "en": "Kiingereza",
+    "sw": "Kiswahili"
+  },
+  "appearance": {
+    "title": "Mwonekano",
+    "description": "Chagua mwonekano, au fuata mpangilio wa kifaa chako.",
+    "light": "Mwanga",
+    "dark": "Giza",
+    "system": "Kama kifaa"
+  },
+  "sidebar": {
+    "title": "Menyu ya pembeni",
+    "description": "Iliyopanuliwa inaonyesha majina; iliyobanwa inaonyesha alama tu kwenye skrini kubwa.",
+    "expanded": "Iliyopanuliwa",
+    "compact": "Iliyobanwa"
+  },
+  "savedNote": "Mabadiliko yanaanza mara moja na yanahifadhiwa kwenye akaunti yako."
+}

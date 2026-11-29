@@ -1,0 +1,17 @@
+{
+  "paymentInfrastructure": {
+    "title": "Payment Infrastructure",
+    "description": "How every tenant collects payments, the health of their gateways, and open withdrawals. Tenant credentials are never shown here."
+  },
+  "unavailable": {
+    "payments": "A cross-tenant payment list isn't available yet. Per-tenant 30-day payment volume and failures are on Payment Infrastructure.",
+    "wallets": "A cross-tenant wallet list isn't available yet. Each tenant's custody mode and open withdrawals are on Payment Infrastructure.",
+    "network": "Cross-tenant network views need the network service (Network Agent and FreeRADIUS), which isn't connected yet.",
+    "sites": "A cross-tenant site list isn't available yet.",
+    "systemLogs": "System log viewing isn't available yet. Platform actions are recorded in the audit log.",
+    "support": "Support ticketing isn't available yet.",
+    "tenantPlans": "Platform subscription plans and billing aren't available yet.",
+    "openInfrastructure": "Open Payment Infrastructure",
+    "openAuditLogs": "Open Audit Logs"
+  }
+}

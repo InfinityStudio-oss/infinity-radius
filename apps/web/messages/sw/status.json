@@ -1,0 +1,68 @@
+{
+  "collection": {
+    "CREATED": "Imeundwa",
+    "STK_SENT": "Inasubiri mteja",
+    "PENDING": "Inasubiri",
+    "INPROGRESS": "Inashughulikiwa",
+    "COMPLETED": "Imekamilika",
+    "FAILED": "Imeshindikana",
+    "CANCELLED": "Imeghairiwa",
+    "USERCANCELLED": "Mteja ameghairi",
+    "DECLINED": "Imekataliwa",
+    "REJECTED": "Imekataliwa",
+    "AMBIGUOUS": "Inakaguliwa",
+    "EXPIRED": "Muda umeisha",
+    "REQUIRES_REVIEW": "Inahitaji ukaguzi"
+  },
+  "withdrawal": {
+    "DRAFT": "Inasubiri uthibitisho",
+    "PENDING_APPROVAL": "Inasubiri idhini",
+    "APPROVED": "Imeidhinishwa",
+    "PROCESSING": "Inashughulikiwa",
+    "AMBIGUOUS": "Inakaguliwa",
+    "SUCCESS": "Imekamilika",
+    "FAILED": "Imeshindikana",
+    "REJECTED": "Imekataliwa",
+    "CANCELLED": "Imeghairiwa",
+    "REVERSED": "Imerejeshwa"
+  },
+  "generic": {
+    "active": "Hai",
+    "inactive": "Haifanyi kazi",
+    "online": "Mtandaoni",
+    "offline": "Nje ya mtandao",
+    "degraded": "Inasuasua",
+    "pending": "Inasubiri",
+    "draft": "Rasimu",
+    "archived": "Imehifadhiwa",
+    "suspended": "Imesimamishwa",
+    "expired": "Muda umeisha",
+    "cancelled": "Imeghairiwa",
+    "quota_exceeded": "Kikomo kimefikiwa",
+    "used": "Imetumika",
+    "unused": "Haijatumika",
+    "void": "Imebatilishwa",
+    "completed": "Imekamilika",
+    "failed": "Imeshindikana",
+    "ended": "Imeisha",
+    "provisioning": "Inasanidiwa",
+    "not_started": "Haijaanza",
+    "in_progress": "Inaendelea",
+    "unknown": "Haijulikani"
+  },
+  "gateway": {
+    "connected": "Imeunganishwa",
+    "unverified": "Haijathibitishwa",
+    "invalid_credentials": "Taarifa za kuingia si sahihi",
+    "provider_unavailable": "Mtoa huduma hapatikani",
+    "configuration_incomplete": "Usanidi haujakamilika"
+  },
+  "access": {
+    "ACTIVE": "Hai",
+    "ACTIVATING": "Inawashwa",
+    "PENDING": "Haijaanza",
+    "FAILED": "Imeshindikana",
+    "REQUIRES_REVIEW": "Inahitaji ukaguzi",
+    "NOT_STARTED": "Haijaanza"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "collection": {
+    "CREATED": "Created",
+    "STK_SENT": "Awaiting customer",
+    "PENDING": "Pending",
+    "INPROGRESS": "In progress",
+    "COMPLETED": "Completed",
+    "FAILED": "Failed",
+    "CANCELLED": "Cancelled",
+    "USERCANCELLED": "Cancelled by customer",
+    "DECLINED": "Declined",
+    "REJECTED": "Rejected",
+    "AMBIGUOUS": "Under review",
+    "EXPIRED": "Expired",
+    "REQUIRES_REVIEW": "Needs review"
+  },
+  "withdrawal": {
+    "DRAFT": "Awaiting confirmation",
+    "PENDING_APPROVAL": "Awaiting approval",
+    "APPROVED": "Approved",
+    "PROCESSING": "Processing",
+    "AMBIGUOUS": "Under review",
+    "SUCCESS": "Completed",
+    "FAILED": "Failed",
+    "REJECTED": "Rejected",
+    "CANCELLED": "Cancelled",
+    "REVERSED": "Reversed"
+  },
+  "generic": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "online": "Online",
+    "offline": "Offline",
+    "degraded": "Degraded",
+    "pending": "Pending",
+    "draft": "Draft",
+    "archived": "Archived",
+    "suspended": "Suspended",
+    "expired": "Expired",
+    "cancelled": "Cancelled",
+    "quota_exceeded": "Quota exceeded",
+    "used": "Used",
+    "unused": "Unused",
+    "void": "Void",
+    "completed": "Completed",
+    "failed": "Failed",
+    "ended": "Ended",
+    "provisioning": "Setting up",
+    "not_started": "Not started",
+    "in_progress": "In progress",
+    "unknown": "Unknown"
+  },
+  "gateway": {
+    "connected": "Connected",
+    "unverified": "Not verified",
+    "invalid_credentials": "Invalid credentials",
+    "provider_unavailable": "Provider unavailable",
+    "configuration_incomplete": "Configuration incomplete"
+  },
+  "access": {
+    "ACTIVE": "Active",
+    "ACTIVATING": "Activating",
+    "PENDING": "Not started",
+    "FAILED": "Failed",
+    "REQUIRES_REVIEW": "Needs review",
+    "NOT_STARTED": "Not started"
+  }
+}

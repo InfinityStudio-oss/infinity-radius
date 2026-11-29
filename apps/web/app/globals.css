@@ -17,6 +17,8 @@
  */
 @source "../../../packages/ui/src";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --color-border: var(--color-outline-variant);
 }
@@ -143,6 +145,54 @@ body {
   --color-on-tertiary: #ffffff;
   --color-tertiary-container: #2563eb;
   --color-on-tertiary-container: #ffffff;
+}
+
+/**
+ * DARK THEME for the app workspace (tenant + Super Admin content areas).
+ * The light palette above is the default; inside a `[data-theme="dark"]`
+ * ancestor (set by the (app) layout from the user's theme preference)
+ * these tokens win on specificity. Designed for dark surfaces rather than
+ * inverted: elevated navy layers, softened text, restrained borders, and
+ * a true brand blue for primary actions (the light theme's navy primary
+ * would vanish on a navy background). The sidebar is dark in both themes.
+ */
+[data-theme="dark"] .tenant-light,
+[data-theme="dark"] .super-admin-light {
+  color-scheme: dark;
+  --color-surface: #0b1220;
+  --color-surface-dim: #0b1220;
+  --color-surface-bright: #1c2840;
+  --color-surface-container-lowest: #070d18;
+  --color-surface-container-low: #0f182b;
+  --color-surface-container: #131d33;
+  --color-surface-container-high: #1a2540;
+  --color-surface-container-highest: #223050;
+  --color-surface-variant: #1a2540;
+  --color-background: #0b1220;
+  --color-on-surface: #e5eaf3;
+  --color-on-surface-variant: #9aa7bd;
+  --color-on-background: #e5eaf3;
+  --color-outline: #64748b;
+  --color-outline-variant: #26324a;
+  --color-error: #f87171;
+  --color-on-error: #0b1220;
+  --color-primary: #3b82f6;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #2563eb;
+  --color-on-primary-container: #ffffff;
+  --color-secondary: #22d3ee;
+  --color-on-secondary: #04202a;
+  --color-secondary-container: #0e7490;
+  --color-on-secondary-container: #ecfeff;
+  --color-tertiary: #60a5fa;
+  --color-on-tertiary: #0b1220;
+  --color-tertiary-container: #1d4ed8;
+  --color-on-tertiary-container: #ffffff;
+}
+
+[data-theme="light"] .tenant-light,
+[data-theme="light"] .super-admin-light {
+  color-scheme: light;
 }
 
 /**

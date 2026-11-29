@@ -1,0 +1,56 @@
+{
+  "title": "Payments",
+  "description": "Every customer payment across your gateways — staff-requested Collections and captive portal purchases.",
+  "filters": {
+    "label": "Filter payments",
+    "search": "Search reference",
+    "status": "Status",
+    "type": "Type",
+    "provider": "Provider",
+    "from": "From",
+    "to": "To",
+    "minAmount": "Min TZS",
+    "maxAmount": "Max TZS",
+    "all": "All"
+  },
+  "columns": {
+    "transaction": "Transaction",
+    "customer": "Customer",
+    "amount": "Amount",
+    "provider": "Provider",
+    "type": "Type",
+    "status": "Status",
+    "access": "Access",
+    "providerRef": "Provider Ref",
+    "created": "Created",
+    "completed": "Completed"
+  },
+  "types": {
+    "COLLECTION": "Collection",
+    "CAPTIVE_PORTAL": "Captive Portal"
+  },
+  "infinityBillingGateway": "Infinity Billing Gateway",
+  "accessPrefix": "Access: {status}",
+  "empty": "No payments yet",
+  "emptyBody": "Customer payments will appear here — both payment requests your team sends and packages bought at your hotspots.",
+  "emptyFiltered": "No payments match these filters",
+  "emptyFilteredBody": "Try widening the date or amount range.",
+  "loadError": "Unable to load payments",
+  "withdrawals": {
+    "title": "Withdrawals",
+    "description": "Withdrawals from your Infinity Billing Gateway balance to your bank or mobile money account.",
+    "request": "Request withdrawal",
+    "requested": "Requested",
+    "fee": "Provider fee",
+    "destination": "Destination",
+    "empty": "No withdrawals yet",
+    "emptyBody": "Withdrawals you request will appear here with their live status.",
+    "loadError": "Unable to load withdrawals",
+    "notEnabled": "Settlements for your account are managed directly through your payment provider, so withdrawals through Infinity Billing don't apply.",
+    "paused": "Withdrawals are temporarily paused by the platform. Your balance is unaffected.",
+    "unknown": "Withdrawal availability couldn't be checked. Please refresh the page.",
+    "available": "Available",
+    "settledDirectly": "Settled directly",
+    "pausedShort": "Temporarily paused"
+  }
+}

@@ -11,9 +11,9 @@ vi.mock("@/lib/api-client", async () => {
 
 import { ApiClientError } from "@/lib/api-client";
 import { ApiListPage } from "./api-list-page";
-import CustomersPage from "@/app/dashboard/customers/page";
-import RoutersPage from "@/app/dashboard/network/routers/page";
-import ActiveUsersPage from "@/app/dashboard/online-users/page";
+import CustomersPage from "@/app/(app)/dashboard/customers/page";
+import RoutersPage from "@/app/(app)/dashboard/network/routers/page";
+import ActiveUsersPage from "@/app/(app)/dashboard/online-users/page";
 import { ModuleUnavailable } from "./module-unavailable";
 
 interface Row {

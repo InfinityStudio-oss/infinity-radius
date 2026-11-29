@@ -1,0 +1,56 @@
+{
+  "title": "Malipo",
+  "description": "Malipo yote ya wateja katika njia zako za malipo — makusanyo yaliyoombwa na wafanyakazi na manunuzi ya hotspot.",
+  "filters": {
+    "label": "Chuja malipo",
+    "search": "Tafuta kumbukumbu",
+    "status": "Hali",
+    "type": "Aina",
+    "provider": "Mtoa huduma",
+    "from": "Kuanzia",
+    "to": "Hadi",
+    "minAmount": "Kiasi cha chini TZS",
+    "maxAmount": "Kiasi cha juu TZS",
+    "all": "Zote"
+  },
+  "columns": {
+    "transaction": "Muamala",
+    "customer": "Mteja",
+    "amount": "Kiasi",
+    "provider": "Mtoa huduma",
+    "type": "Aina",
+    "status": "Hali",
+    "access": "Ufikiaji",
+    "providerRef": "Kumbukumbu ya Mtoa Huduma",
+    "created": "Iliundwa",
+    "completed": "Ilikamilika"
+  },
+  "types": {
+    "COLLECTION": "Makusanyo",
+    "CAPTIVE_PORTAL": "Hotspot"
+  },
+  "infinityBillingGateway": "Infinity Billing Gateway",
+  "accessPrefix": "Ufikiaji: {status}",
+  "empty": "Bado hakuna malipo",
+  "emptyBody": "Malipo ya wateja yataonekana hapa — maombi ya malipo kutoka kwa timu yako na vifurushi vilivyonunuliwa kwenye hotspot zako.",
+  "emptyFiltered": "Hakuna malipo yanayolingana na vichujio hivi",
+  "emptyFilteredBody": "Jaribu kupanua tarehe au kiwango cha kiasi.",
+  "loadError": "Imeshindikana kupakia malipo",
+  "withdrawals": {
+    "title": "Utoaji wa Fedha",
+    "description": "Kutoa fedha kutoka salio lako la Infinity Billing Gateway kwenda benki au akaunti ya pesa kwa simu.",
+    "request": "Omba kutoa fedha",
+    "requested": "Iliombwa",
+    "fee": "Ada ya mtoa huduma",
+    "destination": "Inakokwenda",
+    "empty": "Bado hakuna utoaji wa fedha",
+    "emptyBody": "Maombi yako ya kutoa fedha yataonekana hapa pamoja na hali yake.",
+    "loadError": "Imeshindikana kupakia utoaji wa fedha",
+    "notEnabled": "Malipo ya akaunti yako yanashughulikiwa moja kwa moja na mtoa huduma wako wa malipo, hivyo kutoa fedha kupitia Infinity Billing hakuhusiki.",
+    "paused": "Utoaji wa fedha umesitishwa kwa muda na jukwaa. Salio lako haliathiriki.",
+    "unknown": "Imeshindikana kuthibitisha kama utoaji wa fedha unapatikana. Tafadhali onyesha upya ukurasa.",
+    "available": "Inapatikana",
+    "settledDirectly": "Malipo ya moja kwa moja",
+    "pausedShort": "Imesitishwa kwa muda"
+  }
+}

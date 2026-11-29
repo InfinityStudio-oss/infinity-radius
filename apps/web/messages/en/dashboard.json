@@ -1,0 +1,30 @@
+{
+  "title": "Operations Overview",
+  "description": "Live visibility into your routers, sessions, billing and settlements.",
+  "actions": {
+    "viewPayments": "View Payments",
+    "requestWithdrawal": "Request Withdrawal",
+    "addRouter": "Add Router",
+    "collectPayment": "Collect Payment"
+  },
+  "sections": {
+    "trends": "Collections & Usage Trends",
+    "networkHealth": "Network Health",
+    "networkHealthDescription": "MikroTik router and RADIUS status.",
+    "recentTransactions": "Recent Transactions",
+    "recentSessions": "Recent Sessions",
+    "packagePerformance": "Package Performance",
+    "packagePerformanceDescription": "Active subscriptions and revenue per package."
+  },
+  "gatewayPanel": {
+    "title": "Payment Gateway",
+    "description": "Where customer payments are collected.",
+    "collectingThrough": "Collecting through",
+    "active": "Active",
+    "paused": "Collections paused",
+    "withdrawals": "Withdrawals: {status}",
+    "attention": "{count, plural, one {# connected gateway needs attention.} other {# connected gateways need attention.}}",
+    "manage": "Manage payment gateways →",
+    "unavailable": "Gateway status is unavailable right now."
+  }
+}

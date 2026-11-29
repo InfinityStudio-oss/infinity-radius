@@ -1,11 +1,14 @@
+"use client";
+
 import { Activity, CreditCard, Router, UsersRound } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { PublicLogo } from "@/components/public/public-logo";
 
 const BENEFITS = [
-  { icon: UsersRound, text: "Manage customers and packages" },
-  { icon: CreditCard, text: "Automate billing and collections" },
-  { icon: Router, text: "Monitor routers and network operations" },
-  { icon: Activity, text: "Control your ISP from one dashboard" },
+  { icon: UsersRound, key: "benefitCustomers" },
+  { icon: CreditCard, key: "benefitBilling" },
+  { icon: Router, key: "benefitNetwork" },
+  { icon: Activity, key: "benefitControl" },
 ] as const;
 
 /** Decorative network/billing artwork. Purely visual — hidden from screen readers. */
@@ -88,9 +91,10 @@ function NetworkArtwork() {
 }
 
 export function LoginBrandPanel() {
+  const t = useTranslations("auth.brand");
   return (
     <section
-      aria-label="About Infinity Billing"
+      aria-label={t("aboutLabel")}
       className="relative hidden overflow-hidden bg-[#070b17] lg:flex lg:w-[52%] lg:flex-col lg:justify-between lg:p-12 xl:p-16"
     >
       <NetworkArtwork />
@@ -101,27 +105,26 @@ export function LoginBrandPanel() {
 
       <div className="relative max-w-lg">
         <h2 className="text-4xl font-bold leading-tight tracking-tight text-white xl:text-5xl">
-          Smarter billing for <span className="text-cyan-300">modern ISPs</span>
+          {t("headlineStart")} <span className="text-cyan-300">{t("headlineAccent")}</span>
         </h2>
         <p className="mt-5 text-base leading-relaxed text-slate-300 xl:text-lg">
-          Manage customers, subscriptions, payments, vouchers, routers and network operations
-          from one powerful platform.
+          {t("body")}
         </p>
 
         <ul className="mt-10 grid gap-4">
-          {BENEFITS.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-center gap-3 text-sm text-slate-200 xl:text-base">
+          {BENEFITS.map(({ icon: Icon, key }) => (
+            <li key={key} className="flex items-center gap-3 text-sm text-slate-200 xl:text-base">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-cyan-400/20 bg-cyan-400/10 text-cyan-300">
                 <Icon size={18} aria-hidden="true" />
               </span>
-              {text}
+              {t(key)}
             </li>
           ))}
         </ul>
       </div>
 
       <p className="relative text-xs text-slate-500">
-        Built for ISPs, WISPs and WiFi operators in Tanzania.
+        {t("footer")}
       </p>
     </section>
   );
