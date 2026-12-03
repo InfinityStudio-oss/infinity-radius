@@ -14,18 +14,35 @@ export interface CredentialFieldDef {
   help_text: string | null;
   input_type: string;
   max_length: number;
+  pattern_message?: string | null;
 }
+
+export type ProviderAvailability = "available" | "beta" | "coming_soon";
+export type WebhookSupport = "signed" | "unverifiable" | "none";
 
 export interface ProviderDef {
   key: string;
   name: string;
   category: string;
   description: string;
-  availability: "available" | "coming_soon";
+  availability: ProviderAvailability;
   capabilities: string[];
   environments: string[];
   requires_webhook: boolean;
   credential_fields: CredentialFieldDef[];
+  website: string | null;
+  documentation_url: string | null;
+  countries: string[];
+  currencies: string[];
+  webhook_support: WebhookSupport;
+  sort_order: number;
+  status_note: string | null;
+  monogram: string;
+}
+
+/** Tenants can connect (and verify) these; COMING_SOON can't be connected. */
+export function isConnectable(provider: Pick<ProviderDef, "availability">): boolean {
+  return provider.availability === "available" || provider.availability === "beta";
 }
 
 export type GatewayStatus =
@@ -48,6 +65,8 @@ export interface TenantGateway {
   capabilities: string[];
   credential_fields: CredentialFieldDef[];
   credential_hints: Record<string, string>;
+  provider_availability?: ProviderAvailability | null;
+  webhook_support?: WebhookSupport;
   webhook_url: string | null;
   last_verified_at: string | null;
   last_webhook_at: string | null;
@@ -106,9 +125,10 @@ export const CAPABILITY_LABEL: Record<string, string> = {
   bank: "Bank",
 };
 
-export function formatDateTime(value: string | null): string {
-  if (!value) return "Never";
-  return new Intl.DateTimeFormat("en-GB", {
+export function formatDateTime(value: string | null, never = "Never", locale = "en-GB"): string {
+  if (!value) return never;
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: "Africa/Dar_es_Salaam",
     day: "2-digit",
     month: "short",
     year: "numeric",

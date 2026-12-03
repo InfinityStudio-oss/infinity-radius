@@ -13,7 +13,7 @@ import {
   Trash2,
   Webhook,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { StatusBadge } from "@infinity-radius/ui";
 import { useStatusLabel } from "@/lib/use-status-label";
 import {
@@ -23,6 +23,7 @@ import {
   type InfinityBillingGateway,
   type TenantGateway,
 } from "@/lib/payment-gateways";
+import { AvailabilityBadge, ProviderMonogram } from "./provider-catalog";
 
 const CARD = "bg-surface-container-low border-outline-variant/60 rounded-2xl border p-5";
 const ACTION =
@@ -144,8 +145,11 @@ export function TenantGatewayCard({
   actions: GatewayCardActions;
 }) {
   const t = useTranslations("gateways.card");
+  const locale = useLocale();
+  const when = (value: string | null) => formatDateTime(value, t("never"), locale === "sw" ? "sw-TZ" : "en-GB");
   const statusLabel = useStatusLabel();
   const status = GATEWAY_STATUS[gateway.status] ?? GATEWAY_STATUS.unverified;
+  const webhookSupport = gateway.webhook_support ?? "none";
   const hints = gateway.credential_fields.filter((f) => gateway.credential_hints[f.key]);
   const withdrawals = gateway.capabilities.includes("payouts")
     ? t("payoutsSupported")
@@ -154,17 +158,23 @@ export function TenantGatewayCard({
   return (
     <article aria-label={gateway.display_name} className={CARD}>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="flex items-start gap-3">
+          <ProviderMonogram provider={{ name: gateway.provider_name, monogram: "" }} size="sm" />
+          <div>
           <h3 className="text-on-surface font-semibold">{gateway.display_name}</h3>
           <p className="text-on-surface-variant text-xs">
             {gateway.provider_name} · {gateway.environment === "production" ? t("production") : t("sandbox")}
           </p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {gateway.is_default && (
             <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
               <Star size={12} aria-hidden="true" /> {t("default")}
             </span>
+          )}
+          {gateway.provider_availability && gateway.provider_availability !== "available" && (
+            <AvailabilityBadge availability={gateway.provider_availability} />
           )}
           {!gateway.is_enabled && <StatusBadge variant="neutral" label={t("disabled")} />}
           <StatusBadge variant={status.variant} label={statusLabel("gateway", gateway.status)} />
@@ -174,7 +184,12 @@ export function TenantGatewayCard({
       <dl className="divide-outline-variant/40 mt-4 divide-y">
         <Row label={t("collections")}>{gateway.can_collect ? t("enabled") : t("notAvailable")}</Row>
         <Row label={t("withdrawals")}>{withdrawals}</Row>
-        <Row label={t("lastVerified")}>{formatDateTime(gateway.last_verified_at)}</Row>
+        <Row label={t("lastVerified")}>{when(gateway.last_verified_at)}</Row>
+        <Row label={t("credentialsStatus")}>
+          {gateway.credentials_rotated_at
+            ? t("credentialsRotated", { when: when(gateway.credentials_rotated_at) })
+            : t("credentialsStored")}
+        </Row>
         {hints.map((field) => (
           <Row key={field.key} label={field.label}>
             <span className="font-mono text-xs">{gateway.credential_hints[field.key]}</span>
@@ -192,22 +207,36 @@ export function TenantGatewayCard({
         </ul>
       )}
 
-      {gateway.webhook_url && (
-        <div className="bg-surface-container mt-4 rounded-xl p-3">
-          <p className="text-on-surface flex items-center gap-1.5 text-xs font-semibold">
-            <Webhook size={14} aria-hidden="true" /> {t("callbackTitle")}
-          </p>
-          <div className="mt-2 flex items-center gap-2">
-            <code className="text-on-surface-variant min-w-0 flex-1 truncate text-xs" title={gateway.webhook_url}>
-              {gateway.webhook_url}
-            </code>
-            <CopyButton value={gateway.webhook_url} label={t("copyCallback")} />
-          </div>
-          <p className="text-on-surface-variant mt-2 text-xs">
-            {t("lastWebhook", { when: formatDateTime(gateway.last_webhook_at) })}
-          </p>
-        </div>
-      )}
+      <div className="bg-surface-container mt-4 rounded-xl p-3">
+        <p className="text-on-surface flex items-center gap-1.5 text-xs font-semibold">
+          <Webhook size={14} aria-hidden="true" /> {t("webhookTitle")}
+        </p>
+        {gateway.webhook_url ? (
+          <>
+            <div className="mt-2 flex items-center gap-2">
+              <code className="text-on-surface-variant min-w-0 flex-1 truncate text-xs" title={gateway.webhook_url}>
+                {gateway.webhook_url}
+              </code>
+              <CopyButton value={gateway.webhook_url} label={t("copyCallback")} />
+            </div>
+            <p className="text-on-surface-variant mt-2 text-xs">{t("webhookRegister")}</p>
+            <dl className="mt-2 grid grid-cols-1 gap-1 text-xs sm:grid-cols-2">
+              <div className="flex gap-1">
+                <dt className="text-on-surface-variant">{t("webhookStatus")}:</dt>
+                <dd className="text-on-surface font-medium">
+                  {gateway.last_webhook_at ? t("webhookReceiving") : t("webhookWaiting")}
+                </dd>
+              </div>
+              <div className="flex gap-1">
+                <dt className="text-on-surface-variant">{t("lastWebhookLabel")}:</dt>
+                <dd className="text-on-surface font-medium">{when(gateway.last_webhook_at)}</dd>
+              </div>
+            </dl>
+          </>
+        ) : (
+          <p className="text-on-surface-variant mt-2 text-xs">{t(`webhookNone.${webhookSupport}`)}</p>
+        )}
+      </div>
 
       {canManage && (
         <div className="mt-4 flex flex-wrap gap-2">
@@ -239,7 +268,7 @@ export function TenantGatewayCard({
               onClick={actions.onRemove}
               disabled={busyAction !== null}
             >
-              <Trash2 size={14} aria-hidden="true" /> {t("remove")}
+              <Trash2 size={14} aria-hidden="true" /> {t("disconnect")}
             </button>
           )}
         </div>

@@ -21,7 +21,7 @@ interface CredentialsDialogProps {
   onSaved: () => void;
 }
 
-function SecureCredentialField({
+export function SecureCredentialField({
   field,
   value,
   onChange,
@@ -75,6 +75,9 @@ function SecureCredentialField({
         )}
       </div>
       {field.help_text && <p className="text-on-surface-variant text-xs">{field.help_text}</p>}
+      {field.pattern_message && !field.help_text && (
+        <p className="text-on-surface-variant text-xs">{field.pattern_message}</p>
+      )}
     </div>
   );
 }

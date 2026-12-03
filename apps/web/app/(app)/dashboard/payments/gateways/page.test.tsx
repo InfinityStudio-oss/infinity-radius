@@ -19,44 +19,94 @@ vi.mock("@/lib/api-client", async () => {
 
 import PaymentGatewaysPage from "./page";
 
-const FAKEPAY: ProviderDef = {
-  key: "fakepay",
-  name: "FakePay",
-  category: "mobile_money",
-  description: "Test provider",
-  availability: "available",
-  capabilities: ["collections", "webhooks"],
+const BASE = {
+  category: "regional_processor",
+  requires_webhook: false,
+  countries: ["TZ"],
+  currencies: ["TZS"],
+  website: null,
+  documentation_url: null,
+};
+
+const INFINITYPAY: ProviderDef = {
+  ...BASE,
+  key: "INFINITYPAY",
+  name: "InfinityPay",
+  monogram: "IP",
+  description: "api text",
+  availability: "beta",
+  capabilities: ["mobile_money", "status_check", "webhooks"],
   environments: ["sandbox", "production"],
-  requires_webhook: true,
+  webhook_support: "signed",
+  sort_order: 30,
+  status_note: "api note",
+  website: "https://infinitypay.me",
   credential_fields: [
-    { key: "merchant_id", label: "Merchant ID", secret: false, required: true, help_text: null, input_type: "text", max_length: 512 },
-    { key: "api_key", label: "API Key", secret: true, required: true, help_text: null, input_type: "password", max_length: 512 },
+    { key: "secret_key", label: "Secret key", secret: true, required: true, help_text: null, input_type: "password", max_length: 512 },
+    {
+      key: "webhook_signing_secret",
+      label: "Webhook signing secret",
+      secret: true,
+      required: false,
+      help_text: null,
+      input_type: "password",
+      max_length: 512,
+    },
   ],
 };
-const CARD: ProviderDef = {
-  ...FAKEPAY,
-  key: "card_gateway",
-  name: "Card Gateway",
+const CLICKPESA: ProviderDef = {
+  ...BASE,
+  key: "CLICKPESA",
+  name: "ClickPesa",
+  monogram: "CP",
+  description: "api text",
+  availability: "beta",
+  capabilities: ["mobile_money", "status_check"],
+  environments: ["production"],
+  webhook_support: "unverifiable",
+  sort_order: 60,
+  status_note: "api note",
+  documentation_url: "https://docs.clickpesa.com",
+  credential_fields: [
+    { key: "client_id", label: "Client ID", secret: false, required: true, help_text: null, input_type: "text", max_length: 200 },
+    { key: "api_key", label: "API key", secret: true, required: true, help_text: null, input_type: "password", max_length: 512 },
+  ],
+};
+const AZAMPAY: ProviderDef = {
+  ...BASE,
+  key: "AZAMPAY",
+  name: "AzamPay",
+  monogram: "AZ",
+  description: "api text",
   availability: "coming_soon",
   capabilities: [],
+  environments: ["sandbox", "production"],
+  webhook_support: "none",
+  sort_order: 20,
+  status_note: "api note",
   credential_fields: [],
 };
+const CATALOG = [AZAMPAY, INFINITYPAY, CLICKPESA];
+
+const WEBHOOK = "https://api.example.test/api/v1/webhooks/payment-gateways/infinitypay/gw_abc";
 
 function gateway(overrides: Partial<TenantGateway> = {}): TenantGateway {
   return {
     id: "g1",
-    provider: "fakepay",
-    provider_name: "FakePay",
-    display_name: "My FakePay",
-    environment: "production",
+    provider: "INFINITYPAY",
+    provider_name: "InfinityPay",
+    display_name: "My InfinityPay",
+    environment: "sandbox",
     status: "connected",
     is_enabled: true,
     is_default: false,
-    can_collect: true,
-    capabilities: ["collections", "webhooks"],
-    credential_fields: FAKEPAY.credential_fields,
-    credential_hints: { merchant_id: "MERCH-001", api_key: "••••7Y3K" },
-    webhook_url: "https://api.example.test/api/v1/webhooks/gateways/gw_abc",
+    can_collect: false,
+    capabilities: ["mobile_money", "status_check", "webhooks"],
+    credential_fields: INFINITYPAY.credential_fields,
+    credential_hints: { secret_key: "••••7Y3K", webhook_signing_secret: "••••Q9Z1" },
+    provider_availability: "beta",
+    webhook_support: "signed",
+    webhook_url: WEBHOOK,
     last_verified_at: "2026-11-29T10:00:00Z",
     last_webhook_at: null,
     credentials_rotated_at: null,
@@ -83,9 +133,7 @@ function overview(overrides: Partial<PaymentGatewaysOverview> = {}): PaymentGate
 
 function serve(data: PaymentGatewaysOverview) {
   fetchMock.mockImplementation((path: string) =>
-    Promise.resolve(
-      path.endsWith("/providers") ? { success: true, data: [FAKEPAY, CARD] } : { success: true, data },
-    ),
+    Promise.resolve(path.endsWith("/providers") ? { success: true, data: CATALOG } : { success: true, data }),
   );
 }
 
@@ -95,97 +143,185 @@ describe("PaymentGatewaysPage", () => {
     mutateMock.mockReset();
   });
 
-  it("shows the Infinity Billing Gateway as default with an honest settlement disclosure", async () => {
+  it("states the payment mode and offers both paths when nothing is connected", async () => {
     serve(overview());
     renderWithProviders(<PaymentGatewaysPage />);
 
-    const card = await screen.findByRole("region", { name: /infinity billing gateway/i });
-    expect(within(card).getByText("Default")).toBeInTheDocument();
-    expect(within(card).getByText("Settled directly")).toBeInTheDocument();
-    expect(within(card).getByText(/withdrawals through Infinity Billing don't apply/i)).toBeInTheDocument();
+    const mode = await screen.findByRole("region", { name: /payment mode/i });
+    expect(within(mode).getByText("Infinity Billing Gateway")).toBeInTheDocument();
     expect(screen.getByText("No payment gateway connected")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /how would you like to collect payments/i })).toBeInTheDocument();
+    expect(
+      screen.getByText("Connect your own payment provider, or continue using Infinity Billing Gateway."),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Use Infinity Billing Gateway" }).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: /connect a gateway/i })).toBeInTheDocument();
+    const card = screen.getByRole("region", { name: /infinity billing gateway/i });
+    expect(within(card).getByText(/withdrawals through Infinity Billing don't apply/i)).toBeInTheDocument();
   });
 
-  it("shows only masked hints and the callback URL for a connected gateway", async () => {
+  it("names the tenant's own provider when it is the default", async () => {
+    serve(
+      overview({
+        choice: { collection_gateway: "tenant_gateway", gateway_id: "g1", explicit: true },
+        gateways: [gateway({ is_default: true, can_collect: true })],
+        infinity_billing: { ...overview().infinity_billing, is_default: false },
+      }),
+    );
+    renderWithProviders(<PaymentGatewaysPage />);
+    expect(await screen.findByText("My own gateway — InfinityPay")).toBeInTheDocument();
+  });
+
+  it("lists only the API's providers, localized, with Connect only where connectable", async () => {
+    serve(overview());
+    renderWithProviders(<PaymentGatewaysPage />);
+
+    const list = await screen.findByRole("list", { name: "Payment providers" });
+    const items = within(list).getAllByRole("listitem", { name: /pay|pesa/i });
+    expect(items.map((li) => li.getAttribute("aria-label"))).toEqual(["AzamPay", "InfinityPay", "ClickPesa"]);
+    expect(within(list).getAllByRole("button", { name: /^connect$/i })).toHaveLength(2);
+    const azampay = within(list).getByRole("listitem", { name: "AzamPay" });
+    expect(within(azampay).getByText("Coming soon")).toBeInTheDocument();
+    expect(within(azampay).queryByRole("button", { name: /^connect$/i })).not.toBeInTheDocument();
+    // Localized copy, not the API's fallback text.
+    expect(within(azampay).queryByText("api text")).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/flutterwave|pesapal|paystack|dpo|pawapay|zenopay/i);
+  });
+
+  it("filters and searches the catalog", async () => {
     serve(overview({ gateways: [gateway()] }));
+    const user = userEvent.setup();
     renderWithProviders(<PaymentGatewaysPage />);
+    const list = await screen.findByRole("list", { name: "Payment providers" });
+    const names = () =>
+      within(screen.getByRole("list", { name: "Payment providers" }))
+        .getAllByRole("listitem", { name: /pay|pesa/i })
+        .map((li) => li.getAttribute("aria-label"));
 
-    const card = await screen.findByRole("article", { name: "My FakePay" });
-    expect(within(card).getByText("••••7Y3K")).toBeInTheDocument();
-    expect(within(card).getByText("MERCH-001")).toBeInTheDocument();
-    expect(within(card).getByText(/webhooks\/gateways\/gw_abc/)).toBeInTheDocument();
-    expect(within(card).getByRole("button", { name: /set default/i })).toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: "Coming soon" }));
+    expect(names()).toEqual(["AzamPay"]);
+    await user.click(screen.getByRole("radio", { name: "Connected" }));
+    expect(names()).toEqual(["InfinityPay"]);
+    await user.click(screen.getByRole("radio", { name: "Available" }));
+    expect(names()).toEqual(["InfinityPay", "ClickPesa"]);
+    await user.click(screen.getByRole("radio", { name: "All" }));
+    await user.type(screen.getByRole("searchbox", { name: /search providers/i }), "click");
+    expect(names()).toEqual(["ClickPesa"]);
+    expect(list).toBeTruthy();
   });
 
-  it("does not offer Set default for a gateway that cannot collect", async () => {
-    serve(overview({ gateways: [gateway({ status: "unverified", can_collect: false })] }));
-    renderWithProviders(<PaymentGatewaysPage />);
-
-    const card = await screen.findByRole("article", { name: "My FakePay" });
-    expect(within(card).queryByRole("button", { name: /set default/i })).not.toBeInTheDocument();
-    expect(within(card).getByText("Not verified")).toBeInTheDocument();
-  });
-
-  it("lists coming-soon providers without a Connect action", async () => {
+  it("walks through provider, environment, credentials, webhook, verify and default", async () => {
     serve(overview());
-    renderWithProviders(<PaymentGatewaysPage />);
-
-    await screen.findByText("Card Gateway");
-    const connectButtons = screen.getAllByRole("button", { name: /^connect$/i });
-    expect(connectButtons).toHaveLength(1);
-    expect(screen.getByText("Coming soon")).toBeInTheDocument();
-  });
-
-  it("renders the provider's own fields with secrets masked and submits them once", async () => {
-    serve(overview());
-    mutateMock.mockResolvedValue({ success: true, data: gateway({ status: "unverified" }) });
+    const saved = gateway({ status: "unverified" });
+    mutateMock.mockImplementation((path: string) => {
+      if (path === "/api/v1/payment-gateways") return Promise.resolve({ success: true, data: saved });
+      if (path.endsWith("/verify"))
+        return Promise.resolve({
+          success: true,
+          data: { outcome: "connected", message: "InfinityPay accepted your secret key.", gateway: gateway() },
+        });
+      return Promise.reject(new Error("unexpected"));
+    });
     const user = userEvent.setup();
     renderWithProviders(<PaymentGatewaysPage />);
 
-    await user.click(await screen.findByRole("button", { name: /^connect$/i }));
-    const dialog = screen.getByRole("dialog", { name: /connect fakepay/i });
-    const apiKey = within(dialog).getByLabelText(/^api key$/i);
-    expect(apiKey).toHaveAttribute("type", "password");
-    expect(apiKey).toHaveAttribute("autocomplete", "new-password");
-    expect(within(dialog).getByLabelText(/merchant id/i)).toHaveAttribute("type", "text");
+    const list = await screen.findByRole("list", { name: "Payment providers" });
+    await user.click(within(within(list).getByRole("listitem", { name: "InfinityPay" })).getByRole("button", { name: /^connect$/i }));
+    const dialog = screen.getByRole("dialog", { name: /connect infinitypay/i });
 
-    await user.type(within(dialog).getByLabelText(/merchant id/i), "MERCH-001");
-    await user.type(apiKey, "fake_live_secret_value_7Y3K");
-    await user.click(within(dialog).getByRole("button", { name: /save & connect/i }));
+    await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+    await user.click(within(dialog).getByRole("radio", { name: /sandbox/i }));
+    await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+
+    const secret = within(dialog).getByLabelText(/^secret key$/i);
+    expect(secret).toHaveAttribute("type", "password");
+    expect(secret).toHaveAttribute("autocomplete", "new-password");
+    await user.type(secret, "sk_test_secret_value_7Y3K");
+    await user.click(within(dialog).getByRole("button", { name: /save credentials/i }));
 
     await waitFor(() => expect(mutateMock).toHaveBeenCalledTimes(1));
-    const [path, options] = mutateMock.mock.calls[0] as [string, { body: Record<string, unknown> }];
-    expect(path).toBe("/api/v1/payment-gateways");
+    const [, options] = mutateMock.mock.calls[0] as [string, { body: Record<string, unknown> }];
     expect(options.body).toMatchObject({
-      provider: "fakepay",
-      environment: "production",
-      credentials: { merchant_id: "MERCH-001", api_key: "fake_live_secret_value_7Y3K" },
+      provider: "INFINITYPAY",
+      environment: "sandbox",
+      credentials: { secret_key: "sk_test_secret_value_7Y3K" },
     });
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(screen.queryByDisplayValue("fake_live_secret_value_7Y3K")).not.toBeInTheDocument();
+
+    expect(await within(dialog).findByText(WEBHOOK)).toBeInTheDocument();
+    expect(within(dialog).getByText("Register this webhook URL in your provider dashboard.")).toBeInTheDocument();
+    expect(screen.queryByDisplayValue("sk_test_secret_value_7Y3K")).not.toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+    await user.click(within(dialog).getByRole("button", { name: /verify connection/i }));
+    expect(await within(dialog).findByText("InfinityPay accepted your secret key.")).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+    // Beta: can't collect yet, so no Set as default.
+    expect(within(dialog).queryByRole("button", { name: /set as default/i })).not.toBeInTheDocument();
+    expect(within(dialog).getByText(/isn't live in Infinity Billing yet/i)).toBeInTheDocument();
+  });
+
+  it("shows the webhook panel, masked hints and Disconnect on a connected integration", async () => {
+    serve(overview({ gateways: [gateway()] }));
+    renderWithProviders(<PaymentGatewaysPage />);
+
+    const card = await screen.findByRole("article", { name: "My InfinityPay" });
+    expect(within(card).getByText("••••7Y3K")).toBeInTheDocument();
+    expect(within(card).getByText(WEBHOOK)).toBeInTheDocument();
+    expect(within(card).getByText("Register this webhook URL in your provider dashboard.")).toBeInTheDocument();
+    expect(within(card).getByText("Nothing received yet")).toBeInTheDocument();
+    expect(within(card).getByText("Beta")).toBeInTheDocument();
+    expect(within(card).getByRole("button", { name: /disconnect/i })).toBeInTheDocument();
+    expect(within(card).queryByRole("button", { name: /set default/i })).not.toBeInTheDocument();
+  });
+
+  it("explains why an unverifiable provider has no webhook URL", async () => {
+    serve(
+      overview({
+        gateways: [
+          gateway({
+            provider: "CLICKPESA",
+            provider_name: "ClickPesa",
+            display_name: "My ClickPesa",
+            webhook_url: null,
+            webhook_support: "unverifiable",
+          }),
+        ],
+      }),
+    );
+    renderWithProviders(<PaymentGatewaysPage />);
+    const card = await screen.findByRole("article", { name: "My ClickPesa" });
+    expect(within(card).getByText(/can't be authenticated/i)).toBeInTheDocument();
   });
 
   it("is read-only for staff who cannot manage gateways", async () => {
     serve(overview({ can_manage: false, gateways: [gateway()] }));
     renderWithProviders(<PaymentGatewaysPage />);
 
-    const card = await screen.findByRole("article", { name: "My FakePay" });
+    const card = await screen.findByRole("article", { name: "My InfinityPay" });
     expect(within(card).queryByRole("button", { name: /test connection/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^connect$/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: /how would you like/i })).not.toBeInTheDocument();
   });
 
   it("reports the verification result from Test connection", async () => {
-    serve(overview({ gateways: [gateway({ status: "unverified", can_collect: false })] }));
+    serve(overview({ gateways: [gateway({ status: "unverified" })] }));
     mutateMock.mockResolvedValue({
       success: true,
-      data: { outcome: "invalid_credentials", message: "Invalid API key", gateway: gateway() },
+      data: { outcome: "invalid_credentials", message: "InfinityPay rejected this secret key.", gateway: gateway() },
     });
     const user = userEvent.setup();
     renderWithProviders(<PaymentGatewaysPage />);
 
     await user.click(await screen.findByRole("button", { name: /test connection/i }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("My FakePay: Invalid API key");
+    expect(await screen.findByRole("alert")).toHaveTextContent("My InfinityPay: InfinityPay rejected this secret key.");
+  });
+
+  it("renders the marketplace in Kiswahili", async () => {
+    serve(overview());
+    renderWithProviders(<PaymentGatewaysPage />, { locale: "sw" });
+    expect(await screen.findByText("Hakuna Payment Gateway iliyounganishwa")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Wanakuja hivi karibuni" })).toBeInTheDocument();
+    expect(screen.getAllByText("Inakuja hivi karibuni").length).toBeGreaterThan(0);
+    expect(screen.getByText(/Production pekee/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/gateways\.(catalog|wizard|card|mode)\./);
   });
 });

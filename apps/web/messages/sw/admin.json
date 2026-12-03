@@ -282,7 +282,20 @@
     "configured": "Vitambulisho vimewekwa · imethibitishwa {when}",
     "paid30": "· {count} yamelipwa (siku 30)",
     "failed30": "{count} yameshindwa (siku 30)",
-    "openCount": "Maombi {count} ya utoaji yaliyo wazi"
+    "openCount": "Maombi {count} ya utoaji yaliyo wazi",
+    "providers": {
+      "title": "Watoa huduma wa malipo",
+      "provider": "Mtoa huduma",
+      "status": "Hali",
+      "integrations": "Miunganisho",
+      "verified": "Imethibitishwa",
+      "attention": "Inahitaji hatua",
+      "lastWebhook": "Webhook ya mwisho",
+      "managed": "Infinity Billing Gateway (inasimamiwa)",
+      "managedStatus": "Muunganisho wa jukwaa",
+      "tenantsUsing": "{count, plural, one {Mteja #} other {Wateja #}}",
+      "never": "Bado"
+    }
   },
   "reconciliation": {
     "title": "Ulinganishaji",

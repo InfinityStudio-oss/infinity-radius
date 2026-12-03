@@ -1,6 +1,6 @@
 {
   "title": "Njia za Malipo",
-  "description": "Chagua jinsi unavyokusanya malipo kutoka kwa wateja — kupitia Infinity Billing Gateway au mtoa huduma wako mwenyewe wa malipo.",
+  "description": "Chagua jinsi wateja wanavyokulipa — kupitia Infinity Billing Gateway au akaunti yako mwenyewe ya mtoa huduma wa malipo.",
   "loadError": "Imeshindikana kupakia njia za malipo",
   "noAccess": "Huna ruhusa ya kuona mipangilio ya malipo.",
   "choice": {
@@ -25,30 +25,34 @@
     "useAsDefault": "Tumia kama chaguo-msingi"
   },
   "mine": {
-    "title": "Njia zangu za malipo",
-    "emptyTitle": "Hakuna njia ya malipo iliyounganishwa",
-    "emptyBody": "Unganisha mtoa huduma wako wa malipo, au endelea kutumia Infinity Billing Gateway kukusanya malipo."
+    "title": "Gateway zangu",
+    "emptyTitle": "Hakuna Payment Gateway iliyounganishwa",
+    "emptyBody": "Unganisha mtoa huduma wako wa malipo, au endelea kutumia Infinity Billing Gateway.",
+    "connect": "Unganisha gateway"
   },
   "add": {
-    "title": "Ongeza njia ya malipo",
+    "title": "Soko la Payment Gateway",
     "unavailable": "Kuunganisha njia yako ya malipo bado hakupatikani kwenye jukwaa hili.",
     "available": "Inapatikana",
     "comingSoon": "Inakuja hivi karibuni",
     "connect": "Unganisha",
-    "comingSoonNote": "Watoa huduma walio na alama “Inakuja hivi karibuni” bado hawajaunganishwa na hawawezi kuchaguliwa sasa."
+    "comingSoonNote": "Watoa huduma walio na alama “Inakuja hivi karibuni” bado hawajaunganishwa na hawawezi kuchaguliwa sasa.",
+    "description": "Watoa huduma unaoweza kuunganisha kwa akaunti yako ya mfanyabiashara.",
+    "loadError": "Imeshindikana kupakia watoa huduma"
   },
   "notices": {
     "saved": "Taarifa zimehifadhiwa kwa usalama. Tumia “Jaribu muunganisho” kuzithibitisha kabla ya kupokea malipo.",
     "defaultSet": "{name} sasa ndiyo njia yako kuu ya kukusanya malipo.",
     "disabled": "{name} imezimwa.",
     "enabled": "{name} imewashwa.",
-    "removed": "{name} imeondolewa.",
-    "genericError": "Kuna hitilafu. Tafadhali jaribu tena."
+    "removed": "{name} imetenganishwa.",
+    "genericError": "Kuna hitilafu. Tafadhali jaribu tena.",
+    "testFailed": "Jaribio la muunganisho halikufanyika. Tafadhali jaribu tena."
   },
   "remove": {
-    "title": "Ondoa {name}?",
-    "body": "Taarifa zake zilizohifadhiwa zitafutwa kabisa. Malipo yaliyokwisha rekodiwa hayaathiriki.",
-    "confirm": "Ondoa njia ya malipo"
+    "title": "Tenganisha {name}?",
+    "body": "Taarifa zake za siri zilizohifadhiwa zitafutwa kabisa na Webhook URL yake itaacha kufanya kazi. Malipo yaliyokwisha rekodiwa hayaathiriki.",
+    "confirm": "Tenganisha"
   },
   "card": {
     "production": "Uzalishaji",
@@ -76,15 +80,33 @@
     "remove": "Ondoa",
     "capabilities": {
       "collections": "Makusanyo",
-      "status_check": "Ukaguzi wa hali",
+      "status_check": "Hali ya malipo",
       "webhooks": "Webhooks",
       "refunds": "Marejesho",
       "payouts": "Malipo kwa wateja",
       "balance": "Salio",
       "mobile_money": "Pesa za simu",
       "card": "Kadi",
-      "bank": "Benki"
-    }
+      "bank": "Benki",
+      "hosted_checkout": "Ukurasa wa malipo",
+      "payment_links": "Viungo vya malipo"
+    },
+    "never": "Bado",
+    "credentialsStatus": "Taarifa za siri",
+    "credentialsStored": "Zimehifadhiwa kwa usimbaji fiche",
+    "credentialsRotated": "Zilibadilishwa {when}",
+    "webhookTitle": "Webhook",
+    "webhookRegister": "Sajili Webhook URL hii kwenye dashibodi ya mtoa huduma wako.",
+    "webhookStatus": "Hali ya Webhook",
+    "webhookReceiving": "Inapokea",
+    "webhookWaiting": "Bado haijapokea chochote",
+    "lastWebhookLabel": "Webhook ya mwisho",
+    "webhookNone": {
+      "signed": "Ongeza webhook signing secret ya mtoa huduma ili upate Webhook URL.",
+      "unverifiable": "Webhook za mtoa huduma huyu haziwezi kuthibitishwa, kwa hiyo hazipokelewi. Hali ya malipo inathibitishwa kupitia API ya mtoa huduma.",
+      "none": "Mtoa huduma huyu hatumii Webhook."
+    },
+    "disconnect": "Tenganisha"
   },
   "credentials": {
     "optional": " (si lazima)",
@@ -105,5 +127,127 @@
     "cancel": "Ghairi",
     "saveConnect": "Hifadhi na unganisha",
     "replace": "Badilisha vitambulisho"
+  },
+  "mode": {
+    "title": "Njia ya malipo",
+    "infinity": "Infinity Billing Gateway",
+    "own": "Gateway yangu — {provider}",
+    "infinityBody": "Malipo ya wateja yanakusanywa kupitia gateway, pochi na utoaji unaosimamiwa na Infinity Billing.",
+    "ownBody": "Malipo ya wateja yanaingia kwenye akaunti yako kwa mtoa huduma, kwa mujibu wa makubaliano yako naye."
+  },
+  "catalog": {
+    "searchLabel": "Tafuta watoa huduma",
+    "searchPlaceholder": "Tafuta watoa huduma",
+    "filterLabel": "Chuja watoa huduma",
+    "filters": {
+      "all": "Wote",
+      "available": "Wanapatikana",
+      "connected": "Waliounganishwa",
+      "coming_soon": "Wanakuja hivi karibuni"
+    },
+    "noMatch": "Hakuna mtoa huduma anayelingana na “{query}”.",
+    "emptyFilter": "Hakuna watoa huduma katika mwonekano huu.",
+    "listLabel": "Watoa huduma wa malipo",
+    "connectedTag": "Imeunganishwa",
+    "env": {
+      "sandbox": "Sandbox",
+      "production": "Production"
+    },
+    "capabilitiesLabel": "Uwezo",
+    "webhook": {
+      "signed": "Inapokea Webhook zilizosainiwa",
+      "unverifiable": "Hali ya malipo inathibitishwa kupitia API ya mtoa huduma",
+      "none": "Hakuna Webhook"
+    },
+    "connect": "Unganisha",
+    "docs": "Nyaraka",
+    "website": "Tovuti",
+    "availability": {
+      "available": "Inapatikana",
+      "beta": "Beta",
+      "coming_soon": "Inakuja hivi karibuni"
+    },
+    "providers": {
+      "SELCOM_BYO": {
+        "description": "Tumia akaunti yako mwenyewe ya Selcom (API key, API secret na Vendor ID ulizopewa na Selcom). Ni tofauti na Infinity Billing Gateway.",
+        "note": "Unganisha na uthibitishe akaunti yako ya Selcom. Kukusanya malipo kupitia akaunti hii bado hakujaanza kwenye Infinity Billing. Hali ya malipo inathibitishwa kupitia API ya order-status ya Selcom."
+      },
+      "AZAMPAY": {
+        "description": "Pokea malipo ya simu kwenye akaunti yako mwenyewe ya AzamPay.",
+        "note": "Nyaraka rasmi za AzamPay kwa wasanidi programu bado hazijathibitishwa, kwa hiyo sehemu za taarifa za siri hazijathibitishwa."
+      },
+      "INFINITYPAY": {
+        "description": "Pokea malipo ya wateja kwenye akaunti yako mwenyewe ya InfinityPay kwa kutumia API key yako ya InfinityPay.",
+        "note": "Unganisha na uthibitishe key yako sasa. Kukusanya malipo kupitia InfinityPay bado hakujaanza kwenye Infinity Billing, kwa hiyo haiwezi kuwa gateway yako kuu."
+      },
+      "DALIPAY": {
+        "description": "Pokea malipo ya kadi na ya simu kwenye akaunti yako mwenyewe ya DaliPay.",
+        "note": "Nyaraka za DaliPay bado hazitaji anwani ya API yao, kwa hiyo muunganisho hauwezi kuthibitishwa."
+      },
+      "SONICPESA": {
+        "description": "Pokea malipo ya simu kwenye akaunti yako mwenyewe ya SonicPesa.",
+        "note": "Nyaraka za API za SonicPesa bado hazijathibitishwa, kwa hiyo sehemu za taarifa za siri hazijathibitishwa."
+      },
+      "CLICKPESA": {
+        "description": "Pokea malipo ya simu kwenye akaunti yako mwenyewe ya ClickPesa kwa kutumia Client ID na API key ya application yako ya ClickPesa.",
+        "note": "Production pekee — ClickPesa haina Sandbox. Unganisha na uthibitishe sasa; kukusanya malipo kupitia ClickPesa bado hakujaanza kwenye Infinity Billing. Webhook za ClickPesa haziwezi kuthibitishwa kwa nyaraka zao, kwa hiyo hali ya malipo huthibitishwa kupitia API ya ClickPesa."
+      }
+    }
+  },
+  "wizard": {
+    "title": "Unganisha {name}",
+    "progressLabel": "Hatua za kuunganisha",
+    "stepOf": "Hatua {step} kati ya {total}: {name}",
+    "steps": {
+      "provider": "Mtoa huduma",
+      "environment": "Mazingira",
+      "credentials": "Taarifa za siri",
+      "webhook": "Webhook",
+      "verify": "Thibitisha",
+      "default": "Kuu"
+    },
+    "cancel": "Ghairi",
+    "continue": "Endelea",
+    "back": "Rudi",
+    "done": "Maliza",
+    "env": {
+      "sandbox": "Sandbox",
+      "production": "Production"
+    },
+    "envHint": {
+      "sandbox": "Taarifa za majaribio — hakuna pesa halisi inayohamishwa.",
+      "production": "Taarifa halisi — malipo halisi."
+    },
+    "singleEnvironment": "{env} ndiyo mazingira pekee yanayotolewa na mtoa huduma huyu.",
+    "displayName": "Jina la kuonyesha",
+    "encrypted": "Taarifa za siri husimbwa kabla ya kuhifadhiwa na hazionyeshwi tena kwa ukamilifu.",
+    "saveError": "Imeshindikana kuhifadhi. Tafadhali jaribu tena.",
+    "saveCredentials": "Hifadhi taarifa za siri",
+    "webhookRegister": "Sajili Webhook URL hii kwenye dashibodi ya mtoa huduma wako.",
+    "copyWebhook": "Nakili Webhook URL",
+    "copy": "Nakili",
+    "copied": "Imenakiliwa",
+    "webhookSigningNote": "Webhook zinapokelewa tu zikiwa na sahihi halali iliyotengenezwa kwa webhook signing secret yako.",
+    "webhookNone": {
+      "signed": "Ongeza webhook signing secret ya mtoa huduma ili upate Webhook URL. Unaweza kuiongeza baadaye kwa Badilisha taarifa za siri.",
+      "unverifiable": "Webhook za mtoa huduma huyu haziwezi kuthibitishwa, kwa hiyo hazipokelewi. Hali ya malipo inathibitishwa kupitia API ya mtoa huduma.",
+      "none": "Mtoa huduma huyu hatumii Webhook."
+    },
+    "verifyBody": "Hakiki taarifa za siri na mtoa huduma. Hakuna kinachotozwa na hakuna malipo yanayoundwa.",
+    "verify": "Thibitisha muunganisho",
+    "verifyAgain": "Thibitisha tena",
+    "verifyError": "Uhakiki haukufanyika. Tafadhali jaribu tena.",
+    "outcome": {
+      "connected": "Imeunganishwa",
+      "invalid_credentials": "Taarifa za siri si sahihi",
+      "provider_unavailable": "Mtoa huduma hapatikani",
+      "configuration_incomplete": "Mipangilio haijakamilika"
+    },
+    "defaultBody": "Fanya gateway hii kuwa kuu kwa kukusanya malipo ya wateja. Gateway kuu ni moja tu kwa wakati mmoja, na malipo hayahamishiwi gateway nyingine kiotomatiki.",
+    "makeDefault": "Weka kuwa kuu",
+    "defaultDone": "{name} sasa ndiyo gateway yako kuu.",
+    "defaultError": "Imeshindikana kubadilisha gateway kuu. Tafadhali jaribu tena.",
+    "defaultNeedsVerify": "Thibitisha muunganisho kwanza. Gateway iliyothibitishwa pekee inaweza kuwa kuu.",
+    "defaultNotCollecting": "Kukusanya malipo kupitia mtoa huduma huyu bado hakujaanza kwenye Infinity Billing, kwa hiyo haiwezi kuwa kuu. Infinity Billing Gateway inabaki kuwa kuu."
   }
 }

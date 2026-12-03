@@ -282,7 +282,20 @@
     "configured": "Credentials configured · verified {when}",
     "paid30": "· {count} paid (30d)",
     "failed30": "{count} failed (30d)",
-    "openCount": "{count} open withdrawals"
+    "openCount": "{count} open withdrawals",
+    "providers": {
+      "title": "Payment providers",
+      "provider": "Provider",
+      "status": "Status",
+      "integrations": "Integrations",
+      "verified": "Verified",
+      "attention": "Needs attention",
+      "lastWebhook": "Last webhook",
+      "managed": "Infinity Billing Gateway (managed)",
+      "managedStatus": "Platform integration",
+      "tenantsUsing": "{count, plural, one {# tenant} other {# tenants}}",
+      "never": "Never"
+    }
   },
   "reconciliation": {
     "title": "Reconciliation",

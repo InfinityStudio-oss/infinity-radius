@@ -1,6 +1,6 @@
 {
   "title": "Payment Gateways",
-  "description": "Choose how you collect payments from customers — through the Infinity Billing Gateway or your own payment provider.",
+  "description": "Choose how customers pay you — through the Infinity Billing Gateway or your own payment provider account.",
   "loadError": "Unable to load payment gateways",
   "noAccess": "You don't have access to payment settings.",
   "choice": {
@@ -27,28 +27,32 @@
   "mine": {
     "title": "My gateways",
     "emptyTitle": "No payment gateway connected",
-    "emptyBody": "Connect your own payment provider, or keep using the Infinity Billing Gateway to collect payments."
+    "emptyBody": "Connect your own payment provider, or continue using Infinity Billing Gateway.",
+    "connect": "Connect a gateway"
   },
   "add": {
-    "title": "Add a payment gateway",
+    "title": "Payment gateway marketplace",
     "unavailable": "Connecting your own gateway isn't available on this platform yet.",
     "available": "Available",
     "comingSoon": "Coming soon",
     "connect": "Connect",
-    "comingSoonNote": "Providers marked “Coming soon” are planned integrations and can't be connected yet."
+    "comingSoonNote": "Providers marked “Coming soon” are planned integrations and can't be connected yet.",
+    "description": "Providers you can connect with your own merchant account.",
+    "loadError": "Unable to load providers"
   },
   "notices": {
     "saved": "Credentials saved securely. Use “Test connection” to verify them before taking payments.",
     "defaultSet": "{name} is now your default for collecting payments.",
     "disabled": "{name} disabled.",
     "enabled": "{name} enabled.",
-    "removed": "{name} removed.",
-    "genericError": "Something went wrong. Please try again."
+    "removed": "{name} disconnected.",
+    "genericError": "Something went wrong. Please try again.",
+    "testFailed": "The connection test couldn't run. Please try again."
   },
   "remove": {
-    "title": "Remove {name}?",
-    "body": "Its stored credentials will be permanently deleted. Payments already recorded are not affected.",
-    "confirm": "Remove gateway"
+    "title": "Disconnect {name}?",
+    "body": "Its stored credentials are permanently deleted and its webhook URL stops working. Payments already recorded are not affected.",
+    "confirm": "Disconnect"
   },
   "card": {
     "production": "Production",
@@ -76,15 +80,33 @@
     "remove": "Remove",
     "capabilities": {
       "collections": "Collections",
-      "status_check": "Status checks",
+      "status_check": "Payment status",
       "webhooks": "Webhooks",
       "refunds": "Refunds",
       "payouts": "Payouts",
       "balance": "Balance",
       "mobile_money": "Mobile money",
       "card": "Cards",
-      "bank": "Bank"
-    }
+      "bank": "Bank",
+      "hosted_checkout": "Hosted checkout",
+      "payment_links": "Payment links"
+    },
+    "never": "Never",
+    "credentialsStatus": "Credentials",
+    "credentialsStored": "Stored encrypted",
+    "credentialsRotated": "Replaced {when}",
+    "webhookTitle": "Webhook",
+    "webhookRegister": "Register this webhook URL in your provider dashboard.",
+    "webhookStatus": "Webhook status",
+    "webhookReceiving": "Receiving",
+    "webhookWaiting": "Nothing received yet",
+    "lastWebhookLabel": "Last webhook",
+    "webhookNone": {
+      "signed": "Add the provider's webhook signing secret to get a webhook URL.",
+      "unverifiable": "This provider's webhooks can't be authenticated, so none are accepted. Payment status is confirmed through the provider's API instead.",
+      "none": "This provider doesn't use webhooks."
+    },
+    "disconnect": "Disconnect"
   },
   "credentials": {
     "optional": " (optional)",
@@ -105,5 +127,127 @@
     "cancel": "Cancel",
     "saveConnect": "Save & connect",
     "replace": "Replace credentials"
+  },
+  "mode": {
+    "title": "Payment mode",
+    "infinity": "Infinity Billing Gateway",
+    "own": "My own gateway — {provider}",
+    "infinityBody": "Customer payments are collected through Infinity Billing's managed gateway, wallet and withdrawals.",
+    "ownBody": "Customer payments go to your own provider account under your agreement with that provider."
+  },
+  "catalog": {
+    "searchLabel": "Search providers",
+    "searchPlaceholder": "Search providers",
+    "filterLabel": "Filter providers",
+    "filters": {
+      "all": "All",
+      "available": "Available",
+      "connected": "Connected",
+      "coming_soon": "Coming soon"
+    },
+    "noMatch": "No provider matches “{query}”.",
+    "emptyFilter": "No providers in this view.",
+    "listLabel": "Payment providers",
+    "connectedTag": "Connected",
+    "env": {
+      "sandbox": "Sandbox",
+      "production": "Production"
+    },
+    "capabilitiesLabel": "Capabilities",
+    "webhook": {
+      "signed": "Signed webhooks supported",
+      "unverifiable": "Status confirmed through the provider's API",
+      "none": "No webhooks"
+    },
+    "connect": "Connect",
+    "docs": "Documentation",
+    "website": "Website",
+    "availability": {
+      "available": "Available",
+      "beta": "Beta",
+      "coming_soon": "Coming soon"
+    },
+    "providers": {
+      "SELCOM_BYO": {
+        "description": "Use your own Selcom merchant account (API key, API secret and Vendor ID issued to you by Selcom). Separate from the Infinity Billing Gateway.",
+        "note": "Connect and verify your own Selcom account. Collecting through it isn't live in Infinity Billing yet. Payment status is confirmed through Selcom's order-status API."
+      },
+      "AZAMPAY": {
+        "description": "Receive mobile money payments into your own AzamPay merchant account.",
+        "note": "AzamPay's official developer documentation couldn't be verified yet, so its credential fields aren't confirmed."
+      },
+      "INFINITYPAY": {
+        "description": "Receive customer payments into your own InfinityPay merchant account with your InfinityPay API key.",
+        "note": "Connect and verify your key now. Collecting payments through InfinityPay isn't live in Infinity Billing yet, so it can't be your default gateway."
+      },
+      "DALIPAY": {
+        "description": "Receive card and mobile money payments into your own DaliPay account.",
+        "note": "DaliPay's documentation doesn't publish its API address yet, so a connection can't be verified."
+      },
+      "SONICPESA": {
+        "description": "Receive mobile money payments into your own SonicPesa account.",
+        "note": "SonicPesa's API documentation couldn't be verified yet, so its credential fields aren't confirmed."
+      },
+      "CLICKPESA": {
+        "description": "Receive mobile money payments into your own ClickPesa account using a ClickPesa application's Client ID and API key.",
+        "note": "Production only — ClickPesa has no sandbox. Connect and verify now; collecting through ClickPesa isn't live in Infinity Billing yet. ClickPesa webhooks can't be authenticated from its documentation, so payment status is always confirmed through ClickPesa's API."
+      }
+    }
+  },
+  "wizard": {
+    "title": "Connect {name}",
+    "progressLabel": "Connection steps",
+    "stepOf": "Step {step} of {total}: {name}",
+    "steps": {
+      "provider": "Provider",
+      "environment": "Environment",
+      "credentials": "Credentials",
+      "webhook": "Webhook",
+      "verify": "Verify",
+      "default": "Default"
+    },
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "back": "Back",
+    "done": "Done",
+    "env": {
+      "sandbox": "Sandbox",
+      "production": "Production"
+    },
+    "envHint": {
+      "sandbox": "Test credentials — no real money moves.",
+      "production": "Live credentials — real payments."
+    },
+    "singleEnvironment": "{env} is the only environment this provider offers.",
+    "displayName": "Display name",
+    "encrypted": "Credentials are encrypted before they're stored and are never shown again in full.",
+    "saveError": "Couldn't save. Please try again.",
+    "saveCredentials": "Save credentials",
+    "webhookRegister": "Register this webhook URL in your provider dashboard.",
+    "copyWebhook": "Copy webhook URL",
+    "copy": "Copy",
+    "copied": "Copied",
+    "webhookSigningNote": "Deliveries are accepted only when they carry a valid signature made with your webhook signing secret.",
+    "webhookNone": {
+      "signed": "Add the provider's webhook signing secret to get a webhook URL. You can add it later with Replace credentials.",
+      "unverifiable": "This provider's webhooks can't be authenticated, so none are accepted. Payment status is confirmed through the provider's API instead.",
+      "none": "This provider doesn't use webhooks."
+    },
+    "verifyBody": "Check the credentials with the provider. Nothing is charged and no payment is created.",
+    "verify": "Verify connection",
+    "verifyAgain": "Verify again",
+    "verifyError": "The check couldn't run. Please try again.",
+    "outcome": {
+      "connected": "Connected",
+      "invalid_credentials": "Invalid credentials",
+      "provider_unavailable": "Provider unavailable",
+      "configuration_incomplete": "Configuration incomplete"
+    },
+    "defaultBody": "Make this gateway the default for collecting customer payments. Only one default is active at a time, and payments are never switched to another gateway automatically.",
+    "makeDefault": "Set as default",
+    "defaultDone": "{name} is now your default gateway.",
+    "defaultError": "Couldn't change the default. Please try again.",
+    "defaultNeedsVerify": "Verify the connection first. Only a verified gateway can become your default.",
+    "defaultNotCollecting": "Collecting payments through this provider isn't live in Infinity Billing yet, so it can't be your default. Infinity Billing Gateway stays your default."
   }
 }

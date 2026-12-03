@@ -2,13 +2,12 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { CreditCard, Info, Plus } from "lucide-react";
-import { ConfirmationDialog, ErrorState, LoadingSkeleton, PageHeader, StatusBadge } from "@infinity-radius/ui";
+import { Building2, CreditCard, Info, Plug, Store } from "lucide-react";
+import { ConfirmationDialog, ErrorState, LoadingSkeleton, PageHeader } from "@infinity-radius/ui";
 import { ApiClientError, apiMutate } from "@/lib/api-client";
 import { useAccessToken } from "@/lib/hooks/use-access-token";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
 import {
-  CAPABILITY_LABEL,
   type PaymentGatewaysOverview,
   type ProviderDef,
   type TenantGateway,
@@ -16,6 +15,8 @@ import {
 } from "@/lib/payment-gateways";
 import { CredentialsDialog } from "@/components/dashboard/payment-gateways/credentials-dialog";
 import { InfinityBillingGatewayCard, TenantGatewayCard } from "@/components/dashboard/payment-gateways/gateway-cards";
+import { ConnectWizard } from "@/components/dashboard/payment-gateways/connect-wizard";
+import { ProviderCatalog } from "@/components/dashboard/payment-gateways/provider-catalog";
 
 interface Envelope<T> {
   success: boolean;
@@ -27,7 +28,7 @@ type Notice = { tone: "success" | "error" | "info"; text: string } | null;
 const NOTICE_STYLE = {
   success: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700",
   error: "border-red-500/30 bg-red-500/10 text-red-600",
-  info: "border-cyan-500/30 bg-cyan-500/10 text-cyan-700",
+  info: "border-primary/30 bg-primary/10 text-on-surface",
 } as const;
 
 export default function PaymentGatewaysPage() {
@@ -36,13 +37,18 @@ export default function PaymentGatewaysPage() {
   const overview = useApiQuery<Envelope<PaymentGatewaysOverview>>("/api/v1/payment-gateways");
   const providers = useApiQuery<Envelope<ProviderDef[]>>("/api/v1/payment-gateways/providers");
 
-  const [dialog, setDialog] = useState<
-    { kind: "connect"; provider: ProviderDef } | { kind: "rotate"; gateway: TenantGateway } | null
-  >(null);
+  const [dialog, setDialog] = useState<{ kind: "rotate"; gateway: TenantGateway } | null>(null);
+  const [connecting, setConnecting] = useState<ProviderDef | null>(null);
   const [busy, setBusy] = useState<{ id: string; action: string } | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const [removing, setRemoving] = useState<TenantGateway | null>(null);
   const [promptDismissed, setPromptDismissed] = useState(false);
+  // Keep showing the last loaded overview while a refetch runs, so saving
+  // or testing a gateway never blanks the page (or unmounts an open wizard).
+  const [lastOverview, setLastOverview] = useState<PaymentGatewaysOverview | null>(null);
+  const fresh = overview.data?.data ?? null;
+  if (fresh && fresh !== lastOverview) setLastOverview(fresh);
+  const shown = fresh ?? lastOverview;
 
   async function run(id: string, action: string, request: () => Promise<unknown>, success?: string) {
     setBusy({ id, action });
@@ -80,13 +86,13 @@ export default function PaymentGatewaysPage() {
       setNotice({ tone: ok ? "success" : "error", text: `${gateway.display_name}: ${result.data.message}` });
       overview.refetch();
     } catch (err) {
-      setNotice({ tone: "error", text: err instanceof ApiClientError ? err.message : "Test failed." });
+      setNotice({ tone: "error", text: err instanceof ApiClientError ? err.message : t("notices.testFailed") });
     } finally {
       setBusy(null);
     }
   }
 
-  if (overview.state === "loading") {
+  if (!shown && overview.state === "loading") {
     return (
       <div className="flex flex-col gap-5">
         <PageHeader title={t("title")} description={t("description")} />
@@ -95,7 +101,7 @@ export default function PaymentGatewaysPage() {
     );
   }
 
-  if (overview.state === "error" || !overview.data) {
+  if (!shown) {
     return (
       <div className="flex flex-col gap-5">
         <PageHeader title={t("title")} description={t("description")} />
@@ -108,17 +114,20 @@ export default function PaymentGatewaysPage() {
     );
   }
 
-  const data = overview.data.data;
+  const data = shown;
   const canManage = data.can_manage;
   const catalog = providers.data?.data ?? [];
   const showPrompt = canManage && !data.choice.explicit && !promptDismissed;
+  const ownDefault =
+    data.choice.collection_gateway === "tenant_gateway"
+      ? data.gateways.find((g) => g.id === data.choice.gateway_id) ?? null
+      : null;
+  const scrollToCatalog = () =>
+    document.getElementById("gateway-catalog")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title={t("title")}
-        description={t("description")}
-      />
+      <PageHeader title={t("title")} description={t("description")} />
 
       {notice && (
         <p role={notice.tone === "error" ? "alert" : "status"} className={`rounded-xl border px-4 py-3 text-sm ${NOTICE_STYLE[notice.tone]}`}>
@@ -126,45 +135,50 @@ export default function PaymentGatewaysPage() {
         </p>
       )}
 
-      {showPrompt && (
-        <section aria-labelledby="collect-choice" className="rounded-2xl border border-cyan-500/30 bg-cyan-500/5 p-5">
-          <h2 id="collect-choice" className="text-on-surface font-semibold">
-            {t("choice.title")}
-          </h2>
-          <p className="text-on-surface-variant mt-1 text-sm">
-            {t("choice.body")}
-          </p>
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+      <section aria-labelledby="payment-mode" className="bg-surface-container-low border-outline-variant/60 rounded-2xl border p-5">
+        <p id="payment-mode" className="text-on-surface-variant text-xs font-semibold uppercase tracking-wider">
+          {t("mode.title")}
+        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <span className="bg-primary/10 text-primary flex h-10 w-10 items-center justify-center rounded-xl">
+            {ownDefault ? <Store size={18} aria-hidden="true" /> : <Building2 size={18} aria-hidden="true" />}
+          </span>
+          <div className="min-w-0">
+            <p className="text-on-surface text-lg font-semibold">
+              {ownDefault ? t("mode.own", { provider: ownDefault.provider_name }) : t("mode.infinity")}
+            </p>
+            <p className="text-on-surface-variant text-sm">
+              {ownDefault ? t("mode.ownBody") : t("mode.infinityBody")}
+            </p>
+          </div>
+        </div>
+        {showPrompt && (
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <p className="text-on-surface-variant flex-1 text-sm">{t("choice.body")}</p>
             <button
               type="button"
-              className="bg-primary text-on-primary rounded-lg px-4 py-2 text-sm font-semibold"
-              onClick={() => setDefault({ collection_gateway: "infinity_billing" }, "Infinity Billing Gateway")}
+              className="bg-primary text-on-primary h-9 rounded-lg px-4 text-sm font-semibold"
+              onClick={() => setDefault({ collection_gateway: "infinity_billing" }, t("mode.infinity"))}
               disabled={busy !== null}
             >
               {t("choice.useInfinity")}
             </button>
-            <a
-              href="#add-gateway"
-              className="border-outline-variant text-on-surface rounded-lg border px-4 py-2 text-center text-sm font-semibold"
-            >
-              {t("choice.ownGateway")}
-            </a>
             <button
               type="button"
-              className="text-on-surface-variant rounded-lg px-4 py-2 text-sm font-semibold"
+              className="text-on-surface-variant h-9 rounded-lg px-3 text-sm font-semibold"
               onClick={() => setPromptDismissed(true)}
             >
               {t("choice.later")}
             </button>
           </div>
-        </section>
-      )}
+        )}
+      </section>
 
       <InfinityBillingGatewayCard
         gateway={data.infinity_billing}
         canManage={canManage}
         busy={busy !== null}
-        onMakeDefault={() => setDefault({ collection_gateway: "infinity_billing" }, "Infinity Billing Gateway")}
+        onMakeDefault={() => setDefault({ collection_gateway: "infinity_billing" }, t("mode.infinity"))}
       />
 
       <section aria-labelledby="my-gateways" className="flex flex-col gap-3">
@@ -175,9 +189,28 @@ export default function PaymentGatewaysPage() {
           <div className="border-outline-variant/60 flex flex-col items-center rounded-2xl border border-dashed p-8 text-center">
             <CreditCard size={28} className="text-on-surface-variant" aria-hidden="true" />
             <p className="text-on-surface mt-3 font-semibold">{t("mine.emptyTitle")}</p>
-            <p className="text-on-surface-variant mt-1 max-w-md text-sm">
-              {t("mine.emptyBody")}
-            </p>
+            <p className="text-on-surface-variant mt-1 max-w-md text-sm">{t("mine.emptyBody")}</p>
+            {canManage && (
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                {!data.infinity_billing.is_default || !data.choice.explicit ? (
+                  <button
+                    type="button"
+                    className="border-outline-variant text-on-surface h-9 rounded-lg border px-4 text-sm font-semibold"
+                    onClick={() => setDefault({ collection_gateway: "infinity_billing" }, t("mode.infinity"))}
+                    disabled={busy !== null}
+                  >
+                    {t("choice.useInfinity")}
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className="bg-primary text-on-primary inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold"
+                  onClick={scrollToCatalog}
+                >
+                  <Plug size={14} aria-hidden="true" /> {t("mine.connect")}
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -210,12 +243,12 @@ export default function PaymentGatewaysPage() {
         )}
       </section>
 
-      <section id="add-gateway" aria-labelledby="add-gateway-title" className="flex flex-col gap-3 scroll-mt-24">
-        <div className="flex items-center gap-2">
-          <Plus size={18} className="text-on-surface-variant" aria-hidden="true" />
-          <h2 id="add-gateway-title" className="text-on-surface text-lg font-semibold">
+      <section id="gateway-catalog" aria-labelledby="gateway-catalog-title" className="flex scroll-mt-24 flex-col gap-3">
+        <div>
+          <h2 id="gateway-catalog-title" className="text-on-surface text-lg font-semibold">
             {t("add.title")}
           </h2>
+          <p className="text-on-surface-variant text-sm">{t("add.description")}</p>
         </div>
         {!data.credential_storage_available && (
           <p className="text-on-surface-variant flex items-start gap-2 text-sm">
@@ -223,39 +256,26 @@ export default function PaymentGatewaysPage() {
             {t("add.unavailable")}
           </p>
         )}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {catalog.map((provider) => {
-            const available = provider.availability === "available";
-            return (
-              <div key={provider.key} className="bg-surface-container-low border-outline-variant/60 flex flex-col rounded-2xl border p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-on-surface text-sm font-semibold">{provider.name}</h3>
-                  <StatusBadge variant={available ? "success" : "neutral"} label={available ? t("add.available") : t("add.comingSoon")} />
-                </div>
-                <p className="text-on-surface-variant mt-2 flex-1 text-xs leading-relaxed">{provider.description}</p>
-                {provider.capabilities.length > 0 && (
-                  <p className="text-on-surface-variant mt-2 text-[11px]">
-                    {provider.capabilities.map((c) => CAPABILITY_LABEL[c] ?? c).join(" · ")}
-                  </p>
-                )}
-                {available && canManage && (
-                  <button
-                    type="button"
-                    disabled={!data.credential_storage_available}
-                    onClick={() => setDialog({ kind: "connect", provider })}
-                    className="bg-primary text-on-primary mt-3 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
-                  >
-                    {t("add.connect")}
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <p className="text-on-surface-variant text-xs">
-          {t("add.comingSoonNote")}
-        </p>
+        {providers.state === "error" ? (
+          <ErrorState title={t("add.loadError")} onRetry={providers.refetch} />
+        ) : providers.state === "loading" ? (
+          <LoadingSkeleton className="h-40 w-full rounded-2xl" />
+        ) : (
+          <ProviderCatalog
+            providers={catalog}
+            gateways={data.gateways}
+            canManage={canManage}
+            storageAvailable={data.credential_storage_available}
+            onConnect={(provider) => setConnecting(provider)}
+          />
+        )}
       </section>
+
+      <ConnectWizard
+        provider={connecting}
+        onClose={() => setConnecting(null)}
+        onChanged={() => overview.refetch()}
+      />
 
       <CredentialsDialog
         mode={dialog}

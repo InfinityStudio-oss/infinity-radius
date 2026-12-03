@@ -4,7 +4,18 @@ import { ErrorState, LoadingSkeleton, PageHeader, StatusBadge, formatMoney } fro
 import { useTranslations } from "next-intl";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
 import { useStatusLabel } from "@/lib/use-status-label";
-import { GATEWAY_STATUS, formatDateTime, type GatewayStatus } from "@/lib/payment-gateways";
+import { GATEWAY_STATUS, formatDateTime, type GatewayStatus, type ProviderAvailability } from "@/lib/payment-gateways";
+import { AvailabilityBadge } from "@/components/dashboard/payment-gateways/provider-catalog";
+
+interface ProviderSummary {
+  key: string;
+  name: string;
+  availability: ProviderAvailability;
+  integrations: number;
+  verified: number;
+  needing_attention: number;
+  last_webhook_at: string | null;
+}
 
 interface AdminGateway {
   id: string;
@@ -40,6 +51,59 @@ interface Overview {
   gateways_needing_attention: number;
   open_withdrawals: number;
   rows: AdminRow[];
+  providers?: ProviderSummary[];
+}
+
+/** Infinity Billing's managed gateway plus the closed six-provider catalog —
+ * counts only; no tenant credentials ever reach this page. */
+function ProviderMonitor({ overview }: { overview: Overview }) {
+  const t = useTranslations("admin.infrastructure.providers");
+  const managed = overview.rows.filter((r) => r.collection_gateway !== "tenant_gateway").length;
+  return (
+    <section aria-labelledby="provider-monitor" className="bg-surface-container-low border-outline-variant/60 rounded-2xl border p-4">
+      <h2 id="provider-monitor" className="text-on-surface font-semibold">
+        {t("title")}
+      </h2>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[560px] text-left text-sm">
+          <thead>
+            <tr className="text-on-surface-variant border-outline-variant/60 border-b text-[11px] font-semibold uppercase tracking-wider">
+              <th className="py-2 pr-3">{t("provider")}</th>
+              <th className="py-2 pr-3">{t("status")}</th>
+              <th className="py-2 pr-3 text-right">{t("integrations")}</th>
+              <th className="py-2 pr-3 text-right">{t("verified")}</th>
+              <th className="py-2 pr-3 text-right">{t("attention")}</th>
+              <th className="py-2">{t("lastWebhook")}</th>
+            </tr>
+          </thead>
+          <tbody className="divide-outline-variant/40 divide-y">
+            <tr>
+              <td className="text-on-surface py-2 pr-3 font-medium">{t("managed")}</td>
+              <td className="py-2 pr-3 text-xs text-on-surface-variant">{t("managedStatus")}</td>
+              <td className="py-2 pr-3 text-right tabular-nums">{t("tenantsUsing", { count: managed })}</td>
+              <td className="py-2 pr-3 text-right">—</td>
+              <td className="py-2 pr-3 text-right">—</td>
+              <td className="py-2">—</td>
+            </tr>
+            {(overview.providers ?? []).map((p) => (
+              <tr key={p.key}>
+                <td className="text-on-surface py-2 pr-3 font-medium">{p.name}</td>
+                <td className="py-2 pr-3">
+                  <AvailabilityBadge availability={p.availability} />
+                </td>
+                <td className="py-2 pr-3 text-right tabular-nums">{p.integrations}</td>
+                <td className="py-2 pr-3 text-right tabular-nums">{p.verified}</td>
+                <td className={`py-2 pr-3 text-right tabular-nums ${p.needing_attention > 0 ? "text-warning font-semibold" : ""}`}>
+                  {p.needing_attention}
+                </td>
+                <td className="text-on-surface-variant py-2 text-xs">{formatDateTime(p.last_webhook_at, t("never"))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
 }
 
 function Tile({ label, value, tone }: { label: string; value: number; tone?: "warning" }) {
@@ -120,6 +184,8 @@ export default function PaymentInfrastructurePage() {
         <Tile label={t("tiles.attention")} value={overview.gateways_needing_attention} tone="warning" />
         <Tile label={t("tiles.openWithdrawals")} value={overview.open_withdrawals} tone="warning" />
       </div>
+
+      <ProviderMonitor overview={overview} />
 
       {overview.rows.length === 0 ? (
         <p className="text-on-surface-variant text-sm">{t("noTenants")}</p>
