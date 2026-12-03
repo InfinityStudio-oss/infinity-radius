@@ -414,8 +414,14 @@ route pushes through the tenant's own provider. Never a fallback either way.
 - **Disconnect** is refused while any of the gateway's payments is
   unresolved; afterwards `transactions.gateway_id` becomes NULL and the
   record stays.
-- **Not covered:** captive-portal (hotspot) purchases still require the
-  Infinity Billing route and are refused while a tenant gateway is default.
+- **Captive portal (hotspot) purchases** follow the same route. On the
+  tenant-gateway route the attempt row and the consumed single-use session
+  commit together before the push; COMPLETED marks `activation_status`
+  PENDING in the same transaction, and the existing provider-agnostic
+  activation sweep (`app/services/captive_activation.py`) grants access. No
+  wallet credit. An unanswered push shows the customer "still confirming —
+  do NOT pay again". Selcom being closed never routes a purchase to the
+  tenant gateway, and vice versa.
 - **Schema:** migration `b7d3f1a2c905` (additive: `transactions.gateway_id`,
   `transactions.provider_status`, partial index).
 

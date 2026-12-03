@@ -243,7 +243,7 @@
       "provider_unavailable": "Mtoa huduma hapatikani",
       "configuration_incomplete": "Mipangilio haijakamilika"
     },
-    "defaultBody": "Fanya gateway hii kuwa kuu kwa kukusanya malipo ya wateja. Gateway kuu ni moja tu kwa wakati mmoja, na malipo hayahamishiwi gateway nyingine kiotomatiki. Manunuzi ya Hotspot (captive portal) bado hayapiti kwenye gateway yako na yanakataliwa wakati ikiwa ndiyo kuu.",
+    "defaultBody": "Fanya gateway hii kuwa kuu kwa kukusanya malipo ya wateja — malipo unayoomba na manunuzi ya Hotspot. Gateway kuu ni moja tu kwa wakati mmoja, na malipo hayahamishiwi gateway nyingine kiotomatiki.",
     "makeDefault": "Weka kuwa kuu",
     "defaultDone": "{name} sasa ndiyo gateway yako kuu.",
     "defaultError": "Imeshindikana kubadilisha gateway kuu. Tafadhali jaribu tena.",

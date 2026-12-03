@@ -56,7 +56,11 @@ os.environ.setdefault("OTP_VERIFICATION_SECRET", "test-only-otp-secret-do-not-us
 # every test module, so onboarding/admin-tenant tests can use it as a plain
 # parameter without importing it directly (which ruff flags as a false-
 # positive F811 "redefinition" against the same-named test parameter).
-pytest_plugins = ["tests.onboarding_helpers", "tests.payout_helpers"]
+pytest_plugins = [
+    "tests.onboarding_helpers",
+    "tests.payout_helpers",
+    "tests.infinitypay_helpers",
+]
 
 
 @pytest.fixture(autouse=True)

@@ -260,7 +260,7 @@ describe("PaymentGatewaysPage", () => {
     expect(within(dialog).getByText(/can't take payments in Infinity Billing yet/i)).toBeInTheDocument();
   });
 
-  it("offers Set as default once the verified gateway can collect, with the hotspot warning", async () => {
+  it("offers Set as default once the verified gateway can collect, covering hotspot purchases", async () => {
     serve(overview());
     const collecting = gateway({ can_collect: true });
     mutateMock.mockImplementation((path: string) => {
@@ -285,7 +285,7 @@ describe("PaymentGatewaysPage", () => {
     await within(dialog).findByText("ok");
     await user.click(within(dialog).getByRole("button", { name: "Continue" }));
 
-    expect(within(dialog).getByText(/captive portal/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/hotspot purchases/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: /set as default/i }));
     await waitFor(() =>
       expect(mutateMock).toHaveBeenCalledWith(

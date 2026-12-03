@@ -40,6 +40,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import (
     COLLECTION_TERMINAL_STATUSES,
+    ActivationStatus,
     CollectionStatus,
     PaymentProvider,
     TransactionType,
@@ -172,6 +173,15 @@ class TenantGatewayCollectionService:
             values["provider_message"] = message[:300]
         if status is CollectionStatus.COMPLETED:
             values.setdefault("completed_at", _now())
+            # A paid hotspot purchase still needs its access granted. Marked
+            # PENDING here, in the same transaction as COMPLETED, so the
+            # existing activation sweep (app/services/captive_activation.py,
+            # provider-agnostic) picks it up even if this process dies now.
+            if (
+                transaction.transaction_type == TransactionType.CAPTIVE_PORTAL.value
+                and transaction.activation_status is None
+            ):
+                values.setdefault("activation_status", ActivationStatus.PENDING.value)
         if status in (CollectionStatus.FAILED, CollectionStatus.CANCELLED):
             values.setdefault("failed_at", _now())
         await self.repo.update(transaction, **values)
@@ -185,6 +195,69 @@ class TenantGatewayCollectionService:
 
     # --------------------------------------------------------- initiation
 
+    async def create_attempt(
+        self,
+        *,
+        gateway: TenantPaymentGateway,
+        tenant_id: UUID,
+        actor_id: UUID | None,
+        transaction_type: TransactionType,
+        amount: Decimal,
+        currency: str,
+        normalized_phone: str,
+        audit_action: str,
+        **row: Any,
+    ) -> Transaction:
+        """Creates the CREATED row (not yet committed) for one payment
+        attempt through `gateway`. The caller adds anything that must commit
+        WITH the row (e.g. consuming a single-use captive session), then
+        calls `send`. Caller has already resolved `gateway` (owned, enabled,
+        verified, collecting) and validated amount/currency/phone."""
+        if gateway.tenant_id != tenant_id:  # defense in depth; resolution guarantees it
+            raise NotFoundError("Payment gateway not found")
+        self._adapter(gateway)
+        self._credentials(gateway)  # unreadable credentials: refuse before any row exists
+        transaction = await self.repo.create(
+            tenant_id=tenant_id,
+            transaction_type=transaction_type.value,
+            payment_provider=_PAYMENT_PROVIDER[gateway.provider].value,
+            gateway_id=gateway.id,
+            reference=f"ib-{secrets.token_hex(10)}",
+            amount=str(amount),
+            currency=currency,
+            status=CollectionStatus.CREATED.value,
+            payer_phone=normalized_phone,
+            **row,
+        )
+        await self._audit(
+            transaction,
+            audit_action,
+            actor_id,
+            amount=str(amount),
+            gateway_id=str(gateway.id),
+        )
+        return transaction
+
+    async def send(
+        self,
+        transaction: Transaction,
+        *,
+        gateway: TenantPaymentGateway,
+        actor_id: UUID | None,
+    ) -> Transaction:
+        """Commits the attempt (control 2: the row exists before anything
+        reaches the provider), then sends it once."""
+        adapter = self._adapter(gateway)
+        credentials = self._credentials(gateway)
+        await self.db.commit()
+        result = await adapter.create_payment(
+            credentials=credentials,
+            environment=GatewayEnvironment(gateway.environment),
+            request=self._request_for(transaction),
+        )
+        await self._apply_send_result(transaction, result, actor_id=actor_id)
+        return transaction
+
     async def initiate(
         self,
         *,
@@ -196,43 +269,19 @@ class TenantGatewayCollectionService:
         normalized_phone: str,
         customer_id: UUID | None,
     ) -> Transaction:
-        """Caller has already resolved `gateway` (owned, enabled, verified,
-        collecting) and validated amount/currency/phone/customer."""
-        if gateway.tenant_id != tenant_id:  # defense in depth; resolution guarantees it
-            raise NotFoundError("Payment gateway not found")
-        adapter = self._adapter(gateway)
-        credentials = self._credentials(gateway)
-        provider = _PAYMENT_PROVIDER[gateway.provider]
-
-        transaction = await self.repo.create(
+        """A staff-requested Collection through the tenant's own gateway."""
+        transaction = await self.create_attempt(
+            gateway=gateway,
             tenant_id=tenant_id,
-            customer_id=customer_id,
-            transaction_type=TransactionType.COLLECTION.value,
-            payment_provider=provider.value,
-            gateway_id=gateway.id,
-            reference=f"ib-{secrets.token_hex(10)}",
-            amount=str(amount),
+            actor_id=actor_id,
+            transaction_type=TransactionType.COLLECTION,
+            amount=amount,
             currency=currency,
-            status=CollectionStatus.CREATED.value,
-            payer_phone=normalized_phone,
+            normalized_phone=normalized_phone,
+            audit_action="collection.created",
+            customer_id=customer_id,
         )
-        await self._audit(
-            transaction,
-            "collection.created",
-            actor_id,
-            amount=str(amount),
-            gateway_id=str(gateway.id),
-        )
-        # Control 2: the row exists before anything reaches the provider.
-        await self.db.commit()
-
-        result = await adapter.create_payment(
-            credentials=credentials,
-            environment=GatewayEnvironment(gateway.environment),
-            request=self._request_for(transaction),
-        )
-        await self._apply_send_result(transaction, result, actor_id=actor_id)
-        return transaction
+        return await self.send(transaction, gateway=gateway, actor_id=actor_id)
 
     async def _apply_send_result(
         self, transaction: Transaction, result: ProviderPaymentResult, *, actor_id: UUID | None

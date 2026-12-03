@@ -5,25 +5,25 @@ package and gives a phone number, a Transaction + PENDING Subscription are
 created, and a safe public transaction token lets the waiting screen poll
 status — never a database id.
 
-NO PAYMENT PROVIDER IS WIRED UP HERE YET. `initiate_payment` creates the
-Transaction and PENDING Subscription and then reports
-`provider_not_configured` — it contacts nobody. It previously called a
-legacy Selcom Collection stub that could only ever raise, which has been
-removed; the observable result is unchanged, and deliberately so.
+PAYMENT ROUTES. `initiate_payment` resolves the tenant's collection route
+once (app/payment_gateways/routing.py, no fallback):
 
-The validated Mobile Checkout provider that will replace it lives in
-app/services/selcom_payment_provider.py, already shared with the tenant
-Collection flow. Wiring it up is a later phase — see docs/architecture.md.
+* Infinity Billing Gateway — Selcom Mobile Checkout through the shared
+  provider in app/services/selcom_payment_provider.py; on a verified
+  COMPLETED the gross amount is split into the tenant's wallet
+  (`_finalize_captive_payment`).
+* The tenant's own gateway (InfinityPay) — app/services/
+  tenant_gateway_collections.py; the money settles in the tenant's own
+  account, so NOTHING is credited to the wallet.
 
-Payment confirmation (`mark_transaction_completed`) is therefore real,
-directly tested (activation, RADIUS provisioning, the wallet's
-gross -> platform fee / tenant share split via WalletService.process_collection,
-and the audit trail all genuinely happen) but currently reachable only
-from tests, since nothing yet initiates a real captive-portal payment.
+Either way, a COMPLETED purchase only marks access PENDING; access is
+granted separately by app/services/captive_activation.py, so a provisioning
+failure can never undo a payment.
 """
 
 from datetime import UTC, datetime
 from decimal import Decimal
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
@@ -44,8 +44,13 @@ from app.core.phone import normalize_tz_phone
 from app.core.transaction_token import create_transaction_token, resolve_transaction_token
 from app.integrations.selcom_collection.schemas import OrderStatusData
 from app.models.finance import Transaction
-from app.models.network import Customer, Package
-from app.payment_gateways.routing import GatewayUnavailableError, require_infinity_billing_route
+from app.models.network import CaptiveSession, Customer, Package
+from app.models.payment_gateways import TenantPaymentGateway
+from app.payment_gateways.routing import (
+    CollectionRoute,
+    GatewayUnavailableError,
+    resolve_collection_gateway,
+)
 from app.repositories.billing import PackageRepository
 from app.repositories.finance import TransactionRepository
 from app.repositories.network import RouterRepository
@@ -68,6 +73,10 @@ from app.services.radius_sync import (
 )
 from app.services.selcom_payment_provider import SelcomPaymentFlow, SelcomPaymentProvider
 from app.services.subscriptions import SubscriptionService
+from app.services.tenant_gateway_collections import (
+    TENANT_GATEWAY_PAYMENT_PROVIDERS,
+    TenantGatewayCollectionService,
+)
 from app.services.wallet import WalletService
 
 # The identity the captive-portal flow WILL use once it is wired to the
@@ -212,17 +221,17 @@ class CaptivePortalService:
         so a tampered request cannot under-pay for a package.
         """
         settings = get_settings()
+        selcom_open = bool(
+            settings.selcom_collection_enabled and settings.selcom_collection_production_enabled
+        )
 
         # --- GATE FIRST: no persistence, no provider contact ------------
-        if (
-            not settings.selcom_collection_enabled
-            or not settings.selcom_collection_production_enabled
-        ):
-            # Two independent kill switches, the same pair the tenant
-            # Collection flow respects — captive payments must never be a
-            # way around them. Returning here means no session consumed,
-            # no customer, no subscription, no transaction, no provider
-            # call: nothing to reconcile or clean up later.
+        if not selcom_open and not settings.tenant_gateway_collections_enabled:
+            # Every way this purchase could be paid is switched off: the two
+            # Selcom kill switches the tenant Collection flow respects, and
+            # the tenant-gateway switch. Returning here means no session
+            # consumed, no customer, no subscription, no transaction, no
+            # provider call: nothing to reconcile or clean up later.
             return CaptivePortalPaymentInitiateResult(
                 status="unavailable",
                 message=UNAVAILABLE_MESSAGE,
@@ -237,13 +246,20 @@ class CaptivePortalService:
             ) from exc
 
         # --- gateway routing: no persistence, no provider contact -------
-        # This flow charges through the Infinity Billing Gateway (Selcom).
-        # A tenant whose chosen collection gateway is their own provider is
-        # refused here rather than silently charged through Infinity
-        # Billing — see app/payment_gateways/routing.py (no fallback).
+        # Decided ONCE, from the tenant's own choice: the Infinity Billing
+        # Gateway (Selcom), or the tenant's own gateway. A tenant gateway
+        # that can't collect is refused — never swapped for Selcom, and
+        # Selcom being off is never a reason to use the tenant's gateway.
+        # See app/payment_gateways/routing.py (no fallback).
         try:
-            await require_infinity_billing_route(self.db, tenant_id=session.tenant_id)
+            resolved = await resolve_collection_gateway(self.db, tenant_id=session.tenant_id)
         except GatewayUnavailableError:
+            return CaptivePortalPaymentInitiateResult(
+                status="unavailable",
+                message=UNAVAILABLE_MESSAGE,
+            )
+        own_gateway = resolved.gateway if resolved.route is CollectionRoute.TENANT_GATEWAY else None
+        if own_gateway is None and not selcom_open:
             return CaptivePortalPaymentInitiateResult(
                 status="unavailable",
                 message=UNAVAILABLE_MESSAGE,
@@ -327,6 +343,26 @@ class CaptivePortalService:
         subscription = await SubscriptionService(self.db).create_awaiting_payment(
             tenant_id=session.tenant_id, customer_id=customer.id, package_id=package.id
         )
+
+        captive_row = {
+            "customer_id": customer.id,
+            "subscription_id": subscription.id,
+            "package_id": package.id,
+            "router_id": session.router_id,
+            "captive_session_id": session.id,
+            "device_mac": session.mac_address,
+            "channel": "captive_portal",
+        }
+        if own_gateway is not None:
+            return await self._initiate_through_own_gateway(
+                gateway=own_gateway,
+                session=session,
+                session_service=session_service,
+                package=package,
+                amount=amount,
+                normalized_phone=normalized_phone,
+                captive_row=captive_row,
+            )
 
         reference = self.provider.new_reference()
 
@@ -427,6 +463,70 @@ class CaptivePortalService:
             message="We could not start this payment. Please try again in a moment.",
         )
 
+    async def _initiate_through_own_gateway(
+        self,
+        *,
+        gateway: TenantPaymentGateway,
+        session: CaptiveSession,
+        session_service: CaptivePortalSessionService,
+        package: Package,
+        amount: Decimal,
+        normalized_phone: str,
+        captive_row: dict[str, Any],
+    ) -> CaptivePortalPaymentInitiateResult:
+        """The same purchase, paid into the tenant's OWN gateway account.
+        Nothing reaches the Infinity Billing wallet: on COMPLETED the
+        tenant-gateway service only marks access PENDING for the existing
+        activation sweep (see TenantGatewayCollectionService._set_status)."""
+        service = TenantGatewayCollectionService(self.db)
+        transaction = await service.create_attempt(
+            gateway=gateway,
+            tenant_id=session.tenant_id,
+            actor_id=None,
+            transaction_type=TransactionType.CAPTIVE_PORTAL,
+            amount=amount,
+            currency=DEFAULT_CURRENCY,
+            normalized_phone=normalized_phone,
+            audit_action="captive_portal.payment_initiated",
+            **captive_row,
+        )
+        # Spent in the SAME commit as the attempt row (send() commits both
+        # before contacting the provider), so a replayed token can't open a
+        # second attempt.
+        await session_service.consume(session=session)
+        transaction = await service.send(transaction, gateway=gateway, actor_id=None)
+
+        token = create_transaction_token(transaction.id)
+        if transaction.status == CollectionStatus.STK_SENT.value:
+            return CaptivePortalPaymentInitiateResult(
+                transaction_token=token,
+                status="pending",
+                amount=amount,
+                currency=DEFAULT_CURRENCY,
+                message="Check your phone and approve the payment prompt.",
+            )
+        if transaction.status == CollectionStatus.AMBIGUOUS.value:
+            # We can't tell whether a prompt went out. Never invite a second
+            # attempt: the waiting screen shows this as "still confirming —
+            # do NOT pay again" until the sweep resolves it.
+            return CaptivePortalPaymentInitiateResult(
+                transaction_token=token,
+                status="pending",
+                amount=amount,
+                currency=DEFAULT_CURRENCY,
+                message=(
+                    "We are confirming your payment request. If you get a prompt on your "
+                    "phone, approve it. Please do NOT start another payment."
+                ),
+            )
+        return CaptivePortalPaymentInitiateResult(
+            transaction_token=token,
+            status="failed",
+            amount=amount,
+            currency=DEFAULT_CURRENCY,
+            message="We could not start this payment. Please try again in a moment.",
+        )
+
     async def _finalize_captive_payment(
         self, transaction: Transaction, status_data: OrderStatusData
     ) -> None:
@@ -468,6 +568,14 @@ class CaptivePortalService:
         so a captive-specific caller never has to go through
         CollectionService to reach it.
         """
+        transaction = await self.transaction_repo.get_by_id(tenant_id=None, id=transaction_id)
+        if (
+            transaction is not None
+            and transaction.payment_provider in TENANT_GATEWAY_PAYMENT_PROVIDERS
+        ):
+            return await TenantGatewayCollectionService(self.db).reconcile(
+                transaction_id=transaction_id
+            )
         return await self.provider.reconcile(transaction_id=transaction_id)
 
     async def get_payment_status(self, *, token: str) -> CaptivePortalPaymentStatusResult:
