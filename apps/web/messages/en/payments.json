@@ -117,7 +117,11 @@
       "requestSent": "Request sent",
       "completed": "Completed",
       "ended": "Ended",
-      "lastUpdated": "Last updated"
+      "lastUpdated": "Last updated",
+      "gateway": "Payment gateway",
+      "ownGatewayNote": "This payment goes to your own {provider}. It is not added to your Infinity Billing wallet and can't be withdrawn here — the provider settles it under your agreement with them.",
+      "providerPaymentId": "{provider} payment ID",
+      "providerPaymentIdHint": "The provider's own id for this payment — quote it to the provider's support."
     },
     "statusUi": {
       "CREATED": {
@@ -176,7 +180,8 @@
         "label": "Needs review",
         "message": "This payment is in a state Infinity Billing is still checking. Do not create a duplicate request."
       }
-    }
+    },
+    "gateway": "Gateway"
   },
   "wallet": {
     "title": "Wallet",
@@ -233,5 +238,9 @@
     "awaitingApproval": "Withdrawal submitted — awaiting Super Admin approval.",
     "processing": "Withdrawal submitted — processing with the provider.",
     "close": "Close"
+  },
+  "providers": {
+    "SELCOM_COLLECTION": "Infinity Billing Gateway",
+    "INFINITYPAY": "InfinityPay (your account)"
   }
 }

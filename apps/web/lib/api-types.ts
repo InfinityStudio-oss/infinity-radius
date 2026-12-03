@@ -105,6 +105,10 @@ export interface TransactionRead {
    *  Never which provider settled it; that is payment_provider. */
   transaction_type?: string | null;
   payment_provider?: string | null;
+  /** The tenant's own gateway integration that took it (null for the
+   *  Infinity Billing Gateway) and that provider's own status word. */
+  gateway_id?: string | null;
+  provider_status?: string | null;
   /** ACCESS, not money. A row can be COMPLETED with activation FAILED. */
   activation_status?: string | null;
   activated_at?: string | null;

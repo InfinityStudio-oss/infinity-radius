@@ -178,7 +178,7 @@
       },
       "INFINITYPAY": {
         "description": "Receive customer payments into your own InfinityPay merchant account with your InfinityPay API key.",
-        "note": "Connect and verify your key now. Collecting payments through InfinityPay isn't live in Infinity Billing yet, so it can't be your default gateway."
+        "note": "Customer payments are pushed to the customer's phone and settle in your own InfinityPay account — not in your Infinity Billing wallet. Beta until the first live payment has been confirmed end to end."
       },
       "DALIPAY": {
         "description": "Receive card and mobile money payments into your own DaliPay account.",
@@ -243,11 +243,11 @@
       "provider_unavailable": "Provider unavailable",
       "configuration_incomplete": "Configuration incomplete"
     },
-    "defaultBody": "Make this gateway the default for collecting customer payments. Only one default is active at a time, and payments are never switched to another gateway automatically.",
+    "defaultBody": "Make this gateway the default for collecting customer payments. Only one default is active at a time, and payments are never switched to another gateway automatically. Hotspot (captive portal) purchases aren't supported through your own gateway yet and are refused while it is your default.",
     "makeDefault": "Set as default",
     "defaultDone": "{name} is now your default gateway.",
     "defaultError": "Couldn't change the default. Please try again.",
     "defaultNeedsVerify": "Verify the connection first. Only a verified gateway can become your default.",
-    "defaultNotCollecting": "Collecting payments through this provider isn't live in Infinity Billing yet, so it can't be your default. Infinity Billing Gateway stays your default."
+    "defaultNotCollecting": "This gateway can't take payments in Infinity Billing yet, so it can't be your default. Infinity Billing Gateway stays your default."
   }
 }

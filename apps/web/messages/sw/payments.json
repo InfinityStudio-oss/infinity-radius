@@ -117,7 +117,11 @@
       "requestSent": "Ombi lilitumwa",
       "completed": "Lilikamilika",
       "ended": "Liliisha",
-      "lastUpdated": "Lilisasishwa mwisho"
+      "lastUpdated": "Lilisasishwa mwisho",
+      "gateway": "Payment Gateway",
+      "ownGatewayNote": "Malipo haya yanaingia kwenye {provider}. Hayaongezwi kwenye pochi yako ya Infinity Billing na hayawezi kutolewa hapa — mtoa huduma huyalipa kwa mujibu wa makubaliano yako naye.",
+      "providerPaymentId": "Namba ya malipo ya {provider}",
+      "providerPaymentIdHint": "Namba ya mtoa huduma kwa malipo haya — itaje kwa huduma kwa wateja wa mtoa huduma."
     },
     "statusUi": {
       "CREATED": {
@@ -176,7 +180,8 @@
         "label": "Inahitaji ukaguzi",
         "message": "Malipo haya yako katika hali ambayo Infinity Billing bado inahakiki. Usitume ombi lingine."
       }
-    }
+    },
+    "gateway": "Gateway"
   },
   "wallet": {
     "title": "Pochi",
@@ -233,5 +238,9 @@
     "awaitingApproval": "Ombi limetumwa — linasubiri idhini ya Msimamizi wa Jukwaa.",
     "processing": "Ombi limetumwa — linashughulikiwa na mtoa huduma.",
     "close": "Funga"
+  },
+  "providers": {
+    "SELCOM_COLLECTION": "Infinity Billing Gateway",
+    "INFINITYPAY": "InfinityPay (akaunti yako)"
   }
 }

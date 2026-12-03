@@ -20,6 +20,7 @@ import type {
   TransactionRead,
 } from "@/lib/api-types";
 import { formatDateTimeShort, orDash } from "@/lib/collections/format";
+import { isOwnGatewayPayment, useProviderLabel } from "@/lib/payment-providers";
 import { CollectionStatusBadge } from "@/components/dashboard/collections/collection-status-badge";
 import { CollectionDetailDrawer } from "@/components/dashboard/collections/collection-detail-drawer";
 import { NewCollectionDialog } from "@/components/dashboard/collections/new-collection-dialog";
@@ -28,6 +29,7 @@ const PAGE_SIZE = 20;
 
 export default function CollectionsPage() {
   const t = useTranslations("payments.collections");
+  const providerLabel = useProviderLabel();
   const [page, setPage] = useState(1);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selected, setSelected] = useState<TransactionRead | null>(null);
@@ -85,10 +87,19 @@ export default function CollectionsPage() {
       ),
     },
     {
+      key: "payment_provider",
+      header: t("gateway"),
+      render: (row) => <span className="text-xs">{providerLabel(row.payment_provider)}</span>,
+    },
+    {
       key: "provider_reference",
       header: t("mobileMoneyRef"),
+      // An own-gateway payment's provider_reference is the provider's own
+      // payment id, not a mobile-money receipt — shown in the drawer instead.
       render: (row) => (
-        <span className="font-mono text-xs">{orDash(row.provider_reference)}</span>
+        <span className="font-mono text-xs">
+          {isOwnGatewayPayment(row.payment_provider) ? "—" : orDash(row.provider_reference)}
+        </span>
       ),
     },
     {

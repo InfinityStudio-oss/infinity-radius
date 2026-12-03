@@ -178,7 +178,7 @@
       },
       "INFINITYPAY": {
         "description": "Pokea malipo ya wateja kwenye akaunti yako mwenyewe ya InfinityPay kwa kutumia API key yako ya InfinityPay.",
-        "note": "Unganisha na uthibitishe key yako sasa. Kukusanya malipo kupitia InfinityPay bado hakujaanza kwenye Infinity Billing, kwa hiyo haiwezi kuwa gateway yako kuu."
+        "note": "Mteja anatumiwa ombi la malipo kwenye simu yake, na malipo yanaingia kwenye akaunti yako ya InfinityPay — si kwenye pochi yako ya Infinity Billing. Beta hadi malipo halisi ya kwanza yathibitishwe kikamilifu."
       },
       "DALIPAY": {
         "description": "Pokea malipo ya kadi na ya simu kwenye akaunti yako mwenyewe ya DaliPay.",
@@ -243,11 +243,11 @@
       "provider_unavailable": "Mtoa huduma hapatikani",
       "configuration_incomplete": "Mipangilio haijakamilika"
     },
-    "defaultBody": "Fanya gateway hii kuwa kuu kwa kukusanya malipo ya wateja. Gateway kuu ni moja tu kwa wakati mmoja, na malipo hayahamishiwi gateway nyingine kiotomatiki.",
+    "defaultBody": "Fanya gateway hii kuwa kuu kwa kukusanya malipo ya wateja. Gateway kuu ni moja tu kwa wakati mmoja, na malipo hayahamishiwi gateway nyingine kiotomatiki. Manunuzi ya Hotspot (captive portal) bado hayapiti kwenye gateway yako na yanakataliwa wakati ikiwa ndiyo kuu.",
     "makeDefault": "Weka kuwa kuu",
     "defaultDone": "{name} sasa ndiyo gateway yako kuu.",
     "defaultError": "Imeshindikana kubadilisha gateway kuu. Tafadhali jaribu tena.",
     "defaultNeedsVerify": "Thibitisha muunganisho kwanza. Gateway iliyothibitishwa pekee inaweza kuwa kuu.",
-    "defaultNotCollecting": "Kukusanya malipo kupitia mtoa huduma huyu bado hakujaanza kwenye Infinity Billing, kwa hiyo haiwezi kuwa kuu. Infinity Billing Gateway inabaki kuwa kuu."
+    "defaultNotCollecting": "Gateway hii bado haiwezi kupokea malipo kwenye Infinity Billing, kwa hiyo haiwezi kuwa kuu. Infinity Billing Gateway inabaki kuwa kuu."
   }
 }

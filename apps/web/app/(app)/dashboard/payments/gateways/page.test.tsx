@@ -257,7 +257,46 @@ describe("PaymentGatewaysPage", () => {
     await user.click(within(dialog).getByRole("button", { name: "Continue" }));
     // Beta: can't collect yet, so no Set as default.
     expect(within(dialog).queryByRole("button", { name: /set as default/i })).not.toBeInTheDocument();
-    expect(within(dialog).getByText(/isn't live in Infinity Billing yet/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/can't take payments in Infinity Billing yet/i)).toBeInTheDocument();
+  });
+
+  it("offers Set as default once the verified gateway can collect, with the hotspot warning", async () => {
+    serve(overview());
+    const collecting = gateway({ can_collect: true });
+    mutateMock.mockImplementation((path: string) => {
+      if (path === "/api/v1/payment-gateways") return Promise.resolve({ success: true, data: gateway({ status: "unverified" }) });
+      if (path.endsWith("/verify"))
+        return Promise.resolve({ success: true, data: { outcome: "connected", message: "ok", gateway: collecting } });
+      if (path.endsWith("/default")) return Promise.resolve({ success: true, data: {} });
+      return Promise.reject(new Error("unexpected " + path));
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<PaymentGatewaysPage />);
+
+    const list = await screen.findByRole("list", { name: "Payment providers" });
+    await user.click(within(within(list).getByRole("listitem", { name: "InfinityPay" })).getByRole("button", { name: /^connect$/i }));
+    const dialog = screen.getByRole("dialog", { name: /connect infinitypay/i });
+    await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+    await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+    await user.type(within(dialog).getByLabelText(/^secret key$/i), "sk_test_secret_value_7Y3K");
+    await user.click(within(dialog).getByRole("button", { name: /save credentials/i }));
+    await user.click(await within(dialog).findByRole("button", { name: "Continue" }));
+    await user.click(within(dialog).getByRole("button", { name: /verify connection/i }));
+    await within(dialog).findByText("ok");
+    await user.click(within(dialog).getByRole("button", { name: "Continue" }));
+
+    expect(within(dialog).getByText(/captive portal/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: /set as default/i }));
+    await waitFor(() =>
+      expect(mutateMock).toHaveBeenCalledWith(
+        "/api/v1/payment-gateways/default",
+        expect.objectContaining({
+          method: "PUT",
+          body: { collection_gateway: "tenant_gateway", gateway_id: "g1" },
+        }),
+      ),
+    );
+    expect(await within(dialog).findByText(/is now your default gateway/)).toBeInTheDocument();
   });
 
   it("shows the webhook panel, masked hints and Disconnect on a connected integration", async () => {

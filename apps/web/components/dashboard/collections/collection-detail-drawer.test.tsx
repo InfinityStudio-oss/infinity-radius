@@ -127,6 +127,29 @@ describe("CollectionDetailDrawer", () => {
   });
 });
 
+describe("CollectionDetailDrawer for a tenant's own gateway", () => {
+  it("names the provider, explains where the money goes and labels its id", () => {
+    renderWithProviders(
+      <CollectionDetailDrawer
+        transaction={transaction({ payment_provider: "INFINITYPAY", provider_reference: "col_42" })}
+        onClose={() => {}}
+      />,
+    );
+    expect(screen.getByText("InfinityPay (your account)")).toBeInTheDocument();
+    expect(screen.getByText(/not added to your Infinity Billing wallet/i)).toBeInTheDocument();
+    expect(screen.getByText("InfinityPay (your account) payment ID")).toBeInTheDocument();
+    expect(screen.queryByText("Mobile Money Reference")).not.toBeInTheDocument();
+  });
+
+  it("keeps the mobile money reference for Infinity Billing Gateway payments", () => {
+    renderWithProviders(
+      <CollectionDetailDrawer transaction={transaction({ payment_provider: "SELCOM_COLLECTION" })} onClose={() => {}} />,
+    );
+    expect(screen.getByText("Infinity Billing Gateway")).toBeInTheDocument();
+    expect(screen.queryByText(/not added to your Infinity Billing wallet/i)).not.toBeInTheDocument();
+  });
+});
+
 describe("CollectionStatusBadge", () => {
   it.each([
     ["COMPLETED", "Completed"],

@@ -9,6 +9,7 @@ import { useApiQuery } from "@/lib/hooks/use-api-query";
 import { COLLECTION_STATUSES, presentCollectionStatus } from "@/lib/collections/status";
 import { formatDateTime } from "@/lib/payment-gateways";
 import { useStatusLabel } from "@/lib/use-status-label";
+import { PAYMENT_PROVIDER_VALUES, useProviderLabel } from "@/lib/payment-providers";
 
 /**
  * Every customer payment, from BOTH sources — the tenant's unified
@@ -46,16 +47,16 @@ interface PaymentsResponse {
   meta: { page: number; page_size: number; total: number; total_pages: number };
 }
 
-const PROVIDER_LABEL: Record<string, string> = { SELCOM_COLLECTION: "Infinity Billing Gateway" };
 
 /** Display helpers bound to the active language. */
 function usePaymentLabels() {
   const t = useTranslations("payments");
   const status = useStatusLabel();
+  const providerLabel = useProviderLabel();
   return useMemo(
     () => ({
       source: (value: string | null) => (value && t.has(`types.${value}`) ? t(`types.${value}`) : "—"),
-      provider: (value: string | null) => (!value ? "—" : (PROVIDER_LABEL[value] ?? value)),
+      provider: providerLabel,
       // Only captive-portal purchases grant access; a manual Collection has
       // nothing to activate, so blank is correct rather than "pending".
       access: (row: PaymentRow) =>
@@ -66,7 +67,7 @@ function usePaymentLabels() {
             : "—",
       status: (value: string) => status("collection", value),
     }),
-    [t, status],
+    [t, status, providerLabel],
   );
 }
 
@@ -190,9 +191,9 @@ export default function PaymentsPage() {
             onChange={(e) => update("payment_provider", e.target.value)}
           >
             <option value="">{t("filters.all")}</option>
-            {Object.entries(PROVIDER_LABEL).map(([value, label]) => (
+            {PAYMENT_PROVIDER_VALUES.map((value) => (
               <option key={value} value={value}>
-                {label}
+                {labels.provider(value)}
               </option>
             ))}
           </select>

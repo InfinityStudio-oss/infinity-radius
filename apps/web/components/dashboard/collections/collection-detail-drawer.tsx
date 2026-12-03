@@ -6,6 +6,7 @@ import { formatMoney } from "@infinity-radius/ui";
 import { presentCollectionStatus } from "@/lib/collections/status";
 import { formatDateTime, orDash } from "@/lib/collections/format";
 import type { TransactionRead } from "@/lib/api-types";
+import { isOwnGatewayPayment, useProviderLabel } from "@/lib/payment-providers";
 import { CollectionStatusBadge } from "./collection-status-badge";
 
 export interface CollectionDetailDrawerProps {
@@ -24,9 +25,11 @@ export interface CollectionDetailDrawerProps {
 export function CollectionDetailDrawer({ transaction, onClose }: CollectionDetailDrawerProps) {
   const statusText = useCollectionStatusText();
   const t = useTranslations("payments.collections.drawer");
+  const providerLabel = useProviderLabel();
   if (!transaction) return null;
 
   const presentation = presentCollectionStatus(transaction.status);
+  const ownGateway = isOwnGatewayPayment(transaction.payment_provider);
 
   return (
     <div
@@ -74,10 +77,17 @@ export function CollectionDetailDrawer({ transaction, onClose }: CollectionDetai
           <Row label={t("customer")} value={orDash(transaction.payer_phone_masked)} mono />
           <Row label={t("channel")} value={orDash(transaction.channel)} />
           <Row label={t("currency")} value={transaction.currency} />
+          <Row label={t("gateway")} value={providerLabel(transaction.payment_provider)} />
           {/* Provider status word only (e.g. "COMPLETED"/"PENDING") — the
               API never returns a raw provider error or stack trace here. */}
           <Row label={t("providerStatus")} value={orDash(transaction.provider_message)} />
         </Section>
+
+        {ownGateway && (
+          <p className="bg-surface-container text-on-surface-variant mb-5 rounded-lg px-3 py-2 text-xs leading-relaxed">
+            {t("ownGatewayNote", { provider: providerLabel(transaction.payment_provider) })}
+          </p>
+        )}
 
         <Section title={t("references")}>
           <Row label={t("orderId")} value={transaction.reference} mono />
@@ -87,12 +97,21 @@ export function CollectionDetailDrawer({ transaction, onClose }: CollectionDetai
             mono
             hint={t("orderIdHint")}
           />
-          <Row
-            label={t("mobileMoneyRef")}
-            value={orDash(transaction.provider_reference)}
-            mono
-            hint={t("mobileMoneyRefHint")}
-          />
+          {ownGateway ? (
+            <Row
+              label={t("providerPaymentId", { provider: providerLabel(transaction.payment_provider) })}
+              value={orDash(transaction.provider_reference)}
+              mono
+              hint={t("providerPaymentIdHint")}
+            />
+          ) : (
+            <Row
+              label={t("mobileMoneyRef")}
+              value={orDash(transaction.provider_reference)}
+              mono
+              hint={t("mobileMoneyRefHint")}
+            />
+          )}
           <Row label={t("internalId")} value={transaction.id} mono />
         </Section>
 
