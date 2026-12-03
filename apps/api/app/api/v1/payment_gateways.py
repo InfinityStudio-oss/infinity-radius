@@ -27,6 +27,7 @@ from app.services.payment_gateways import PaymentGatewayService
 
 router = APIRouter()
 webhook_router = APIRouter()
+provider_webhook_router = APIRouter()
 
 _MAX_WEBHOOK_BYTES = 64 * 1024
 
@@ -156,17 +157,10 @@ async def remove_gateway(
     return ApiResponse(data={"removed": True})
 
 
-@webhook_router.post("/{public_reference}", response_model=WebhookAckRead)
-async def receive_gateway_webhook(
-    public_reference: str,
-    request: Request,
-    db: AsyncSession = Depends(get_db),
+async def _receive(
+    *, public_reference: str, provider_slug: str | None, request: Request, db: AsyncSession
 ) -> WebhookAckRead:
-    """Called by a tenant's own payment provider. No Supabase auth: the
-    gateway is identified by its unguessable public reference, and the
-    request is trusted only after the provider adapter verifies its
-    signature with that tenant's own webhook secret."""
-    if len(public_reference) > 80:
+    if len(public_reference) > 80 or (provider_slug is not None and len(provider_slug) > 40):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
     body = await request.body()
     if len(body) > _MAX_WEBHOOK_BYTES:
@@ -175,7 +169,40 @@ async def receive_gateway_webhook(
         )
     headers = {k.lower(): v for k, v in request.headers.items()}
     ack = await PaymentGatewayService(db).process_webhook(
-        public_reference=public_reference, headers=headers, body=body
+        public_reference=public_reference,
+        headers=headers,
+        body=body,
+        provider_slug=provider_slug,
     )
     await db.commit()
     return ack
+
+
+@provider_webhook_router.post("/{provider}/{public_reference}", response_model=WebhookAckRead)
+async def receive_provider_gateway_webhook(
+    provider: str,
+    public_reference: str,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> WebhookAckRead:
+    """Called by a tenant's own payment provider at the URL shown on that
+    integration. No Supabase auth: the integration is identified by its
+    unguessable public reference (and must belong to `provider`), and the
+    request is trusted only after the provider adapter verifies its
+    signature with that tenant's own webhook secret."""
+    return await _receive(
+        public_reference=public_reference, provider_slug=provider, request=request, db=db
+    )
+
+
+@webhook_router.post("/{public_reference}", response_model=WebhookAckRead)
+async def receive_gateway_webhook(
+    public_reference: str,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> WebhookAckRead:
+    """Legacy URL shape (no provider segment) — kept so any URL already
+    registered with a provider keeps working."""
+    return await _receive(
+        public_reference=public_reference, provider_slug=None, request=request, db=db
+    )

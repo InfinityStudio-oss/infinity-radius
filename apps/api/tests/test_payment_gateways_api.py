@@ -27,6 +27,7 @@ from app.payment_gateways.base import (
     ProviderDefinition,
     VerificationOutcome,
     VerificationResult,
+    WebhookSupport,
     WebhookVerification,
 )
 from app.payment_gateways.registry import ProviderRegistry
@@ -62,6 +63,7 @@ class FakePayAdapter(PaymentGatewayAdapter):
             CredentialField(key="webhook_secret", label="Webhook Secret", required=False),
         ),
         requires_webhook=True,
+        webhook_support=WebhookSupport.SIGNED,
     )
 
     async def verify_credentials(
@@ -208,8 +210,9 @@ def test_connect_stores_only_ciphertext_and_returns_masked_hints() -> None:
             "api_key": "••••7Y3K",
             "webhook_secret": "••••Q9Z1",
         }
+        # Per integration: provider slug + random public id.
         assert gateway["webhook_url"].startswith(
-            "https://api.example.test/api/v1/webhooks/gateways/gw_"
+            "https://api.example.test/api/v1/webhooks/payment-gateways/fakepay/gw_"
         )
         assert str(tenant_id) not in gateway["webhook_url"]
 

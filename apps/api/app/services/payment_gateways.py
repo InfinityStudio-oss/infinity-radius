@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import secrets
 import uuid
 from collections.abc import Mapping
@@ -38,9 +39,9 @@ from app.payment_gateways.base import (
     CredentialField,
     GatewayCapability,
     GatewayEnvironment,
-    ProviderAvailability,
     ProviderDefinition,
     VerificationOutcome,
+    WebhookSupport,
 )
 from app.payment_gateways.credentials import (
     CredentialIntegrityError,
@@ -113,6 +114,7 @@ def _field_read(field: CredentialField) -> CredentialFieldRead:
         help_text=field.help_text,
         input_type=field.resolved_input_type,
         max_length=field.max_length,
+        pattern_message=field.pattern_message,
     )
 
 
@@ -127,6 +129,14 @@ def provider_read(definition: ProviderDefinition) -> ProviderRead:
         environments=[e.value for e in definition.environments],
         requires_webhook=definition.requires_webhook,
         credential_fields=[_field_read(f) for f in definition.credential_fields],
+        website=definition.website,
+        documentation_url=definition.documentation_url,
+        countries=list(definition.countries),
+        currencies=list(definition.currencies),
+        webhook_support=definition.webhook_support.value,
+        sort_order=definition.sort_order,
+        status_note=definition.status_note,
+        monogram=definition.monogram,
     )
 
 
@@ -157,6 +167,10 @@ def _validate_values(
         field = by_key[key]
         if len(value) > field.max_length:
             raise DomainValidationError(f"{field.label} is too long")
+        if value and field.pattern and not re.fullmatch(field.pattern, value):
+            raise DomainValidationError(
+                field.pattern_message or f"{field.label} isn't in the expected format"
+            )
         if partial and not value:
             raise DomainValidationError(f"{field.label} can't be empty")
         if value:
@@ -190,13 +204,19 @@ class PaymentGatewayService:
         self, gateway: TenantPaymentGateway, definition: ProviderDefinition | None
     ) -> str | None:
         settings = get_settings()
-        if definition is None or not definition.supports(GatewayCapability.WEBHOOKS):
+        if (
+            definition is None
+            or not definition.supports(GatewayCapability.WEBHOOKS)
+            or definition.webhook_support is not WebhookSupport.SIGNED
+        ):
             return None
         if not settings.public_api_domain:
             return None
+        # Per integration: the provider slug plus a random public id — never
+        # a tenant or gateway UUID.
         return (
             f"https://{settings.public_api_domain}{settings.api_v1_prefix}"
-            f"/webhooks/gateways/{gateway.public_reference}"
+            f"/webhooks/payment-gateways/{gateway.provider.lower()}/{gateway.public_reference}"
         )
 
     def gateway_read(
@@ -218,6 +238,8 @@ class PaymentGatewayService:
             if definition
             else [],
             credential_hints={str(k): str(v) for k, v in (gateway.credential_hints or {}).items()},
+            provider_availability=definition.availability.value if definition else None,
+            webhook_support=definition.webhook_support.value if definition else "none",
             webhook_url=self._webhook_url(gateway, definition),
             last_verified_at=gateway.last_verified_at,
             last_webhook_at=gateway.last_webhook_at,
@@ -291,12 +313,17 @@ class PaymentGatewayService:
         definition = self.registry.get_definition(provider)
         if definition is None:
             raise DomainValidationError("Unknown payment provider")
-        if (
-            definition.availability is not ProviderAvailability.AVAILABLE
-            or self.registry.get_adapter(provider) is None
-        ):
+        if not self.registry.is_connectable(provider):
             raise DomainValidationError(f"{definition.name} isn't available to connect yet")
         return definition
+
+    def _check_values(
+        self, provider: str, values: Mapping[str, str], environment: GatewayEnvironment
+    ) -> None:
+        adapter = self.registry.get_adapter(provider)
+        problem = adapter.check_values(values=values, environment=environment) if adapter else None
+        if problem:
+            raise DomainValidationError(problem)
 
     async def connect(
         self,
@@ -315,6 +342,7 @@ class PaymentGatewayService:
                 f"{definition.name} doesn't offer a {env.value} environment"
             )
         values = _validate_values(definition, credentials, partial=False)
+        self._check_values(provider, values, env)
 
         existing = await self.db.execute(
             select(TenantPaymentGateway.id).where(
@@ -389,6 +417,7 @@ class PaymentGatewayService:
             current = {}
         merged = {**current, **replacements}
         merged = _validate_values(definition, merged, partial=False)
+        self._check_values(gateway.provider, merged, GatewayEnvironment(gateway.environment))
 
         try:
             sealed = seal_credentials(
@@ -596,16 +625,28 @@ class PaymentGatewayService:
     # ----------------------------------------------------------- webhooks
 
     async def process_webhook(
-        self, *, public_reference: str, headers: Mapping[str, str], body: bytes
+        self,
+        *,
+        public_reference: str,
+        headers: Mapping[str, str],
+        body: bytes,
+        provider_slug: str | None = None,
     ) -> WebhookAckRead:
         """Verifies and RECORDS a tenant-gateway webhook. It does not finalize
         any transaction: a webhook is a hint, and payment finalization for
         tenant-owned gateways will go through the provider's status API
         (adapter.check_payment_status) once a collecting adapter exists."""
         gateway = await self.gateways.get_by_public_reference(public_reference=public_reference)
+        if gateway is not None and provider_slug is not None and (
+            provider_slug.lower() != gateway.provider.lower()
+        ):
+            gateway = None  # a URL for a different provider resolves to nothing
         adapter = self.registry.get_adapter(gateway.provider) if gateway else None
+        definition = self.registry.get_definition(gateway.provider) if gateway else None
         if (
-            gateway is None
+            definition is None
+            or definition.webhook_support is not WebhookSupport.SIGNED
+            or gateway is None
             or not gateway.is_enabled
             or adapter is None
             or not adapter.supports(GatewayCapability.WEBHOOKS)

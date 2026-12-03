@@ -16,6 +16,9 @@ from app.api.v1.internal_disbursements import router as internal_disbursements_r
 from app.api.v1.locations import router as locations_router
 from app.api.v1.onboarding import router as onboarding_router
 from app.api.v1.packages import router as packages_router
+from app.api.v1.payment_gateways import (
+    provider_webhook_router as provider_gateway_webhook_router,
+)
 from app.api.v1.payment_gateways import router as payment_gateways_router
 from app.api.v1.payment_gateways import webhook_router as gateway_webhook_router
 from app.api.v1.payments import router as payments_router
@@ -77,6 +80,9 @@ api_router.include_router(
 api_router.include_router(webhooks_router, prefix="/webhooks", tags=["webhooks"])
 # Tenant-owned gateway callbacks — authenticated by adapter signature checks.
 api_router.include_router(gateway_webhook_router, prefix="/webhooks/gateways", tags=["webhooks"])
+api_router.include_router(
+    provider_gateway_webhook_router, prefix="/webhooks/payment-gateways", tags=["webhooks"]
+)
 
 # --- Internal service-to-service only (Celery worker -> web), HMAC-authenticated
 # — never a tenant or Super Admin JWT. See app/core/internal_auth.py. ----

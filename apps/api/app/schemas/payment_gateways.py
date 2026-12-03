@@ -26,6 +26,11 @@ class CredentialFieldRead(BaseModel):
     help_text: str | None
     input_type: str
     max_length: int
+    pattern_message: str | None = None
+
+
+ProviderAvailabilityLiteral = Literal["available", "beta", "coming_soon"]
+WebhookSupportLiteral = Literal["signed", "unverifiable", "none"]
 
 
 class ProviderRead(BaseModel):
@@ -33,11 +38,19 @@ class ProviderRead(BaseModel):
     name: str
     category: str
     description: str
-    availability: Literal["available", "coming_soon"]
+    availability: ProviderAvailabilityLiteral
     capabilities: list[str]
     environments: list[str]
     requires_webhook: bool
     credential_fields: list[CredentialFieldRead]
+    website: str | None
+    documentation_url: str | None
+    countries: list[str]
+    currencies: list[str]
+    webhook_support: WebhookSupportLiteral
+    sort_order: int
+    status_note: str | None
+    monogram: str
 
 
 class GatewayRead(BaseModel):
@@ -53,6 +66,8 @@ class GatewayRead(BaseModel):
     capabilities: list[str]
     credential_fields: list[CredentialFieldRead]
     credential_hints: dict[str, str]
+    provider_availability: ProviderAvailabilityLiteral | None = None
+    webhook_support: WebhookSupportLiteral = "none"
     webhook_url: str | None
     last_verified_at: datetime | None
     last_webhook_at: datetime | None
@@ -152,6 +167,19 @@ class AdminTenantPaymentRow(BaseModel):
     open_withdrawals: int
 
 
+class AdminProviderSummaryRead(BaseModel):
+    """One catalog provider, platform-wide. Counts only — no tenant names,
+    no credentials."""
+
+    key: str
+    name: str
+    availability: ProviderAvailabilityLiteral
+    integrations: int
+    verified: int
+    needing_attention: int
+    last_webhook_at: datetime | None
+
+
 class AdminPaymentInfrastructureRead(BaseModel):
     tenants: int
     tenants_on_own_gateway: int
@@ -159,3 +187,4 @@ class AdminPaymentInfrastructureRead(BaseModel):
     gateways_needing_attention: int
     open_withdrawals: int
     rows: list[AdminTenantPaymentRow]
+    providers: list[AdminProviderSummaryRead] = []

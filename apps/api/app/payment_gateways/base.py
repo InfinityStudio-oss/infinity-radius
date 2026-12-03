@@ -45,6 +45,18 @@ class GatewayCapability(StrEnum):
     MOBILE_MONEY = "mobile_money"
     CARD = "card"
     BANK = "bank"
+    HOSTED_CHECKOUT = "hosted_checkout"
+    PAYMENT_LINKS = "payment_links"
+
+
+class WebhookSupport(StrEnum):
+    # The provider signs deliveries in a documented way we verify.
+    SIGNED = "signed"
+    # The provider sends webhooks, but authenticity can't be verified from
+    # its documentation — we don't accept them; status comes from its API.
+    UNVERIFIABLE = "unverifiable"
+    # No webhook to register (or not documented).
+    NONE = "none"
 
 
 class ProviderCategory(StrEnum):
@@ -55,8 +67,12 @@ class ProviderCategory(StrEnum):
 
 
 class ProviderAvailability(StrEnum):
-    # An adapter is implemented and registered; tenants can connect it.
+    # An adapter is implemented, verified against the provider's official
+    # documentation, and payments through it work end to end.
     AVAILABLE = "available"
+    # An adapter exists and tenants can connect and verify credentials,
+    # but not everything is proven yet (see ProviderDefinition.status_note).
+    BETA = "beta"
     # Listed so tenants know it is planned; no adapter, cannot be connected.
     COMING_SOON = "coming_soon"
 
@@ -90,6 +106,10 @@ class CredentialField:
     help_text: str | None = None
     input_type: Literal["text", "password", "url"] | None = None
     max_length: int = 512
+    # Optional full-match regex a value must satisfy (e.g. a documented key
+    # prefix). The message names the expected shape, never the value.
+    pattern: str | None = None
+    pattern_message: str | None = None
 
     def __post_init__(self) -> None:
         if not _FIELD_KEY.match(self.key):
@@ -116,6 +136,17 @@ class ProviderDefinition:
         GatewayEnvironment.PRODUCTION,
     )
     requires_webhook: bool = False
+    website: str | None = None
+    documentation_url: str | None = None
+    countries: tuple[str, ...] = ("TZ",)
+    currencies: tuple[str, ...] = ("TZS",)
+    webhook_support: WebhookSupport = WebhookSupport.NONE
+    sort_order: int = 100
+    # Plain-language limits a tenant should know before connecting (BETA)
+    # or why it can't be connected yet (COMING_SOON).
+    status_note: str | None = None
+    # Short label for the provider's monogram badge (no third-party logos).
+    monogram: str = ""
 
     def __post_init__(self) -> None:
         keys = [f.key for f in self.credential_fields]
@@ -190,6 +221,14 @@ class PaymentGatewayAdapter(ABC):
 
     def normalize_status(self, raw_status: str | None) -> CollectionStatus:
         return normalize_provider_status(raw_status, self.status_map)
+
+    def check_values(
+        self, *, values: Mapping[str, str], environment: GatewayEnvironment
+    ) -> str | None:
+        """Provider-specific consistency checks on a complete credential set
+        (e.g. a sandbox key used for production). Returns a message safe to
+        show — never containing a value — or None when the set is fine."""
+        return None
 
     @abstractmethod
     async def verify_credentials(

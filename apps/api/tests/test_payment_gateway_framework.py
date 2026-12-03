@@ -82,15 +82,19 @@ def test_unknown_or_missing_provider_status_is_ambiguous_never_guessed(
 # ---------------------------------------------------------------- registry
 
 
-def test_production_catalog_claims_no_connectable_provider() -> None:
+def test_production_catalog_is_exactly_the_six_supported_providers() -> None:
     registry = get_provider_registry()
-    definitions = registry.list_definitions()
-    assert definitions, "catalog should list planned provider categories"
-    for d in definitions:
-        assert d.availability is ProviderAvailability.COMING_SOON
-        assert registry.get_adapter(d.key) is None
-        assert d.credential_fields == ()
-        assert d.capabilities == frozenset()
+    keys = {d.key for d in registry.list_definitions()}
+    assert keys == {"SELCOM_BYO", "AZAMPAY", "INFINITYPAY", "DALIPAY", "SONICPESA", "CLICKPESA"}
+    # Connectable entries have an adapter and fields; the rest claim nothing.
+    for d in registry.list_definitions():
+        if d.availability is ProviderAvailability.COMING_SOON:
+            assert registry.get_adapter(d.key) is None
+            assert d.credential_fields == ()
+            assert d.capabilities == frozenset()
+        else:
+            assert registry.get_adapter(d.key) is not None
+            assert d.credential_fields
 
 
 def test_coming_soon_entries_cannot_claim_fields_or_capabilities() -> None:

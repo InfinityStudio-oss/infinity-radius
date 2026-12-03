@@ -21,6 +21,7 @@ from app.payment_gateways.routing import CollectionRoute, GatewayStatus
 from app.schemas.payment_gateways import (
     AdminGatewayRead,
     AdminPaymentInfrastructureRead,
+    AdminProviderSummaryRead,
     AdminTenantPaymentRow,
 )
 
@@ -175,4 +176,18 @@ class PaymentInfrastructureService:
             gateways_needing_attention=sum(1 for g in all_gateways if g.status in _NEEDS_ATTENTION),
             open_withdrawals=sum(open_withdrawals.values()),
             rows=rows,
+            providers=[
+                AdminProviderSummaryRead(
+                    key=d.key,
+                    name=d.name,
+                    availability=d.availability.value,
+                    integrations=len(mine := [g for g in all_gateways if g.provider == d.key]),
+                    verified=sum(1 for g in mine if g.status == GatewayStatus.CONNECTED),
+                    needing_attention=sum(1 for g in mine if g.status in _NEEDS_ATTENTION),
+                    last_webhook_at=max(
+                        (g.last_webhook_at for g in mine if g.last_webhook_at), default=None
+                    ),
+                )
+                for d in registry.list_definitions()
+            ],
         )

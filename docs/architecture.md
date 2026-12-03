@@ -315,11 +315,27 @@ and the tenant UI renders the connect form from that schema. Provider
 statuses map onto the existing `CollectionStatus`; an unknown status is
 `AMBIGUOUS`, never assumed to be success or failure.
 
-**Registry.** `registry.py` only lets a provider be AVAILABLE if an adapter
-class is registered. Catalog entries without an adapter are COMING_SOON and
-may not declare fields or capabilities. **No external provider adapter ships
-yet**: each must be written from that provider's real API documentation.
-The production catalog lists provider categories only.
+**Registry.** `registry.py` holds a **closed catalog**: only the codes in
+`SUPPORTED_PROVIDER_CODES` may be registered (the production registry
+refuses anything else). Three levels: AVAILABLE (adapter, verified end to
+end), BETA (adapter; connect and verify, limits in `status_note`) and
+COMING_SOON (no adapter, no fields, no capabilities). Adapters live in
+`app/payment_gateways/adapters/` and are written only from the provider's
+official documentation; each module docstring cites its source.
+
+| Code | Status | Credential fields | Verification (never charges) | Webhooks | Environments |
+|---|---|---|---|---|---|
+| `SELCOM_BYO` | Beta | API base URL (selcommobile.com https only), API key, API secret, Vendor ID | signed `GET /v1/checkout/list-orders` for today; only resultcode 000 = connected | not accepted (verification undocumented); status via order-status | production |
+| `AZAMPAY` | Coming soon | — | — | — | — |
+| `INFINITYPAY` | Beta | secret key (`sk_test_`/`sk_live_`, must match environment), optional webhook signing secret | `GET /v1/collections/{random uuid}`: 404 = connected, 401 invalid, 403 scope/IP | `X-Infinity-Signature` HMAC-SHA256 hex of raw body; dedupe on `X-Infinity-Delivery` | sandbox, production |
+| `DALIPAY` | Coming soon | — (API host not published) | — | — | — |
+| `SONICPESA` | Coming soon | — | — | — | — |
+| `CLICKPESA` | Beta | Client ID, API key | `POST /third-parties/generate-token` | not accepted (checksum key source undocumented); status via payments API | production (no sandbox) |
+
+No adapter declares `collections` yet: collecting through a tenant gateway
+isn't wired into the collection flow, so none can become the default.
+SELCOM_BYO is separate from the Infinity Billing Gateway: it never reads
+the platform's Selcom settings; it shares only the signing function.
 
 **Credentials.** Each gateway's credentials are one Fernet token
 (`credentials.py`, MultiFernet) under `PAYMENT_CREDENTIALS_ENCRYPTION_KEY`.
@@ -351,8 +367,11 @@ through Infinity Billing. A gateway can become the default only when it is
 verified (`connected`), enabled, and its adapter supports collections. The
 current default cannot be disabled or removed.
 
-**Webhooks.** `POST /api/v1/webhooks/gateways/{public_reference}`. The
-public reference is random and unguessable, never a tenant UUID. The
+**Webhooks.** `POST /api/v1/webhooks/payment-gateways/{provider}/{public_reference}`
+(the provider segment must match the integration; the older
+`/webhooks/gateways/{public_reference}` still works). The public reference
+is random and unguessable, never a tenant UUID. Only providers whose
+webhook signatures are documented (`webhook_support = signed`) get a URL. The
 adapter verifies the signature with that tenant's own secret; a verified
 event is stored in `payment_webhooks` (provider `tenant_gateway:<key>`)
 and deduplicated by the provider's event id. Webhooks are recorded but are
