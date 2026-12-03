@@ -153,7 +153,7 @@ export function AISuggestedPrompt({ text, onPick }: { text: string; onPick: (tex
     <button
       type="button"
       onClick={() => onPick(text)}
-      className="border-outline-variant text-on-surface hover:bg-surface-container-high hover:border-outline w-full rounded-xl border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+      className="border-outline-variant text-on-surface hover:bg-surface-container-high hover:border-outline w-full rounded-xl border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       {text}
     </button>

@@ -6,7 +6,7 @@ import { cn } from "@infinity-radius/ui";
 import { usePreferences } from "@/components/providers/preferences-provider";
 import { LOCALES } from "@/lib/preferences";
 
-const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500";
+const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 /** Compact EN | SW segmented control. Switches instantly, no sign-out. */
 export function LanguageSwitch({ className }: { className?: string }) {
@@ -50,7 +50,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={() => setTheme(dark ? "light" : "dark")}
+      onClick={() => setTheme(dark ? "standard" : "dark")}
       aria-label={dark ? t("switchToLight") : t("switchToDark")}
       title={dark ? t("switchToLight") : t("switchToDark")}
       className={cn(

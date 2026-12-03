@@ -161,7 +161,9 @@ describe("WorkspaceShell", { timeout: 60_000 }, () => {
     const profile = screen.getByRole("region", { name: /Account: Amani Mushi/ });
     expect(within(profile).getByText("Finance · ABC Internet Ltd")).toBeInTheDocument();
     expect(within(profile).getByRole("button", { name: "Sign out" })).toBeInTheDocument();
-    expect(within(profile).getByRole("radio", { name: "System" })).toBeInTheDocument();
+    for (const name of ["Standard", "Light", "Dark"]) {
+      expect(within(profile).getByRole("radio", { name })).toBeInTheDocument();
+    }
   });
 
   it("Super Admin mode has no tenant search or tenant notifications", async () => {

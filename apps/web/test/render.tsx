@@ -15,7 +15,7 @@ interface ProviderOptions {
  * it must mock next/navigation (PreferencesProvider uses the router). */
 export function renderWithProviders(
   ui: ReactElement,
-  { locale = "en", theme = "light", sidebar = "expanded", ...options }: ProviderOptions & RenderOptions = {},
+  { locale = "en", theme = "standard", sidebar = "expanded", ...options }: ProviderOptions & RenderOptions = {},
 ) {
   function Wrapper({ children }: { children: ReactNode }) {
     return (

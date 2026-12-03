@@ -61,7 +61,7 @@ export function GatewayModal({ open, title, description, onClose, children }: Ga
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="text-on-surface-variant hover:text-on-surface rounded-md p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+            className="text-on-surface-variant hover:text-on-surface rounded-md p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X size={18} aria-hidden="true" />
           </button>

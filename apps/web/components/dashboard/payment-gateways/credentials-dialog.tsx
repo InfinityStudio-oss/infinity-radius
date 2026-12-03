@@ -9,7 +9,7 @@ import type { CredentialFieldDef, ProviderDef, TenantGateway } from "@/lib/payme
 import { GatewayModal } from "./gateway-modal";
 
 const INPUT =
-  "border-outline bg-surface text-on-surface focus-visible:border-primary w-full rounded-lg border px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/40";
+  "border-outline bg-surface text-on-surface focus-visible:border-primary w-full rounded-lg border px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
 
 type Mode =
   | { kind: "connect"; provider: ProviderDef }
@@ -68,7 +68,7 @@ function SecureCredentialField({
             onClick={() => setVisible((v) => !v)}
             aria-label={visible ? t("hide", { field: field.label }) : t("show", { field: field.label })}
             aria-pressed={visible}
-            className="text-on-surface-variant absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+            className="text-on-surface-variant absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
           </button>

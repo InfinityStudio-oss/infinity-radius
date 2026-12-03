@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Grid3x3, HelpCircle, LogOut, Megaphone, Monitor, Moon, Settings, Sun } from "lucide-react";
+import { Bell, Grid3x3, HelpCircle, LogOut, Megaphone, Moon, PanelLeft, Settings, Sun } from "lucide-react";
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { cn, formatMoney } from "@infinity-radius/ui";
 import { LanguageSwitch } from "@/components/preferences/preference-controls";
@@ -17,7 +17,7 @@ import { canSee, type NavItem } from "./nav-config";
 import { Popover } from "./popover";
 
 const ITEM =
-  "hover:bg-surface-container-high text-on-surface flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500";
+  "hover:bg-surface-container-high text-on-surface flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 function Badge({ count }: { count: number }) {
   if (count <= 0) return null;
@@ -181,7 +181,7 @@ export function NotificationsMenu({ userKey, enabled }: { userKey: string | null
             {unread > 0 && (
               <button
                 type="button"
-                className="text-tertiary rounded text-xs font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                className="text-tertiary rounded text-xs font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 onClick={() => markRead(items.map((i) => i.id))}
               >
                 {t("notificationsPanel.markAllRead")}
@@ -209,7 +209,7 @@ export function NotificationsMenu({ userKey, enabled }: { userKey: string | null
                     >
                       <span
                         aria-hidden="true"
-                        className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", isUnread ? "bg-cyan-500" : "bg-transparent")}
+                        className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", isUnread ? "bg-primary" : "bg-transparent")}
                       />
                       <span className="flex min-w-0 flex-col">
                         <span className="text-sm font-medium">{title}</span>
@@ -247,7 +247,7 @@ export function AppLauncher({ modules, roles }: { modules: NavItem[]; roles: rea
                 <Link
                   href={module.href}
                   onClick={close}
-                  className="hover:bg-surface-container-high text-on-surface flex flex-col items-center gap-1.5 rounded-xl px-1 py-3 text-center text-[11px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 [&_svg]:h-5 [&_svg]:w-5"
+                  className="hover:bg-surface-container-high text-on-surface flex flex-col items-center gap-1.5 rounded-xl px-1 py-3 text-center text-[11px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&_svg]:h-5 [&_svg]:w-5"
                 >
                   <span className="text-tertiary bg-tertiary/10 flex h-9 w-9 items-center justify-center rounded-lg">
                     {module.icon}
@@ -296,9 +296,9 @@ export function ProfileMenu({
   }
 
   const themes: { value: ThemePreference; icon: React.ReactNode; label: string }[] = [
+    { value: "standard", icon: <PanelLeft size={14} aria-hidden="true" />, label: t("themeStandard") },
     { value: "light", icon: <Sun size={14} aria-hidden="true" />, label: t("themeLight") },
     { value: "dark", icon: <Moon size={14} aria-hidden="true" />, label: t("themeDark") },
-    { value: "system", icon: <Monitor size={14} aria-hidden="true" />, label: t("themeSystem") },
   ];
 
   return (
@@ -348,9 +348,9 @@ export function ProfileMenu({
                   aria-checked={theme === option.value}
                   onClick={() => setTheme(option.value)}
                   className={cn(
-                    "flex items-center justify-center gap-1 rounded-md border px-1.5 py-1.5 text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500",
+                    "flex items-center justify-center gap-1 rounded-md border px-1.5 py-1.5 text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                     theme === option.value
-                      ? "border-tertiary text-on-surface bg-tertiary/10"
+                      ? "border-primary text-on-surface bg-primary/10"
                       : "border-outline-variant text-on-surface-variant",
                   )}
                 >

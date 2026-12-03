@@ -78,7 +78,7 @@ export function InfinityAI({ enabled, helpHref }: { enabled: boolean; helpHref: 
         aria-haspopup="dialog"
         aria-expanded={open}
         title={t("ask")}
-        className="text-on-surface hover:bg-surface-container-high border-outline-variant inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+        className="text-on-surface hover:bg-surface-container-high border-outline-variant inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <Sparkles size={16} className="text-primary" aria-hidden="true" />
         <span className="hidden lg:inline" aria-hidden="true">

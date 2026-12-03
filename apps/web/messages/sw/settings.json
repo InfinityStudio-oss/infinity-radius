@@ -9,10 +9,15 @@
   },
   "appearance": {
     "title": "Mwonekano",
-    "description": "Chagua mwonekano, au fuata mpangilio wa kifaa chako.",
+    "description": "Chagua jinsi menyu na eneo la kazi vinavyoonekana.",
     "light": "Mwanga",
     "dark": "Giza",
-    "system": "Kama kifaa"
+    "system": "Kama kifaa",
+    "standard": "Kawaida",
+    "standardHint": "Menyu nyeusi, eneo la kazi jeupe",
+    "lightHint": "Menyu na eneo la kazi jeupe",
+    "darkHint": "Menyu na eneo la kazi jeusi",
+    "systemHint": "Kawaida au Giza, kufuata kifaa chako"
   },
   "sidebar": {
     "title": "Menyu ya pembeni",
@@ -20,5 +25,19 @@
     "expanded": "Iliyopanuliwa",
     "compact": "Iliyobanwa"
   },
-  "savedNote": "Mabadiliko yanaanza mara moja na yanahifadhiwa kwenye akaunti yako."
+  "savedNote": "Mabadiliko yanaanza mara moja na yanahifadhiwa kwenye akaunti yako.",
+  "accent": {
+    "title": "Rangi kuu",
+    "description": "Hutumika kwenye vitufe vikuu, menyu iliyochaguliwa, vichupo, alama za umakini na chati. Rangi za hali hazibadiliki.",
+    "blue": "Bluu ya Infinity",
+    "indigo": "Indigo",
+    "violet": "Zambarau",
+    "teal": "Kijani-bahari"
+  },
+  "density": {
+    "title": "Msongamano",
+    "description": "Msongamano mdogo huonyesha safu nyingi zaidi. Ukubwa wa maandishi haubadiliki.",
+    "comfortable": "Nafasi ya kutosha",
+    "compact": "Msongamano"
+  }
 }

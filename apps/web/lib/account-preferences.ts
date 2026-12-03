@@ -2,13 +2,23 @@
 
 import { createClient } from "@/lib/supabase/client";
 import {
+  ACCENT_COOKIE,
+  ACCOUNT_ACCENT_KEY,
+  ACCOUNT_DENSITY_KEY,
   ACCOUNT_LOCALE_KEY,
+  ACCOUNT_SIDEBAR_KEY,
   ACCOUNT_THEME_KEY,
+  DENSITY_COOKIE,
   LOCALE_COOKIE,
+  SIDEBAR_COOKIE,
   THEME_COOKIE,
+  resolveAccent,
+  resolveDensity,
   resolveLocale,
+  resolveSidebarMode,
   resolveThemePreference,
   writePreferenceCookie,
+  type AccountPreferenceKey,
 } from "@/lib/preferences";
 
 /**
@@ -16,7 +26,7 @@ import {
  * the user across devices. Failure (signed out, offline) is ignored — the
  * cookie already applied the choice on this device.
  */
-export async function saveAccountPreference(key: typeof ACCOUNT_LOCALE_KEY | typeof ACCOUNT_THEME_KEY, value: string) {
+export async function saveAccountPreference(key: AccountPreferenceKey, value: string) {
   try {
     const supabase = createClient();
     const { data } = await supabase.auth.getSession();
@@ -27,22 +37,27 @@ export async function saveAccountPreference(key: typeof ACCOUNT_LOCALE_KEY | typ
   }
 }
 
+const ADOPT: { key: AccountPreferenceKey; cookie: string; resolve: (v: string) => string }[] = [
+  { key: ACCOUNT_LOCALE_KEY, cookie: LOCALE_COOKIE, resolve: resolveLocale },
+  { key: ACCOUNT_THEME_KEY, cookie: THEME_COOKIE, resolve: resolveThemePreference },
+  { key: ACCOUNT_ACCENT_KEY, cookie: ACCENT_COOKIE, resolve: resolveAccent },
+  { key: ACCOUNT_DENSITY_KEY, cookie: DENSITY_COOKIE, resolve: resolveDensity },
+  { key: ACCOUNT_SIDEBAR_KEY, cookie: SIDEBAR_COOKIE, resolve: resolveSidebarMode },
+];
+
 /**
- * After sign-in: adopt the account's saved language/theme on this device.
- * Returns true when a cookie changed, so the caller can refresh.
+ * After sign-in: adopt the account's saved appearance and language on this
+ * device. Returns true when a cookie changed, so the caller can refresh.
  */
 export function applyAccountPreferences(metadata: Record<string, unknown> | null | undefined): boolean {
   if (!metadata) return false;
   let changed = false;
-  const locale = metadata[ACCOUNT_LOCALE_KEY];
-  if (typeof locale === "string") {
-    writePreferenceCookie(LOCALE_COOKIE, resolveLocale(locale));
-    changed = true;
-  }
-  const theme = metadata[ACCOUNT_THEME_KEY];
-  if (typeof theme === "string") {
-    writePreferenceCookie(THEME_COOKIE, resolveThemePreference(theme));
-    changed = true;
+  for (const { key, cookie, resolve } of ADOPT) {
+    const value = metadata[key];
+    if (typeof value === "string") {
+      writePreferenceCookie(cookie, resolve(value));
+      changed = true;
+    }
   }
   return changed;
 }

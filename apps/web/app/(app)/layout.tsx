@@ -3,9 +3,13 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { PreferencesProvider, SYSTEM_THEME_SCRIPT, ThemeRoot } from "@/components/providers/preferences-provider";
 import {
+  ACCENT_COOKIE,
+  DENSITY_COOKIE,
   LOCALE_COOKIE,
   SIDEBAR_COOKIE,
   THEME_COOKIE,
+  resolveAccent,
+  resolveDensity,
   resolveLocale,
   resolveSidebarMode,
   resolveThemePreference,
@@ -23,11 +27,19 @@ export default async function AppGroupLayout({ children }: { children: React.Rea
   const locale = resolveLocale(store.get(LOCALE_COOKIE)?.value);
   const theme = resolveThemePreference(store.get(THEME_COOKIE)?.value);
   const sidebar = resolveSidebarMode(store.get(SIDEBAR_COOKIE)?.value);
+  const accent = resolveAccent(store.get(ACCENT_COOKIE)?.value);
+  const density = resolveDensity(store.get(DENSITY_COOKIE)?.value);
   const messages = await getMessages();
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages} timeZone="Africa/Dar_es_Salaam">
-      <PreferencesProvider initialLocale={locale} initialTheme={theme} initialSidebar={sidebar}>
+      <PreferencesProvider
+        initialLocale={locale}
+        initialTheme={theme}
+        initialAccent={accent}
+        initialDensity={density}
+        initialSidebar={sidebar}
+      >
         <ThemeRoot lang={locale === "sw" ? "sw-TZ" : "en-TZ"}>
           <script dangerouslySetInnerHTML={{ __html: SYSTEM_THEME_SCRIPT }} />
           {children}

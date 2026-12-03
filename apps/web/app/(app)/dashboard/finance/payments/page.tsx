@@ -76,7 +76,7 @@ function StatusCell({ status }: { status: string }) {
 }
 
 const FIELD =
-  "border-outline bg-surface text-on-surface rounded-lg border px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/40";
+  "border-outline bg-surface text-on-surface rounded-lg border px-2.5 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
 
 function usePaymentColumns(): DataTableColumn<PaymentRow>[] {
   const t = useTranslations("payments.columns");

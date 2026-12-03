@@ -26,7 +26,7 @@ import {
 
 const CARD = "bg-surface-container-low border-outline-variant/60 rounded-2xl border p-5";
 const ACTION =
-  "border-outline-variant text-on-surface hover:bg-surface-container-high inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500";
+  "border-outline-variant text-on-surface hover:bg-surface-container-high inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -67,7 +67,7 @@ export function InfinityBillingGatewayCard({
         </div>
         <div className="flex items-center gap-2">
           {gateway.is_default && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/10 px-2.5 py-1 text-xs font-semibold text-cyan-600">
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
               <Star size={12} aria-hidden="true" /> {t("default")}
             </span>
           )}
@@ -162,7 +162,7 @@ export function TenantGatewayCard({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {gateway.is_default && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/10 px-2.5 py-1 text-xs font-semibold text-cyan-600">
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
               <Star size={12} aria-hidden="true" /> {t("default")}
             </span>
           )}

@@ -100,11 +100,9 @@ function SidebarNav({
                       aria-current={active ? "page" : undefined}
                       title={compact ? label : undefined}
                       className={cn(
-                        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 [&_svg]:h-[18px] [&_svg]:w-[18px] [&_svg]:shrink-0",
+                        "nav-item flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 [&_svg]:h-[18px] [&_svg]:w-[18px] [&_svg]:shrink-0",
                         compact && "justify-center px-0",
-                        active
-                          ? "bg-cyan-400/10 font-semibold text-cyan-300 shadow-[inset_3px_0_0_0_rgb(34_211_238)]"
-                          : "text-on-surface-variant hover:bg-white/5 hover:text-on-surface",
+                        active ? "nav-item-active font-semibold" : "text-on-surface-variant hover:text-on-surface",
                       )}
                     >
                       {item.icon}
@@ -124,7 +122,7 @@ function SidebarNav({
 export function WorkspaceShell({ variant, children }: { variant: Variant; children: ReactNode }) {
   const config = CONFIG[variant];
   const t = useTranslations("topbar");
-  const { sidebar, setSidebar } = usePreferences();
+  const { sidebar, setSidebar, navTone } = usePreferences();
   const { state, data } = useCurrentUser();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -150,8 +148,8 @@ export function WorkspaceShell({ variant, children }: { variant: Variant; childr
 
   const brand = (
     <div className={cn("flex h-16 shrink-0 items-center gap-2 px-4", compact && "lg:justify-center lg:px-0")}>
-      <Link href={config.home} className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
-        <PublicLogo variant={compact ? "mark" : "full"} tone="light" priority className={compact ? "h-8 lg:h-8" : "h-9"} />
+      <Link href={config.home} className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <PublicLogo variant={compact ? "mark" : "full"} tone={navTone === "dark" ? "light" : "default"} priority className={compact ? "h-8 lg:h-8" : "h-9"} />
       </Link>
     </div>
   );
@@ -165,7 +163,7 @@ export function WorkspaceShell({ variant, children }: { variant: Variant; childr
       <aside
         aria-label={variant === "admin" ? t("roles.SUPER_ADMIN") : (me?.tenant_name ?? undefined)}
         className={cn(
-          "bg-surface-container-lowest border-outline-variant/40 fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r transition-[transform,width] duration-200",
+          "app-sidebar bg-surface-container-lowest border-outline-variant/40 fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r transition-[transform,width] duration-200",
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
           compact && "lg:w-[76px]",
         )}
@@ -220,7 +218,7 @@ export function WorkspaceShell({ variant, children }: { variant: Variant; childr
             onClick={() => setPaletteOpen(true)}
             aria-label={t("openSearch")}
             aria-keyshortcuts="Control+K Meta+K"
-            className="border-outline-variant text-on-surface-variant hover:border-outline bg-surface-container-low hidden h-9 w-full max-w-md items-center gap-2 rounded-lg border px-3 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 md:flex"
+            className="border-outline-variant text-on-surface-variant hover:border-outline bg-surface-container-low hidden h-9 w-full max-w-md items-center gap-2 rounded-lg border px-3 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:flex"
           >
             <Search size={16} aria-hidden="true" />
             <span className="flex-1 truncate">{t("searchPlaceholder")}</span>
@@ -280,7 +278,7 @@ export function WorkspaceShell({ variant, children }: { variant: Variant; childr
           </div>
         </header>
 
-        <main className="p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="app-main p-4 sm:p-6 lg:p-8">{children}</main>
         <div id={AI_PORTAL_ID} />
       </div>
 

@@ -132,7 +132,7 @@ export function CommandPalette({
         icon: <SunMoon size={16} />,
         run: () => {
           close();
-          setTheme(resolvedTheme === "dark" ? "light" : "dark");
+          setTheme(resolvedTheme === "dark" ? "standard" : "dark");
         },
       },
     );

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { cn } from "@infinity-radius/ui";
 
 export const TOPBAR_ICON_BUTTON =
-  "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface relative inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-lg px-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500";
+  "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface relative inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-lg px-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 interface PopoverProps {
   /** Accessible name for the trigger (also its tooltip). */

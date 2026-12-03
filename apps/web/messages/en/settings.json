@@ -9,10 +9,15 @@
   },
   "appearance": {
     "title": "Appearance",
-    "description": "Choose a theme, or follow your device setting.",
+    "description": "Choose how the navigation and workspace look.",
     "light": "Light",
     "dark": "Dark",
-    "system": "System"
+    "system": "System",
+    "standard": "Standard",
+    "standardHint": "Dark navigation, light workspace",
+    "lightHint": "Light navigation and workspace",
+    "darkHint": "Dark navigation and workspace",
+    "systemHint": "Standard or Dark, following your device"
   },
   "sidebar": {
     "title": "Sidebar",
@@ -20,5 +25,19 @@
     "expanded": "Expanded",
     "compact": "Compact"
   },
-  "savedNote": "Changes apply immediately and are saved to your account."
+  "savedNote": "Changes apply immediately and are saved to your account.",
+  "accent": {
+    "title": "Accent colour",
+    "description": "Used for primary buttons, active navigation, tabs, focus rings and charts. Status colours never change.",
+    "blue": "Infinity Blue",
+    "indigo": "Indigo",
+    "violet": "Violet",
+    "teal": "Teal"
+  },
+  "density": {
+    "title": "Density",
+    "description": "Compact fits more rows on screen. Text size stays the same.",
+    "comfortable": "Comfortable",
+    "compact": "Compact"
+  }
 }

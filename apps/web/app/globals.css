@@ -40,28 +40,26 @@ body {
 }
 
 /**
- * Super Admin interface only — see components/super-admin/super-admin-shell.tsx.
- * `.super-admin-scope` wraps the whole shell (sidebar + top bar + main) and
- * sets Times New Roman for every descendant, regardless of which font
- * utility a shared component happens to use — an unlayered rule always
- * beats a Tailwind utility (which lives inside @layer utilities) in the
- * cascade, so this can't be quietly overridden by a component's own
- * `font-sans`/`font-mono` class.
+ * Typography: one sans-serif family (Plus Jakarta Sans, self-hosted via
+ * next/font in app/layout.tsx) for headings, tables, navigation and
+ * metrics. The previous `.tenant-scope *` / `.super-admin-scope *`
+ * Times New Roman override was removed — an operational/financial product
+ * reads better in a neutral sans, and numbers use tabular figures below.
  */
-.super-admin-scope,
-.super-admin-scope * {
-  font-family: "Times New Roman", Times, serif;
+.tenant-scope,
+.super-admin-scope {
+  font-feature-settings: "cv11", "ss01";
+}
+
+.tenant-scope .font-mono,
+.super-admin-scope .font-mono,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /**
  * `.super-admin-light` is applied narrowly to the top bar + main content
- * wrapper only (never the sidebar, which stays dark navy) — see
- * AppShell's `contentClassName` prop. Every shared component already
- * reads color via these `--color-*` custom properties (bg-surface-*,
- * text-on-surface*, border-outline-variant, ...), so redefining them here
- * re-themes the whole content area to a light, professional palette with
- * no changes needed to the components themselves, and with zero effect on
- * the Tenant Dashboard, which never sets this class.
+ * wrapper only — see AppShell's `contentClassName` prop.
  */
 .super-admin-light {
   --color-surface: #ffffff;
@@ -84,20 +82,6 @@ body {
      one status token that also needs a light-mode value here. */
   --color-error: #dc2626;
   --color-on-error: #ffffff;
-}
-
-/**
- * Tenant Dashboard interface only — see
- * components/dashboard/dashboard-shell.tsx. Same two-class mechanism as
- * the Super Admin interface above (`.tenant-scope` forces Times New Roman
- * everywhere, `.tenant-light` re-themes the top bar + main content to a
- * white workspace via the same `--color-*` custom properties every shared
- * component already reads) — deliberately separate class names so this
- * can't accidentally change Super Admin, and vice versa.
- */
-.tenant-scope,
-.tenant-scope * {
-  font-family: "Times New Roman", Times, serif;
 }
 
 .tenant-light {
@@ -126,16 +110,14 @@ body {
      every accent icon badge, chart line, progress bar, and solid
      "bg-primary-container text-on-primary-container" button already in
      the shared components reads correctly with no component changes.
-     Primary is the sidebar's own dark navy (#151b2b, --color-surface-
-     container-low in the base dark theme) rather than violet, per explicit
-     request — this affects every "primary"-accented element uniformly:
-     Add Router / primary buttons, the active Collections/Sessions tab, the
-     avatar circle, and also the "Today's Collections"/"Available Wallet
-     Balance" KPI icon accents and the collections trend chart line, since
-     they all read this same token. */
-  --color-primary: #151b2b;
+     Primary follows the user's accent (Infinity Blue by default; see the
+     ACCENT block at the end of this file) and drives every
+     "primary"-accented element uniformly: primary buttons, active tabs,
+     focus rings, the avatar, KPI icon accents and the primary chart
+     series. */
+  --color-primary: var(--accent-strong, #2563eb);
   --color-on-primary: #ffffff;
-  --color-primary-container: #151b2b;
+  --color-primary-container: var(--accent-strong, #2563eb);
   --color-on-primary-container: #ffffff;
   --color-secondary: #0891b2;
   --color-on-secondary: #ffffff;
@@ -176,9 +158,9 @@ body {
   --color-outline-variant: #26324a;
   --color-error: #f87171;
   --color-on-error: #0b1220;
-  --color-primary: #3b82f6;
+  --color-primary: var(--accent-base, #3b82f6);
   --color-on-primary: #ffffff;
-  --color-primary-container: #2563eb;
+  --color-primary-container: var(--accent-strong, #2563eb);
   --color-on-primary-container: #ffffff;
   --color-secondary: #22d3ee;
   --color-on-secondary: #04202a;
@@ -195,3 +177,100 @@ body {
   color-scheme: light;
 }
 
+
+/**
+ * ACCENT — set by ThemeRoot's data-accent. Three shades per accent:
+ * strong (solid fills on light surfaces, ≥4.5:1 with white text), base
+ * (solid fills on dark surfaces) and soft (text/indicators on dark
+ * navigation). Only "primary" follows the accent: success/warning/danger
+ * stay semantic in every accent.
+ */
+:root,
+[data-accent="blue"] {
+  --accent-strong: #2563eb;
+  --accent-base: #3b82f6;
+  --accent-soft: #60a5fa;
+}
+[data-accent="indigo"] {
+  --accent-strong: #4f46e5;
+  --accent-base: #6366f1;
+  --accent-soft: #818cf8;
+}
+[data-accent="violet"] {
+  --accent-strong: #7c3aed;
+  --accent-base: #8b5cf6;
+  --accent-soft: #a78bfa;
+}
+[data-accent="teal"] {
+  --accent-strong: #0f766e;
+  --accent-base: #0d9488;
+  --accent-soft: #2dd4bf;
+}
+
+/**
+ * NAVIGATION TONE — data-nav="dark" (Standard, Dark) keeps the navy
+ * sidebar from the base tokens; data-nav="light" (Light theme) re-themes
+ * just the sidebar to a white panel.
+ */
+[data-nav="light"] .app-sidebar {
+  color-scheme: light;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container: #f3f4f9;
+  --color-surface-container-high: #eceef5;
+  --color-on-surface: #16182c;
+  --color-on-surface-variant: #5b5e74;
+  --color-outline-variant: #e2e4ee;
+}
+
+.app-sidebar .nav-item {
+  --tw-ring-color: var(--accent-soft);
+}
+.app-sidebar .nav-item:not(.nav-item-active):hover {
+  background-color: rgb(255 255 255 / 0.05);
+}
+.app-sidebar .nav-item-active {
+  color: var(--accent-soft);
+  background-color: color-mix(in srgb, var(--accent-soft) 12%, transparent);
+  box-shadow: inset 3px 0 0 0 var(--accent-soft);
+}
+[data-nav="light"] .app-sidebar .nav-item {
+  --tw-ring-color: var(--accent-strong);
+}
+[data-nav="light"] .app-sidebar .nav-item:not(.nav-item-active):hover {
+  background-color: rgb(22 24 44 / 0.05);
+}
+[data-nav="light"] .app-sidebar .nav-item-active {
+  color: var(--accent-strong);
+  background-color: color-mix(in srgb, var(--accent-strong) 10%, transparent);
+  box-shadow: inset 3px 0 0 0 var(--accent-strong);
+}
+
+/**
+ * DENSITY — "compact" tightens spacing only; font sizes are unchanged so
+ * nothing drops below a readable size.
+ */
+[data-density="compact"] .app-main {
+  padding: 0.875rem 1rem;
+}
+@media (min-width: 1024px) {
+  [data-density="compact"] .app-main {
+    padding: 1.25rem 1.5rem;
+  }
+}
+[data-density="compact"] .app-main table th,
+[data-density="compact"] .app-main table td {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}
+[data-density="compact"] .app-sidebar .nav-item {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}
+[data-density="compact"] .app-main input:not([type="checkbox"]):not([type="radio"]),
+[data-density="compact"] .app-main select {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}
+[data-density="compact"] .app-main .density-gap {
+  gap: 0.75rem;
+}
