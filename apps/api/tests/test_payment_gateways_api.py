@@ -114,6 +114,8 @@ def _fake_registry_and_key(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
         settings, "payment_credentials_encryption_key", Fernet.generate_key().decode()
     )
     monkeypatch.setattr(settings, "public_api_domain", "api.example.test")
+    # FakePay collects; most tests here need a gateway that can be default.
+    monkeypatch.setattr(settings, "tenant_gateway_collections_enabled", True)
     yield
 
 
@@ -462,22 +464,34 @@ def test_only_a_verified_collecting_gateway_can_become_the_default() -> None:
     assert removed.status_code == 200
 
 
-def test_payments_never_fall_back_to_infinity_billing(monkeypatch: pytest.MonkeyPatch) -> None:
-    """With the tenant's own gateway as default, the Selcom-backed collection
-    entry point refuses outright — even with every Selcom switch on — and
-    creates no transaction."""
+@pytest.mark.parametrize("switch_off_after_default", [False, True])
+def test_payments_never_fall_back_to_infinity_billing(
+    monkeypatch: pytest.MonkeyPatch, switch_off_after_default: bool
+) -> None:
+    """With the tenant's own gateway as default, a collection that gateway
+    can't take is refused outright — even with every Selcom switch on, and
+    even when the platform switch for tenant-gateway collections is turned
+    off after the default was chosen — and creates no transaction."""
     settings = get_settings()
     monkeypatch.setattr(settings, "selcom_collection_enabled", True)
     monkeypatch.setattr(settings, "selcom_collection_production_enabled", True)
+
+    def no_selcom(*args: object, **kwargs: object) -> None:  # pragma: no cover
+        raise AssertionError("Selcom must never be contacted")
+
+    monkeypatch.setattr("app.services.selcom_payment_provider.SelcomCollectionClient", no_selcom)
     with SeededContext() as ctx:
         tenant_id, headers = _owner(ctx)
         gateway = _connect(headers)
         client.post(f"{URL}/{gateway['id']}/verify", headers=headers)
-        client.put(
+        chosen = client.put(
             f"{URL}/default",
             headers=headers,
             json={"collection_gateway": "tenant_gateway", "gateway_id": gateway["id"]},
         )
+        assert chosen.status_code == 200, chosen.text
+        if switch_off_after_default:
+            monkeypatch.setattr(settings, "tenant_gateway_collections_enabled", False)
 
         response = client.post(
             "/api/v1/collections",
@@ -490,7 +504,7 @@ def test_payments_never_fall_back_to_infinity_billing(monkeypatch: pytest.Monkey
             count = cur.fetchone()
 
     assert response.status_code == 422
-    assert "Infinity Billing Gateway" in response.json()["error"]["message"]
+    assert "can't take payments" in response.json()["error"]["message"]
     assert count == (0,)
 
 

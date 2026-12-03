@@ -27,11 +27,20 @@ from app.core.errors import DomainValidationError, NotFoundError
 from app.core.phone import normalize_tz_phone
 from app.integrations.selcom_collection.schemas import OrderStatusData
 from app.models.finance import Transaction
-from app.payment_gateways.routing import require_infinity_billing_route
+from app.models.network import Customer
+from app.payment_gateways.routing import (
+    CollectionRoute,
+    require_infinity_billing_route,
+    resolve_collection_gateway,
+)
 from app.repositories.customers import CustomerRepository
 from app.repositories.finance import TransactionRepository
 from app.services.audit import write_audit_log
 from app.services.selcom_payment_provider import SelcomPaymentFlow, SelcomPaymentProvider
+from app.services.tenant_gateway_collections import (
+    TENANT_GATEWAY_PAYMENT_PROVIDERS,
+    TenantGatewayCollectionService,
+)
 from app.services.wallet import WalletService
 
 # The tenant Collection flow's identity. `audit_namespace`/`log_namespace`
@@ -79,6 +88,32 @@ class CollectionService:
 
     # -------------------------------------------------------- initiation
 
+    async def _validate_request(
+        self,
+        *,
+        tenant_id: UUID,
+        amount: Decimal,
+        currency: str,
+        phone: str,
+        customer_id: UUID | None,
+    ) -> tuple[str, Customer | None]:
+        """The same checks the Selcom path applies inline below, for the
+        tenant-gateway path."""
+        if currency != "TZS":
+            raise DomainValidationError("Only TZS is supported for Collection at this time")
+        if amount <= 0:
+            raise DomainValidationError("amount must be positive")
+        try:
+            normalized_phone = normalize_tz_phone(phone)
+        except ValueError as exc:
+            raise DomainValidationError(str(exc)) from exc
+        customer = None
+        if customer_id is not None:
+            customer = await self.customer_repo.get_by_id(tenant_id=tenant_id, id=customer_id)
+            if customer is None:
+                raise NotFoundError("Customer not found")
+        return normalized_phone, customer
+
     async def initiate_collection(
         self,
         *,
@@ -97,6 +132,29 @@ class CollectionService:
         sends a second STK for the same attempt: call this again only for
         a genuinely new attempt (a new Transaction row, a new order_id/
         transid) — see app/tasks/collections.py, which never calls this."""
+        # Which gateway takes this payment is decided ONCE, here, and never
+        # changed afterwards: a tenant whose default is its own gateway goes
+        # there (or is refused if it can't collect) — never to Selcom.
+        resolved = await resolve_collection_gateway(self.db, tenant_id=tenant_id)
+        if resolved.route is CollectionRoute.TENANT_GATEWAY:
+            assert resolved.gateway is not None
+            normalized_phone, _ = await self._validate_request(
+                tenant_id=tenant_id,
+                amount=amount,
+                currency=currency,
+                phone=phone,
+                customer_id=customer_id,
+            )
+            return await TenantGatewayCollectionService(self.db).initiate(
+                gateway=resolved.gateway,
+                tenant_id=tenant_id,
+                actor_id=actor_id,
+                amount=amount,
+                currency=currency,
+                normalized_phone=normalized_phone,
+                customer_id=customer_id,
+            )
+
         settings = get_settings()
         if not settings.selcom_collection_enabled:
             raise DomainValidationError("Selcom Collection is not enabled")
@@ -184,13 +242,24 @@ class CollectionService:
         HMAC endpoint (worker-triggered) and any manual operator action —
         never called by a webhook directly (see process_webhook, which
         looks up by reference first)."""
+        transaction = await self.repo.get_by_id(tenant_id=None, id=transaction_id)
+        if (
+            transaction is not None
+            and transaction.payment_provider in TENANT_GATEWAY_PAYMENT_PROVIDERS
+        ):
+            return await TenantGatewayCollectionService(self.db).reconcile(
+                transaction_id=transaction_id
+            )
         return await self.provider.reconcile(transaction_id=transaction_id)
 
     async def list_reconcilable_collections(self) -> list[Transaction]:
         """Every non-terminal Collection order a periodic sweep should
         query — pure DB read, no Selcom awareness, safe for the worker
         (see app/tasks/collections.py)."""
-        return await self.provider.list_reconcilable()
+        return [
+            *await self.provider.list_reconcilable(),
+            *await TenantGatewayCollectionService(self.db).list_reconcilable(),
+        ]
 
     async def process_webhook(self, *, headers: dict[str, str], body: bytes) -> dict[str, str]:
         """Signal-only: see SelcomPaymentProvider.process_webhook. Selcom's

@@ -147,6 +147,10 @@ class PaymentProvider(StrEnum):
     """
 
     SELCOM_COLLECTION = "SELCOM_COLLECTION"  # Selcom Mobile Checkout
+    # A tenant's OWN InfinityPay merchant account (tenant-owned gateway).
+    # Never credits the Infinity Billing wallet: the money settles in the
+    # tenant's InfinityPay account. See app/services/tenant_gateway_collections.py.
+    INFINITYPAY = "INFINITYPAY"
 
 
 class ActivationStatus(StrEnum):

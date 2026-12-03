@@ -378,6 +378,47 @@ and deduplicated by the provider's event id. Webhooks are recorded but are
 **not authoritative**: finalizing a tenant-gateway payment will go through
 the provider's status API once a collecting adapter exists.
 
+**Tenant-gateway collections** (`app/services/tenant_gateway_collections.py`,
+InfinityPay only). `POST /api/v1/collections` resolves the tenant's route
+once: the Infinity Billing route runs the unchanged Selcom code; the tenant
+route pushes through the tenant's own provider. Never a fallback either way.
+
+- **Kill switch** `TENANT_GATEWAY_COLLECTIONS_ENABLED` (default off). Off ⇒
+  `gateway_can_collect` is false ⇒ no tenant gateway can be the default,
+  and an existing tenant default refuses collections (never re-routes).
+- **Persist first.** The CREATED row (`payment_provider=INFINITYPAY`,
+  `gateway_id`) is committed before InfinityPay is called.
+- **One prompt per attempt.** `Idempotency-Key` = our `reference`; the
+  wallet-push body is built only from stored columns
+  (`{amount, currency, phone, reference}`). An unanswered push (timeout,
+  5xx, 409) is AMBIGUOUS and the sweep replays the identical request within
+  10 minutes; InfinityPay replays its original answer, so no second prompt.
+  Older than that ⇒ REQUIRES_REVIEW (a late prompt would confuse the payer).
+- **Truth = authenticated lookup.** `GET /v1/collections/{collection_id}`
+  is the only thing that moves status. A verified webhook only triggers that
+  lookup. The lookup's amount/currency must equal ours, else REQUIRES_REVIEW.
+- **State machine.** processing/pending_review ⇒ PENDING; successful ⇒
+  COMPLETED; failed/cancelled ⇒ FAILED with `provider_resultcode` =
+  `failure_reason_code`; reversed ⇒ REQUIRES_REVIEW. An `expired` failure
+  stays in the sweep for 24 h and may become COMPLETED (InfinityPay's
+  documented late success); any other contradiction of a final state ⇒
+  REQUIRES_REVIEW. Unknown statuses change nothing. Open > 2 h ⇒
+  REQUIRES_REVIEW.
+- **Money.** A completed tenant-gateway payment settles in the tenant's own
+  InfinityPay account: **no wallet credit, no ledger entry**. Dashboard
+  "Today's Collections" (ledger-based) therefore excludes these payments.
+- **Sweep.** `list_reconcilable_collections` returns Selcom rows plus
+  tenant-gateway rows; the worker reconciles both through the same internal
+  HMAC endpoint, which dispatches on `payment_provider` (credentials stay in
+  the API service).
+- **Disconnect** is refused while any of the gateway's payments is
+  unresolved; afterwards `transactions.gateway_id` becomes NULL and the
+  record stays.
+- **Not covered:** captive-portal (hotspot) purchases still require the
+  Infinity Billing route and are refused while a tenant gateway is default.
+- **Schema:** migration `b7d3f1a2c905` (additive: `transactions.gateway_id`,
+  `transactions.provider_status`, partial index).
+
 **Withdrawals.** These apply only to the Infinity Billing Gateway, and only
 when the tenant's custody mode is `PLATFORM_MANAGED_WALLET` (Super Admin
 controlled) and platform payouts are on. The existing withdrawal state

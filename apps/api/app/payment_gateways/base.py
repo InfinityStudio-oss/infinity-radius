@@ -184,6 +184,14 @@ class ProviderPaymentResult:
     provider_reference: str | None
     raw_status: str | None
     status: CollectionStatus
+    # What the provider says was paid — checked against our own row before
+    # any status is believed. None when the response didn't say.
+    amount: Decimal | None = None
+    currency: str | None = None
+    # Provider's machine failure code (e.g. InfinityPay "expired") and a
+    # sentence it documents as safe to show a user. Never a raw error body.
+    failure_code: str | None = None
+    message: str | None = None
 
 
 @dataclass(frozen=True)

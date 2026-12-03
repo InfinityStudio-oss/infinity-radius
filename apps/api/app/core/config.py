@@ -351,6 +351,12 @@ class Settings(BaseSettings):
     # false; only NEW payment initiation (create-order/wallet-payment) is
     # blocked.
     selcom_collection_production_enabled: bool = False
+    # Kill switch for collecting customer payments through a TENANT'S OWN
+    # gateway (e.g. their InfinityPay account). Off by default: until it is
+    # turned on, no tenant gateway can collect or become the default, so
+    # deploying the code moves no money. Independent of the Selcom switches,
+    # which govern only the Infinity Billing Gateway.
+    tenant_gateway_collections_enabled: bool = False
     # Infinity Radius's OWN operational review threshold — NOT a Selcom-
     # documented timeout (Selcom's docs state no expiry/timeout for how
     # long order-status may report PENDING/INPROGRESS; see

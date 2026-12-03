@@ -7,9 +7,20 @@ webhook integration guide of the InfinityPay platform, 2026-12):
   ``Authorization: Bearer <key>``. The public key (``pk_…``) never
   authenticates. The key implies the merchant and the environment.
 * Host: ``https://api.infinitypay.me``.
+* Collect (Direct Wallet Push — the integration InfinityPay documents for
+  "a billing platform collecting payments on behalf of InfinityPay
+  merchants"): ``POST /v1/collections/wallet-push`` with a REQUIRED
+  ``Idempotency-Key`` header and ``{amount, currency, phone, reference}``.
+  202 → ``data.collection_id`` + ``status: processing``. 202 means the
+  prompt was sent, never that the customer paid. Retrying with the same
+  key and body returns the original result: no second prompt.
 * Status: ``GET /v1/collections/{collection_id}`` → ``data.status`` in
-  created | processing | pending_clearance | successful | failed |
-  cancelled | reversed. ``collection_id`` is InfinityPay's id, not ours.
+  created | processing | pending_review | pending_clearance | successful |
+  failed | cancelled | reversed, with amount, currency and, on failure,
+  ``failure_reason_code`` / ``failure_reason_message`` (the message is
+  documented as safe to show a user). ``collection_id`` is InfinityPay's
+  id, not ours. An unacted push fails with ``expired`` after ~30 minutes,
+  and for 24 hours after that a late ``successful`` is still possible.
 * Webhooks: optional signing secret; when set, every delivery carries
   ``X-Infinity-Signature`` = hex HMAC-SHA256 of the exact raw body, plus
   ``X-Infinity-Delivery`` (dedupe key).
@@ -25,6 +36,7 @@ import hmac
 import json
 import uuid
 from collections.abc import Mapping
+from decimal import Decimal, InvalidOperation
 from typing import Any, ClassVar
 
 import httpx
@@ -39,6 +51,7 @@ from app.payment_gateways.base import (
     ProviderAvailability,
     ProviderCategory,
     ProviderDefinition,
+    ProviderPaymentRequest,
     ProviderPaymentResult,
     VerificationOutcome,
     VerificationResult,
@@ -68,6 +81,7 @@ class InfinityPayAdapter(AdapterHttpMixin, PaymentGatewayAdapter):
         availability=ProviderAvailability.BETA,
         capabilities=frozenset(
             {
+                GatewayCapability.COLLECTIONS,
                 GatewayCapability.STATUS_CHECK,
                 GatewayCapability.WEBHOOKS,
                 GatewayCapability.MOBILE_MONEY,
@@ -102,15 +116,18 @@ class InfinityPayAdapter(AdapterHttpMixin, PaymentGatewayAdapter):
         sort_order=30,
         monogram="IP",
         status_note=(
-            "Connect and verify your key now. Collecting payments through InfinityPay "
-            "isn't live in Infinity Billing yet, so it can't be your default gateway."
+            "Customer payments are pushed to the customer's phone and settle in your own "
+            "InfinityPay account — not in your Infinity Billing wallet. Beta until the "
+            "first live payment has been confirmed end to end."
         ),
     )
 
     status_map: ClassVar[Mapping[str, CollectionStatus]] = {
         "CREATED": CollectionStatus.PENDING,
         "PROCESSING": CollectionStatus.PENDING,
-        # Held for review on InfinityPay's side; not credited yet.
+        # Held for review on InfinityPay's side; not credited yet. The
+        # partner guide spells it pending_review, the API pending_clearance.
+        "PENDING_REVIEW": CollectionStatus.PENDING,
         "PENDING_CLEARANCE": CollectionStatus.PENDING,
         "SUCCESSFUL": CollectionStatus.COMPLETED,
         "FAILED": CollectionStatus.FAILED,
@@ -181,6 +198,103 @@ class InfinityPayAdapter(AdapterHttpMixin, PaymentGatewayAdapter):
             "InfinityPay didn't give a usable answer. Please try again shortly.",
         )
 
+    async def create_payment(
+        self,
+        *,
+        credentials: Mapping[str, str],
+        environment: GatewayEnvironment,
+        request: ProviderPaymentRequest,
+    ) -> ProviderPaymentResult:
+        """One Direct Wallet Push. The body is built only from `request`, so
+        a retry of the same attempt (same idempotency key) is byte-identical
+        and InfinityPay replays its original answer instead of prompting the
+        customer again. Outcomes:
+
+        STK_SENT   202 with a collection_id — prompt sent, not paid
+        FAILED     InfinityPay definitively refused (nothing was sent)
+        AMBIGUOUS  we can't tell whether a prompt went out (timeout, 5xx,
+                   409) — resolved later by replaying the same key
+        """
+        self._require(GatewayCapability.COLLECTIONS)
+        body: dict[str, str] = {
+            "amount": f"{request.amount:.2f}",
+            "currency": request.currency,
+            "phone": request.payer_phone or "",
+            "reference": request.internal_reference,
+        }
+        headers = {
+            **self._headers(credentials),
+            "Idempotency-Key": request.idempotency_key,
+            "Content-Type": "application/json",
+        }
+        try:
+            async with self._client() as client:
+                response = await client.post(
+                    f"{API_BASE}/v1/collections/wallet-push", json=body, headers=headers
+                )
+        except httpx.HTTPError:
+            return ProviderPaymentResult(
+                None,
+                None,
+                CollectionStatus.AMBIGUOUS,
+                message="InfinityPay didn't answer. The payment will be checked automatically.",
+            )
+
+        code = response.status_code
+        if code in (200, 201, 202):
+            data = self._data(response)
+            collection_id = data.get("collection_id") if data else None
+            if not collection_id:
+                return ProviderPaymentResult(
+                    None,
+                    None,
+                    CollectionStatus.AMBIGUOUS,
+                    message="InfinityPay accepted the request without a payment id.",
+                )
+            raw = data.get("status") if data else None
+            return ProviderPaymentResult(
+                str(collection_id),
+                str(raw) if raw is not None else None,
+                CollectionStatus.STK_SENT,
+                message="Payment prompt sent to the customer's phone.",
+            )
+        refusals = {
+            401: "InfinityPay rejected the gateway's secret key. Check it under Payment Gateways.",
+            403: (
+                "InfinityPay refused this key for payments (account not approved, missing "
+                "scope, or IP allow-list)."
+            ),
+            429: "InfinityPay is busy right now. Wait a moment and try again.",
+        }
+        if code in refusals:
+            return ProviderPaymentResult(
+                None, None, CollectionStatus.FAILED, message=refusals[code]
+            )
+        if code in (400, 422):
+            return ProviderPaymentResult(
+                None,
+                None,
+                CollectionStatus.FAILED,
+                message="InfinityPay rejected the payment details (amount or phone number).",
+            )
+        # 409 (same key, different body), any other 4xx and every 5xx: we
+        # can't rule out that a prompt went out.
+        return ProviderPaymentResult(
+            None,
+            None,
+            CollectionStatus.AMBIGUOUS,
+            message="InfinityPay's answer was unclear. The payment will be checked automatically.",
+        )
+
+    @staticmethod
+    def _data(response: httpx.Response) -> dict[str, Any] | None:
+        try:
+            body: Any = response.json()
+        except ValueError:
+            return None
+        data = body.get("data") if isinstance(body, dict) else None
+        return data if isinstance(data, dict) else None
+
     async def check_payment_status(
         self,
         *,
@@ -199,16 +313,25 @@ class InfinityPayAdapter(AdapterHttpMixin, PaymentGatewayAdapter):
                 f"{API_BASE}/v1/collections/{provider_reference}",
                 headers=self._headers(credentials),
             )
-        if response.status_code != 200:
+        data = self._data(response) if response.status_code == 200 else None
+        if data is None:
             return ProviderPaymentResult(provider_reference, None, CollectionStatus.AMBIGUOUS)
-        try:
-            body: Any = response.json()
-            raw = body["data"]["status"]
-        except (ValueError, KeyError, TypeError):
-            return ProviderPaymentResult(provider_reference, None, CollectionStatus.AMBIGUOUS)
+        raw = data.get("status")
         raw_status = str(raw) if raw is not None else None
+        try:
+            amount = Decimal(str(data["amount"])) if data.get("amount") is not None else None
+        except (InvalidOperation, ValueError):
+            amount = None
+        failure_code = data.get("failure_reason_code")
+        failure_message = data.get("failure_reason_message")
         return ProviderPaymentResult(
-            provider_reference, raw_status, self.normalize_status(raw_status)
+            provider_reference,
+            raw_status,
+            self.normalize_status(raw_status),
+            amount=amount,
+            currency=str(data["currency"]) if data.get("currency") else None,
+            failure_code=str(failure_code) if failure_code else None,
+            message=str(failure_message)[:300] if failure_message else None,
         )
 
     def verify_webhook(

@@ -32,6 +32,10 @@ class TransactionRead(BaseModel):
     transaction_type: str | None = None
     # Which PROVIDER settled it — a different question, deliberately.
     payment_provider: str | None = None
+    # The tenant's own gateway integration that took it (NULL for the
+    # Infinity Billing Gateway), and that provider's own status word.
+    gateway_id: UUID | None = None
+    provider_status: str | None = None
     provider_reference: str | None
     collection_transid: str | None = None
     # Never the raw payer_phone column — see _mask_phone/from_transaction.
@@ -68,6 +72,8 @@ class TransactionRead(BaseModel):
             subscription_id=transaction.subscription_id,
             reference=transaction.reference,
             provider_reference=transaction.provider_reference,
+            gateway_id=transaction.gateway_id,
+            provider_status=transaction.provider_status,
             collection_transid=transaction.collection_transid,
             payer_phone_masked=_mask_phone(transaction.payer_phone),
             channel=transaction.channel,

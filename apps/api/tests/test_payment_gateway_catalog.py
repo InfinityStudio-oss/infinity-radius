@@ -134,9 +134,13 @@ def test_statuses_reflect_what_could_be_verified() -> None:
         assert registry.get_definition(key).status_note  # type: ignore[union-attr]
 
 
-def test_no_beta_provider_claims_collections_so_none_can_become_default() -> None:
-    for adapter in (InfinityPayAdapter, ClickPesaAdapter, SelcomByoAdapter):
-        assert "collections" not in {c.value for c in adapter.definition.capabilities}
+def test_only_infinitypay_collects() -> None:
+    def collects(adapter: type) -> bool:
+        return "collections" in {c.value for c in adapter.definition.capabilities}
+
+    assert collects(InfinityPayAdapter)
+    assert not collects(ClickPesaAdapter)
+    assert not collects(SelcomByoAdapter)
 
 
 def test_provider_specific_credential_schemas() -> None:
@@ -559,7 +563,8 @@ def test_connect_verify_and_webhook_url_for_infinitypay() -> None:
         verified = client.post(f"{URL}/{gateway['id']}/verify", headers=headers)
         assert verified.status_code == 200
         assert verified.json()["data"]["outcome"] == "connected"
-        # Beta: verified, but it can't collect, so it can't be the default.
+        # Verified, but the platform switch for tenant-gateway collections is
+        # off by default, so it can't become the default yet.
         refused = client.put(
             f"{URL}/default",
             headers=headers,
@@ -578,6 +583,10 @@ def test_connect_verify_and_webhook_url_for_infinitypay() -> None:
         assert client.post(wrong_provider, content=raw, headers=signed).status_code == 404
 
 
+def _message(response: httpx.Response) -> str:
+    return str(response.json()["error"]["message"])
+
+
 @pytest.mark.usefixtures("_storage")
 def test_mismatched_key_environment_and_coming_soon_providers_are_refused() -> None:
     with SeededContext() as ctx:
@@ -587,12 +596,13 @@ def test_mismatched_key_environment_and_coming_soon_providers_are_refused() -> N
             headers=headers,
             json={
                 "provider": "INFINITYPAY",
-                "display_name": "x",
+                "display_name": "Shop gateway",
                 "environment": "sandbox",
                 "credentials": {"secret_key": IP_LIVE_KEY},
             },
         )
         assert live_key_as_sandbox.status_code == 422
+        assert "live key" in _message(live_key_as_sandbox)
         assert IP_LIVE_KEY not in live_key_as_sandbox.text
 
         public_key = client.post(
@@ -600,12 +610,13 @@ def test_mismatched_key_environment_and_coming_soon_providers_are_refused() -> N
             headers=headers,
             json={
                 "provider": "INFINITYPAY",
-                "display_name": "x",
+                "display_name": "Shop gateway",
                 "environment": "sandbox",
                 "credentials": {"secret_key": "pk_test_notasecret123"},
             },
         )
         assert public_key.status_code == 422
+        assert "secret key" in _message(public_key)
         assert "pk_test_notasecret123" not in public_key.text
 
         for provider in ("AZAMPAY", "DALIPAY", "SONICPESA", "PESAPAL", "FLUTTERWAVE"):
@@ -614,24 +625,27 @@ def test_mismatched_key_environment_and_coming_soon_providers_are_refused() -> N
                 headers=headers,
                 json={
                     "provider": provider,
-                    "display_name": "x",
+                    "display_name": "Shop gateway",
                     "environment": "production",
                     "credentials": {"api_key": "k"},
                 },
             )
             assert response.status_code == 422, provider
+            message = _message(response)
+            assert "isn't available to connect" in message or "Unknown payment provider" in message
 
         sandbox_clickpesa = client.post(
             URL,
             headers=headers,
             json={
                 "provider": "CLICKPESA",
-                "display_name": "x",
+                "display_name": "Shop gateway",
                 "environment": "sandbox",
                 "credentials": {"client_id": "a", "api_key": "b"},
             },
         )
         assert sandbox_clickpesa.status_code == 422
+        assert "sandbox environment" in _message(sandbox_clickpesa)
 
 
 @pytest.mark.usefixtures("_storage")

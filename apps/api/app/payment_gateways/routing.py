@@ -21,6 +21,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.errors import DomainValidationError
 from app.models.payment_gateways import TenantPaymentGateway
 from app.payment_gateways.base import GatewayCapability
@@ -57,8 +58,10 @@ class GatewayUnavailableError(DomainValidationError):
 
 
 def gateway_can_collect(gateway: TenantPaymentGateway) -> bool:
-    """Enabled, last verification succeeded, and a registered adapter that
-    declares the collections capability."""
+    """Platform switch on, gateway enabled, last verification succeeded,
+    and a registered adapter that declares the collections capability."""
+    if not get_settings().tenant_gateway_collections_enabled:
+        return False
     if not gateway.is_enabled or gateway.status != GatewayStatus.CONNECTED:
         return False
     adapter = get_provider_registry().get_adapter(gateway.provider)

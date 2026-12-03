@@ -30,10 +30,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.enums import SettlementMode
+from app.core.enums import COLLECTION_TERMINAL_STATUSES, SettlementMode
 from app.core.errors import ApiError, ConflictError, DomainValidationError, NotFoundError
 from app.integrations.selcom_collection.config import selcom_collection_config_from_settings
-from app.models.finance import PaymentWebhook
+from app.models.finance import PaymentWebhook, Transaction
 from app.models.payment_gateways import TenantPaymentGateway
 from app.payment_gateways.base import (
     CredentialField,
@@ -74,6 +74,7 @@ from app.schemas.payment_gateways import (
 )
 from app.services.audit import write_audit_log
 from app.services.settlement_config import SettlementConfigService
+from app.services.tenant_gateway_collections import TenantGatewayCollectionService
 
 logger = structlog.get_logger("services.payment_gateways")
 
@@ -541,6 +542,22 @@ class PaymentGatewayService:
             raise DomainValidationError(
                 "This gateway is your default for collections. Choose another default first."
             )
+        # Its credentials are the only way to find out how an open payment
+        # ended, so they must outlive every unresolved payment it took.
+        unresolved = await self.db.execute(
+            select(Transaction.id)
+            .where(
+                Transaction.tenant_id == tenant_id,
+                Transaction.gateway_id == gateway.id,
+                Transaction.status.not_in([s.value for s in COLLECTION_TERMINAL_STATUSES]),
+            )
+            .limit(1)
+        )
+        if unresolved.first() is not None:
+            raise DomainValidationError(
+                "This gateway still has payments waiting for a final result. Disconnect it "
+                "once they are resolved."
+            )
         provider, environment = gateway.provider, gateway.environment
         await self.gateways.delete(gateway)
         await write_audit_log(
@@ -707,4 +724,9 @@ class PaymentGatewayService:
             )
         )
         await self.gateways.update(gateway, last_webhook_at=_now())
+        # A verified webhook is a SIGNAL only: look the payment up with the
+        # provider and apply that answer, never the webhook's own claims.
+        await TenantGatewayCollectionService(self.db).handle_webhook_signal(
+            gateway=gateway, provider_reference=verification.extra.get("collection_id")
+        )
         return WebhookAckRead(received=True, duplicate=False)

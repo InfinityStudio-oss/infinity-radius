@@ -116,6 +116,19 @@ class Transaction(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     activation_status: Mapped[str | None] = mapped_column(Text, nullable=True)
     activated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
+    # --- tenant-owned gateway context (b7d3f1a2c905) -----------------------
+    # The tenant's own gateway integration that took this payment; NULL for
+    # every Infinity Billing Gateway (Selcom) payment. Always the same
+    # tenant's gateway — set only from resolve_collection_gateway.
+    gateway_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("tenant_payment_gateways.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    # The provider's own status word, verbatim (e.g. InfinityPay
+    # "pending_review"), kept apart from our normalized `status`.
+    provider_status: Mapped[str | None] = mapped_column(Text, nullable=True)
+
 
 class PaymentWebhook(UUIDPrimaryKeyMixin, Base):
     """Raw inbound payment-provider callbacks, kept verbatim for audit/replay.
