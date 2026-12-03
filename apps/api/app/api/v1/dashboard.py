@@ -10,6 +10,7 @@ from app.core.context import TenantContext, require_tenant_role
 from app.core.roles import TENANT_STAFF_ROLES
 from app.db.session import get_db
 from app.schemas.dashboard import (
+    AttentionItem,
     CollectionsTrendPoint,
     DashboardSummaryRead,
     PackagePerformanceRow,
@@ -38,8 +39,23 @@ async def get_dashboard_summary(
             routers_total=summary.routers_total,
             failed_transactions=summary.failed_transactions,
             available_wallet_balance_tzs=summary.available_wallet_balance_tzs,
+            today_payment_count=summary.today_payment_count,
+            yesterday_collections_tzs=summary.yesterday_collections_tzs,
+            active_subscriptions=summary.active_subscriptions,
+            pending_withdrawals=summary.pending_withdrawals,
+            pending_withdrawals_tzs=summary.pending_withdrawals_tzs,
+            network_monitoring_configured=summary.network_monitoring_configured,
         )
     )
+
+
+@router.get("/attention", response_model=ApiResponse[list[AttentionItem]])
+async def get_dashboard_attention(
+    ctx: TenantContext = Depends(require_dashboard_viewer),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[list[AttentionItem]]:
+    items = await DashboardService(db).attention(tenant_id=ctx.tenant_id)
+    return ApiResponse(data=items)
 
 
 @router.get("/collections-trend", response_model=ApiResponse[list[CollectionsTrendPoint]])

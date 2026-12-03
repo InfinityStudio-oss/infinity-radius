@@ -9,6 +9,7 @@ import asyncio
 from decimal import Decimal
 from uuid import UUID
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.db.session import AsyncSessionLocal
@@ -306,3 +307,168 @@ def test_router_health_is_empty_with_no_routers_configured() -> None:
 
     assert response.status_code == 200
     assert response.json()["data"] == []
+
+
+def _create_customer(headers: dict[str, str], phone: str) -> str:
+    response = client.post(
+        "/api/v1/customers",
+        headers=headers,
+        json={"first_name": "Dash", "last_name": "Board", "phone": phone},
+    )
+    assert response.status_code == 201
+    return str(response.json()["data"]["id"])
+
+
+def test_summary_new_fields_are_zero_for_a_brand_new_tenant() -> None:
+    with SeededContext() as ctx:
+        tenant_id = ctx.new_tenant()
+        user_id = ctx.new_user(role_code="TENANT_ADMIN", tenant_id=tenant_id)
+        response = client.get("/api/v1/dashboard/summary", headers=auth_header(user_id=user_id))
+
+    data = response.json()["data"]
+    assert data["today_payment_count"] == 0
+    assert Decimal(data["yesterday_collections_tzs"]) == 0
+    assert data["active_subscriptions"] == 0
+    assert data["pending_withdrawals"] == 0
+    assert Decimal(data["pending_withdrawals_tzs"]) == 0
+
+
+def test_summary_counts_payments_and_active_subscriptions() -> None:
+    with SeededContext() as ctx:
+        tenant_id = ctx.new_tenant()
+        user_id = ctx.new_user(role_code="TENANT_ADMIN", tenant_id=tenant_id)
+        headers = auth_header(user_id=user_id)
+
+        ctx.new_commercial_terms(tenant_id=tenant_id, commission_rate_percent="10.00")
+        asyncio.run(_process_collection(tenant_id, "1000.00"))
+        asyncio.run(_process_collection(tenant_id, "500.00"))
+
+        customer_id = _create_customer(headers, "+255712000101")
+        package_id = _create_package(headers)
+        sub = client.post(
+            "/api/v1/subscriptions",
+            headers=headers,
+            json={"customer_id": customer_id, "package_id": package_id},
+        )
+        assert sub.status_code == 201
+
+        response = client.get("/api/v1/dashboard/summary", headers=headers)
+
+    data = response.json()["data"]
+    assert data["today_payment_count"] == 2
+    assert Decimal(data["today_collections_tzs"]) == Decimal("1500.00")
+    assert data["active_subscriptions"] == 1
+    # Nothing was collected yesterday — the client must not derive a % from it.
+    assert Decimal(data["yesterday_collections_tzs"]) == 0
+
+
+def test_attention_is_empty_when_nothing_needs_action() -> None:
+    with SeededContext() as ctx:
+        tenant_id = ctx.new_tenant()
+        user_id = ctx.new_user(role_code="TENANT_ADMIN", tenant_id=tenant_id)
+        response = client.get(
+            "/api/v1/dashboard/attention", headers=auth_header(user_id=user_id)
+        )
+
+    assert response.status_code == 200
+    assert response.json()["data"] == []
+
+
+def test_attention_lists_only_real_conditions() -> None:
+    with SeededContext() as ctx:
+        tenant_id = ctx.new_tenant()
+        user_id = ctx.new_user(role_code="TENANT_ADMIN", tenant_id=tenant_id)
+        headers = auth_header(user_id=user_id)
+
+        router_id = _create_router(headers, name="Down Router")
+        assert ctx._conn is not None
+        with ctx._conn.cursor() as cur:
+            cur.execute("UPDATE routers SET status = 'offline' WHERE id = %s", (router_id,))
+            cur.execute(
+                "INSERT INTO transactions "
+                "(tenant_id, reference, amount, currency, status, transaction_type) "
+                "VALUES (%s, %s, %s, 'TZS', 'REQUIRES_REVIEW', 'COLLECTION')",
+                (str(tenant_id), "DASH-REVIEW-1", "300.00"),
+            )
+
+        # A 60-minute immediate package → ACTIVE subscription expiring < 24h.
+        customer_id = _create_customer(headers, "+255712000102")
+        package_id = _create_package(headers)
+        sub = client.post(
+            "/api/v1/subscriptions",
+            headers=headers,
+            json={"customer_id": customer_id, "package_id": package_id},
+        )
+        assert sub.status_code == 201
+
+        response = client.get("/api/v1/dashboard/attention", headers=headers)
+
+    assert response.status_code == 200
+    items = {item["code"]: item for item in response.json()["data"]}
+    assert items["routers_offline"]["count"] == 1
+    assert items["collections_requires_review"]["count"] == 1
+    assert items["collections_requires_review"]["severity"] == "critical"
+    assert items["subscriptions_expiring"]["count"] == 1
+    assert "withdrawals_pending" not in items
+    assert "gateway_unavailable" not in items
+
+
+def test_attention_is_tenant_isolated() -> None:
+    with SeededContext() as ctx_a, SeededContext() as ctx_b:
+        tenant_a = ctx_a.new_tenant()
+        tenant_b = ctx_b.new_tenant()
+        user_a = ctx_a.new_user(role_code="TENANT_ADMIN", tenant_id=tenant_a)
+        user_b = ctx_b.new_user(role_code="TENANT_ADMIN", tenant_id=tenant_b)
+
+        router_id = _create_router(auth_header(user_id=user_a), name="A Down Router")
+        assert ctx_a._conn is not None
+        with ctx_a._conn.cursor() as cur:
+            cur.execute("UPDATE routers SET status = 'offline' WHERE id = %s", (router_id,))
+
+        response_b = client.get(
+            "/api/v1/dashboard/attention", headers=auth_header(user_id=user_b)
+        )
+
+    assert response_b.json()["data"] == []
+
+
+def test_summary_reports_whether_network_monitoring_is_configured(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import app.services.dashboard as dashboard_module
+
+    with SeededContext() as ctx:
+        tenant_id = ctx.new_tenant()
+        headers = auth_header(user_id=ctx.new_user(role_code="TENANT_ADMIN", tenant_id=tenant_id))
+
+        monkeypatch.setattr(dashboard_module, "network_monitoring_configured", lambda: False)
+        off = client.get("/api/v1/dashboard/summary", headers=headers).json()["data"]
+        monkeypatch.setattr(dashboard_module, "network_monitoring_configured", lambda: True)
+        on = client.get("/api/v1/dashboard/summary", headers=headers).json()["data"]
+
+    assert off["network_monitoring_configured"] is False
+    assert on["network_monitoring_configured"] is True
+
+
+def test_active_subscriptions_excludes_ones_past_their_expiry() -> None:
+    with SeededContext() as ctx:
+        tenant_id = ctx.new_tenant()
+        headers = auth_header(user_id=ctx.new_user(role_code="TENANT_ADMIN", tenant_id=tenant_id))
+        customer_id = _create_customer(headers, "+255712000103")
+        package_id = _create_package(headers)
+        sub = client.post(
+            "/api/v1/subscriptions",
+            headers=headers,
+            json={"customer_id": customer_id, "package_id": package_id},
+        )
+        assert sub.status_code == 201
+        assert ctx._conn is not None
+        with ctx._conn.cursor() as cur:
+            cur.execute(
+                "UPDATE subscriptions SET expires_at = now() - interval '1 hour' WHERE id = %s",
+                (sub.json()["data"]["id"],),
+            )
+        data = client.get("/api/v1/dashboard/summary", headers=headers).json()["data"]
+
+    # Still ACTIVE in the table (no expiry job exists), but not live access.
+    assert data["active_subscriptions"] == 0

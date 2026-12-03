@@ -16,19 +16,30 @@ from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.enums import (
     COLLECTION_TERMINAL_STATUSES,
+    ActivationStatus,
     CollectionStatus,
     LedgerEntryType,
+    SubscriptionStatus,
     VoucherStatus,
+    WithdrawalStatus,
 )
-from app.models.finance import LedgerEntry, TenantWallet, Transaction
+from app.models.finance import LedgerEntry, TenantWallet, Transaction, Withdrawal
 from app.models.network import OfflineVoucher, Package, Router, Subscription, UserSession
-from app.schemas.dashboard import CollectionsTrendPoint, PackagePerformanceRow, SessionTrendPoint
+from app.models.payment_gateways import TenantPaymentGateway
+from app.payment_gateways.routing import CollectionRoute, gateway_can_collect
+from app.repositories.payment_gateways import TenantPaymentPreferenceRepository
+from app.schemas.dashboard import (
+    AttentionItem,
+    CollectionsTrendPoint,
+    PackagePerformanceRow,
+    SessionTrendPoint,
+)
 
 
 def _operating_timezone() -> ZoneInfo:
@@ -49,6 +60,38 @@ class DashboardSummary:
     routers_total: int
     failed_transactions: int
     available_wallet_balance_tzs: Decimal
+    today_payment_count: int
+    yesterday_collections_tzs: Decimal
+    active_subscriptions: int
+    pending_withdrawals: int
+    pending_withdrawals_tzs: Decimal
+    network_monitoring_configured: bool
+
+
+def network_monitoring_configured() -> bool:
+    """Whether this deployment has a Network Agent to report router state.
+    Only presence is checked — no value ever leaves the server. Without it,
+    router statuses are whatever was last recorded, never live."""
+    settings = get_settings()
+    return bool(settings.network_agent_base_url and settings.network_agent_api_key)
+
+
+# Requested by the tenant (2FA done) and not yet resolved by Selcom. DRAFT
+# is excluded: it is still waiting on the requester's own 2FA step.
+_IN_FLIGHT_WITHDRAWAL_STATUSES = (
+    WithdrawalStatus.PENDING_APPROVAL.value,
+    WithdrawalStatus.APPROVED.value,
+    WithdrawalStatus.PROCESSING.value,
+    WithdrawalStatus.AMBIGUOUS.value,
+)
+
+# Collections whose outcome nobody can state yet without an operator.
+_REVIEW_COLLECTION_STATUSES = (
+    CollectionStatus.REQUIRES_REVIEW.value,
+    CollectionStatus.AMBIGUOUS.value,
+)
+
+EXPIRING_SOON_WINDOW = dt.timedelta(hours=24)
 
 
 # Terminal-but-unsuccessful transaction statuses — one definition shared
@@ -83,6 +126,51 @@ class DashboardService:
             )
         )
         today_collections_tzs = Decimal(today_collections_result.scalar_one())
+
+        # Same source as the total above (one COLLECTION ledger entry per
+        # completed payment), so the count and the amount always agree.
+        today_payment_count = await self._count(
+            select(func.count())
+            .select_from(LedgerEntry)
+            .where(
+                LedgerEntry.tenant_id == tenant_id,
+                LedgerEntry.entry_type == LedgerEntryType.COLLECTION.value,
+                LedgerEntry.created_at >= today_start,
+            )
+        )
+        yesterday_start = today_start - dt.timedelta(days=1)
+        yesterday_result = await self.db.execute(
+            select(func.coalesce(func.sum(LedgerEntry.amount), 0)).where(
+                LedgerEntry.tenant_id == tenant_id,
+                LedgerEntry.entry_type == LedgerEntryType.COLLECTION.value,
+                LedgerEntry.created_at >= yesterday_start,
+                LedgerEntry.created_at < today_start,
+            )
+        )
+        yesterday_collections_tzs = Decimal(yesterday_result.scalar_one())
+
+        # Nothing moves a subscription to EXPIRED yet (no expiry job), so
+        # status alone overcounts: one past its expires_at is not live.
+        active_subscriptions = await self._count(
+            select(func.count())
+            .select_from(Subscription)
+            .where(
+                Subscription.tenant_id == tenant_id,
+                Subscription.status == SubscriptionStatus.ACTIVE.value,
+                or_(
+                    Subscription.expires_at.is_(None),
+                    Subscription.expires_at > dt.datetime.now(tz),
+                ),
+            )
+        )
+
+        pending_result = await self.db.execute(
+            select(func.count(), func.coalesce(func.sum(Withdrawal.amount), 0)).where(
+                Withdrawal.tenant_id == tenant_id,
+                Withdrawal.status.in_(_IN_FLIGHT_WITHDRAWAL_STATUSES),
+            )
+        )
+        pending_withdrawals, pending_withdrawals_tzs = pending_result.one()
 
         active_vouchers = await self._count(
             select(func.count())
@@ -136,7 +224,157 @@ class DashboardService:
             available_wallet_balance_tzs=(
                 Decimal(wallet_balance) if wallet_balance is not None else Decimal("0")
             ),
+            today_payment_count=today_payment_count,
+            yesterday_collections_tzs=yesterday_collections_tzs,
+            active_subscriptions=active_subscriptions,
+            pending_withdrawals=int(pending_withdrawals),
+            pending_withdrawals_tzs=Decimal(pending_withdrawals_tzs),
+            network_monitoring_configured=network_monitoring_configured(),
         )
+
+    async def attention(self, *, tenant_id: UUID) -> list[AttentionItem]:
+        """Conditions an operator should act on, each a real count over this
+        tenant's rows. Nothing is listed when its count is 0 — an empty
+        list is the honest "everything looks good"."""
+        tz = _operating_timezone()
+        now = dt.datetime.now(tz)
+        today_start = dt.datetime.combine(now.date(), dt.time.min, tzinfo=tz)
+        items: list[AttentionItem] = []
+
+        async def add(code: str, severity: str, count: int, href: str) -> None:
+            if count > 0:
+                items.append(AttentionItem(code=code, severity=severity, count=count, href=href))
+
+        await add(
+            "collections_requires_review",
+            "critical",
+            await self._count(
+                select(func.count())
+                .select_from(Transaction)
+                .where(
+                    Transaction.tenant_id == tenant_id,
+                    Transaction.status.in_(_REVIEW_COLLECTION_STATUSES),
+                )
+            ),
+            "/dashboard/finance/collections",
+        )
+        await add(
+            "withdrawals_ambiguous",
+            "critical",
+            await self._count(
+                select(func.count())
+                .select_from(Withdrawal)
+                .where(
+                    Withdrawal.tenant_id == tenant_id,
+                    Withdrawal.status == WithdrawalStatus.AMBIGUOUS.value,
+                )
+            ),
+            "/dashboard/finance/payouts",
+        )
+        await add(
+            "activation_requires_review",
+            "critical",
+            await self._count(
+                select(func.count())
+                .select_from(Transaction)
+                .where(
+                    Transaction.tenant_id == tenant_id,
+                    Transaction.activation_status == ActivationStatus.REQUIRES_REVIEW.value,
+                )
+            ),
+            "/dashboard/finance/payments",
+        )
+        if await self._default_gateway_unusable(tenant_id=tenant_id):
+            items.append(
+                AttentionItem(
+                    code="gateway_unavailable",
+                    severity="critical",
+                    count=1,
+                    href="/dashboard/payments/gateways",
+                )
+            )
+        await add(
+            "failed_transactions_today",
+            "warning",
+            await self._count(
+                select(func.count())
+                .select_from(Transaction)
+                .where(
+                    Transaction.tenant_id == tenant_id,
+                    Transaction.status.in_(_FAILED_TRANSACTION_STATUSES),
+                    Transaction.created_at >= today_start,
+                )
+            ),
+            "/dashboard/finance/payments",
+        )
+        await add(
+            "routers_offline",
+            "warning",
+            await self._count(
+                select(func.count())
+                .select_from(Router)
+                .where(Router.tenant_id == tenant_id, Router.status == "offline")
+            ),
+            "/dashboard/network/routers",
+        )
+        await add(
+            "subscriptions_expiring",
+            "info",
+            await self._count(
+                select(func.count())
+                .select_from(Subscription)
+                .where(
+                    Subscription.tenant_id == tenant_id,
+                    Subscription.status == SubscriptionStatus.ACTIVE.value,
+                    Subscription.expires_at > now,
+                    Subscription.expires_at <= now + EXPIRING_SOON_WINDOW,
+                )
+            ),
+            "/dashboard/billing/subscriptions",
+        )
+        await add(
+            "withdrawals_pending",
+            "info",
+            await self._count(
+                select(func.count())
+                .select_from(Withdrawal)
+                .where(
+                    Withdrawal.tenant_id == tenant_id,
+                    Withdrawal.status.in_(
+                        [
+                            s
+                            for s in _IN_FLIGHT_WITHDRAWAL_STATUSES
+                            if s != WithdrawalStatus.AMBIGUOUS.value
+                        ]
+                    ),
+                )
+            ),
+            "/dashboard/finance/payouts",
+        )
+        return items
+
+    async def _default_gateway_unusable(self, *, tenant_id: UUID) -> bool:
+        """True only when the tenant explicitly chose its own gateway as the
+        default and that gateway can't collect right now — collections are
+        refused (never silently rerouted) until it is fixed."""
+        preference = await TenantPaymentPreferenceRepository(self.db).get_for_tenant(
+            tenant_id=tenant_id
+        )
+        if (
+            preference is None
+            or preference.collection_gateway != CollectionRoute.TENANT_GATEWAY.value
+            or preference.default_gateway_id is None
+        ):
+            return False
+        gateway = (
+            await self.db.execute(
+                select(TenantPaymentGateway).where(
+                    TenantPaymentGateway.tenant_id == tenant_id,
+                    TenantPaymentGateway.id == preference.default_gateway_id,
+                )
+            )
+        ).scalar_one_or_none()
+        return gateway is None or not gateway_can_collect(gateway)
 
     async def collections_trend(
         self, *, tenant_id: UUID, days: int = 14
