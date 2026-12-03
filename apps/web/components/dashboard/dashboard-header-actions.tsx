@@ -5,9 +5,9 @@ import { Banknote, HandCoins, Receipt, Router as RouterIcon } from "lucide-react
 import { useTranslations } from "next-intl";
 
 const OUTLINED_CLASS =
-  "border-outline-variant text-on-surface hover:bg-surface-container-high flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500";
+  "border-outline-variant text-on-surface hover:bg-surface-container-high flex items-center gap-1.5 rounded-lg border h-9 px-3.5 text-sm whitespace-nowrap font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
 const PRIMARY_CLASS =
-  "bg-primary text-on-primary flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500";
+  "bg-primary text-on-primary flex items-center gap-1.5 rounded-lg h-9 px-3.5 text-sm whitespace-nowrap font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
 
 /**
  * Quick actions for the dashboard landing page. Each one opens a page where

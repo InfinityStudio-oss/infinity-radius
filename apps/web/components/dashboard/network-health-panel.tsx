@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 
-import { Router as RouterIcon } from "lucide-react";
+import Link from "next/link";
+import { PlugZap, Router as RouterIcon } from "lucide-react";
 import {
   DashboardListSkeleton,
   EmptyState,
@@ -11,6 +12,7 @@ import {
   type RouterStatus,
 } from "@infinity-radius/ui";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
+import type { DashboardSummary } from "@/components/dashboard/dashboard-summary-cards";
 
 interface RouterHealthRow {
   id: string;
@@ -51,6 +53,9 @@ export function NetworkHealthPanel() {
   const t = useTranslations("dashboard.widgets");
   const { state, data, error, refetch } =
     useApiQuery<RouterHealthResponse>("/api/v1/routers/health");
+  const summary = useApiQuery<{ success: boolean; data: DashboardSummary }>("/api/v1/dashboard/summary");
+  // Unknown until the summary loads — only an explicit false shows the notice.
+  const monitoringConfigured = summary.data?.data.network_monitoring_configured;
 
   if (state === "loading") return <DashboardListSkeleton rows={4} />;
 
@@ -65,18 +70,62 @@ export function NetworkHealthPanel() {
   }
 
   const routers = data.data;
+  const notConnected =
+    monitoringConfigured === false ? (
+      <div className="border-warning/40 bg-warning/5 flex items-start gap-2 rounded-lg border px-3 py-2" role="status">
+        <PlugZap size={16} className="text-warning mt-0.5 shrink-0" aria-hidden="true" />
+        <div>
+          <p className="text-on-surface text-sm font-semibold">{t("monitoringNotConnected")}</p>
+          <p className="text-on-surface-variant text-xs">{t("monitoringNotConnectedBody")}</p>
+        </div>
+      </div>
+    ) : null;
+
   if (routers.length === 0) {
     return (
-      <EmptyState
-        icon={<RouterIcon size={24} />}
-        title={t("noRouters")}
-        description={t("noRoutersBody")}
-      />
+      <div className="flex flex-col gap-3">
+        {notConnected}
+        <EmptyState
+          icon={<RouterIcon size={24} />}
+          title={t("noRouters")}
+          description={t("noRoutersBody")}
+          action={
+            <Link href="/dashboard/network/routers/add" className="text-primary text-sm font-semibold hover:underline">
+              {t("addRouter")}
+            </Link>
+          }
+        />
+      </div>
     );
   }
 
+  const online = routers.filter((r) => r.status === "online").length;
+  const offline = routers.filter((r) => r.status === "offline").length;
+  const lastHeartbeat =
+    routers
+      .map((r) => r.last_seen_at)
+      .filter((v): v is string => v !== null)
+      .sort()
+      .at(-1) ?? null;
+
   return (
     <div className="flex flex-col gap-2">
+      {notConnected}
+      <dl className="grid grid-cols-3 gap-2 text-center">
+        {[
+          { label: t("total"), value: routers.length },
+          { label: t("online"), value: online },
+          { label: t("offline"), value: offline },
+        ].map((stat) => (
+          <div key={stat.label} className="bg-surface-container rounded-lg px-2 py-1.5">
+            <dt className="text-on-surface-variant text-[11px] font-medium">{stat.label}</dt>
+            <dd className="text-on-surface text-base font-semibold tabular-nums">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-on-surface-variant text-xs">
+        {t("lastHeartbeat")}: {formatLastSeen(lastHeartbeat) ?? t("never")}
+      </p>
       {routers.map((router) => (
         <RouterHealthCard
           key={router.id}

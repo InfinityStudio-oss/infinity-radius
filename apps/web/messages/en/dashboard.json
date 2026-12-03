@@ -1,6 +1,6 @@
 {
   "title": "Operations Overview",
-  "description": "Live visibility into your routers, sessions, billing and settlements.",
+  "description": "Live visibility into your customers, billing, network and settlements.",
   "actions": {
     "viewPayments": "View Payments",
     "requestWithdrawal": "Request Withdrawal",
@@ -14,7 +14,9 @@
     "recentTransactions": "Recent Transactions",
     "recentSessions": "Recent Sessions",
     "packagePerformance": "Package Performance",
-    "packagePerformanceDescription": "Active subscriptions and revenue per package."
+    "packagePerformanceDescription": "Active subscriptions and revenue per package.",
+    "attention": "Needs Attention",
+    "attentionDescription": "Live conditions that need an operator"
   },
   "cards": {
     "loadError": "Unable to load dashboard metrics",
@@ -29,7 +31,15 @@
     "failedTransactions": "Failed Transactions",
     "failedTransactionsCaption": "Today",
     "walletBalance": "Available Wallet Balance",
-    "walletBalanceCaption": "Withdrawable now"
+    "walletBalanceCaption": "Withdrawable now",
+    "paymentsToday": "{count, plural, =0 {No payments yet today} one {# successful payment} other {# successful payments}}",
+    "vsYesterday": "{change} vs yesterday",
+    "activeSubscriptions": "Active Subscriptions",
+    "activeSubscriptionsCaption": "Customers with live access",
+    "routersNoneCaption": "No routers added yet",
+    "pendingWithdrawals": "Pending Withdrawals",
+    "pendingWithdrawalsCaption": "Awaiting approval or payout",
+    "pendingWithdrawalsAmount": "{amount} in progress"
   },
   "widgets": {
     "tabCollections": "Collections",
@@ -43,7 +53,7 @@
     "sessionsEmpty": "No activity recorded yet",
     "healthError": "Router health unavailable",
     "noRouters": "No routers configured",
-    "noRoutersBody": "Add a router to see live gateway status here.",
+    "noRoutersBody": "Add your first MikroTik router to begin network monitoring.",
     "activeUsers": "Active Users",
     "latency": "Latency",
     "cpuLoad": "CPU Load",
@@ -69,7 +79,14 @@
     "revenue": "Revenue",
     "packagesEmpty": "No package activity yet",
     "packagesEmptyBody": "Subscription and revenue performance per package will appear here.",
-    "packagesError": "Unable to load package performance"
+    "packagesError": "Unable to load package performance",
+    "monitoringNotConnected": "Network monitoring not connected",
+    "monitoringNotConnectedBody": "No Network Agent is configured, so router status is the last recorded state, not live.",
+    "addRouter": "Add Router",
+    "online": "Online",
+    "offline": "Offline",
+    "lastHeartbeat": "Last heartbeat",
+    "never": "Never"
   },
   "gatewayPanel": {
     "title": "Payment Gateway",
@@ -81,5 +98,26 @@
     "attention": "{count, plural, one {# connected gateway needs attention.} other {# connected gateways need attention.}}",
     "manage": "Manage payment gateways →",
     "unavailable": "Gateway status is unavailable right now."
+  },
+  "attention": {
+    "loadError": "Unable to check for issues",
+    "allGood": "Everything looks good.",
+    "allGoodBody": "No failed payments, pending reviews or offline routers right now.",
+    "listLabel": "Items that need attention",
+    "severity": {
+      "critical": "Action required",
+      "warning": "Check soon",
+      "info": "For your information"
+    },
+    "items": {
+      "collections_requires_review": "{count, plural, one {# payment needs review} other {# payments need review}}",
+      "withdrawals_ambiguous": "{count, plural, one {# withdrawal has an unconfirmed result} other {# withdrawals have unconfirmed results}}",
+      "activation_requires_review": "{count, plural, one {# paid customer was not activated} other {# paid customers were not activated}}",
+      "gateway_unavailable": "Your default payment gateway can't take payments",
+      "failed_transactions_today": "{count, plural, one {# failed transaction today} other {# failed transactions today}}",
+      "routers_offline": "{count, plural, one {# router is offline} other {# routers are offline}}",
+      "subscriptions_expiring": "{count, plural, one {# subscription expires within 24 hours} other {# subscriptions expire within 24 hours}}",
+      "withdrawals_pending": "{count, plural, one {# withdrawal in progress} other {# withdrawals in progress}}"
+    }
   }
 }

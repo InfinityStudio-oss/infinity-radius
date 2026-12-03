@@ -1,6 +1,6 @@
 {
   "title": "Muhtasari wa Uendeshaji",
-  "description": "Muonekano wa moja kwa moja wa ruta, vipindi, bili na malipo yako.",
+  "description": "Muonekano wa moja kwa moja wa wateja, bili, mtandao na malipo yako.",
   "actions": {
     "viewPayments": "Angalia Malipo",
     "requestWithdrawal": "Omba Kutoa Fedha",
@@ -14,7 +14,9 @@
     "recentTransactions": "Miamala ya Karibuni",
     "recentSessions": "Vipindi vya Karibuni",
     "packagePerformance": "Utendaji wa Vifurushi",
-    "packagePerformanceDescription": "Usajili hai na mapato kwa kila kifurushi."
+    "packagePerformanceDescription": "Usajili hai na mapato kwa kila kifurushi.",
+    "attention": "Yanayohitaji Hatua",
+    "attentionDescription": "Hali zinazohitaji mhudumu sasa"
   },
   "cards": {
     "loadError": "Imeshindikana kupakia takwimu za dashibodi",
@@ -29,7 +31,15 @@
     "failedTransactions": "Miamala Iliyoshindikana",
     "failedTransactionsCaption": "Leo",
     "walletBalance": "Salio Linalopatikana kwenye Pochi",
-    "walletBalanceCaption": "Linaweza kutolewa sasa"
+    "walletBalanceCaption": "Linaweza kutolewa sasa",
+    "paymentsToday": "{count, plural, =0 {Bado hakuna malipo leo} one {Malipo # yamefanikiwa} other {Malipo # yamefanikiwa}}",
+    "vsYesterday": "{change} ukilinganisha na jana",
+    "activeSubscriptions": "Usajili Hai",
+    "activeSubscriptionsCaption": "Wateja wenye huduma sasa",
+    "routersNoneCaption": "Bado hakuna router iliyoongezwa",
+    "pendingWithdrawals": "Utoaji Unaosubiri",
+    "pendingWithdrawalsCaption": "Unasubiri idhini au malipo",
+    "pendingWithdrawalsAmount": "{amount} unashughulikiwa"
   },
   "widgets": {
     "tabCollections": "Makusanyo",
@@ -43,7 +53,7 @@
     "sessionsEmpty": "Bado hakuna shughuli zilizorekodiwa",
     "healthError": "Hali ya ruta haipatikani",
     "noRouters": "Hakuna ruta zilizowekwa",
-    "noRoutersBody": "Ongeza ruta uone hali yake hapa.",
+    "noRoutersBody": "Ongeza router yako ya kwanza ya MikroTik ili kuanza kufuatilia mtandao.",
     "activeUsers": "Watumiaji Hai",
     "latency": "Ucheleweshaji",
     "cpuLoad": "Matumizi ya CPU",
@@ -69,7 +79,14 @@
     "revenue": "Mapato",
     "packagesEmpty": "Bado hakuna shughuli za vifurushi",
     "packagesEmptyBody": "Utendaji wa usajili na mapato kwa kila kifurushi utaonekana hapa.",
-    "packagesError": "Imeshindikana kupakia utendaji wa vifurushi"
+    "packagesError": "Imeshindikana kupakia utendaji wa vifurushi",
+    "monitoringNotConnected": "Ufuatiliaji wa mtandao haujaunganishwa",
+    "monitoringNotConnectedBody": "Hakuna Network Agent iliyowekwa, kwa hiyo hali ya router ni ile iliyorekodiwa mwisho, si ya moja kwa moja.",
+    "addRouter": "Ongeza Router",
+    "online": "Mtandaoni",
+    "offline": "Nje ya mtandao",
+    "lastHeartbeat": "Mawasiliano ya mwisho",
+    "never": "Bado"
   },
   "gatewayPanel": {
     "title": "Njia ya Malipo",
@@ -81,5 +98,26 @@
     "attention": "{count, plural, one {Njia # ya malipo inahitaji kushughulikiwa.} other {Njia # za malipo zinahitaji kushughulikiwa.}}",
     "manage": "Simamia njia za malipo →",
     "unavailable": "Hali ya njia ya malipo haipatikani kwa sasa."
+  },
+  "attention": {
+    "loadError": "Imeshindikana kukagua changamoto",
+    "allGood": "Kila kitu kiko sawa.",
+    "allGoodBody": "Hakuna malipo yaliyoshindikana, ukaguzi unaosubiri wala router zilizozimika kwa sasa.",
+    "listLabel": "Mambo yanayohitaji hatua",
+    "severity": {
+      "critical": "Hatua inahitajika",
+      "warning": "Kagua mapema",
+      "info": "Kwa taarifa yako"
+    },
+    "items": {
+      "collections_requires_review": "{count, plural, one {Malipo # yanahitaji ukaguzi} other {Malipo # yanahitaji ukaguzi}}",
+      "withdrawals_ambiguous": "{count, plural, one {Utoaji # haujathibitishwa matokeo} other {Utoaji # haujathibitishwa matokeo}}",
+      "activation_requires_review": "{count, plural, one {Mteja # amelipa lakini hajawashiwa huduma} other {Wateja # wamelipa lakini hawajawashiwa huduma}}",
+      "gateway_unavailable": "Payment Gateway yako kuu haiwezi kupokea malipo",
+      "failed_transactions_today": "{count, plural, one {Muamala # umeshindikana leo} other {Miamala # imeshindikana leo}}",
+      "routers_offline": "{count, plural, one {Router # imezimika} other {Router # zimezimika}}",
+      "subscriptions_expiring": "{count, plural, one {Usajili # unaisha ndani ya saa 24} other {Usajili # inaisha ndani ya saa 24}}",
+      "withdrawals_pending": "{count, plural, one {Utoaji # unashughulikiwa} other {Utoaji # unashughulikiwa}}"
+    }
   }
 }
