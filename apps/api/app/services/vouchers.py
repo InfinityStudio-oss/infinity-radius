@@ -112,7 +112,7 @@ class VoucherService:
         return batch
 
     async def redeem(
-        self, *, tenant_id: UUID, actor_id: UUID, code: str, customer_id: UUID
+        self, *, tenant_id: UUID, actor_id: UUID | None, code: str, customer_id: UUID
     ) -> tuple[OfflineVoucher, Subscription]:
         """The one voucher-redemption transaction: lock the voucher row,
         validate tenant + UNUSED, load the package, create/activate the

@@ -180,6 +180,24 @@ class Settings(BaseSettings):
     captive_rate_limit_per_phone: int = 5
     captive_rate_limit_per_router: int = 60
     captive_rate_limit_window_seconds: int = 600
+    # Voucher redemption on the public portal (app/services/captive_voucher.py).
+    # Every attempt counts, successful or not: codes are 36^10 random, and
+    # these keep guessing impractical even across many fresh sessions.
+    captive_voucher_limit_per_session: int = 5
+    captive_voucher_limit_per_phone: int = 10
+    captive_voucher_limit_per_router: int = 30
+
+    # --- SMS (app/services/sms.py). OFF by default: with this false no
+    # provider is ever contacted, whatever a tenant's preferences say.
+    sms_enabled: bool = False
+    # Which registered provider adapter sends platform SMS. Only adapters
+    # built from official documentation are registered — see
+    # app/integrations/sms/registry.py.
+    sms_provider: str | None = None
+    # The sender ID registered on the platform's provider account.
+    sms_default_sender_id: str | None = None
+    # Per-tenant ceiling on SMS a tenant's staff may send manually per day.
+    sms_manual_daily_limit: int = 200
 
     # --- Captive activation retry sweep (app/tasks/captive_activation.py)
     # Defaults OFF. Until a RADIUS provisioning transport is actually

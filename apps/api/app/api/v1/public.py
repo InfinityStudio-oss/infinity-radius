@@ -19,7 +19,9 @@ surface reached by people with no account. See app/services/contact.py
 for its abuse controls.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import DomainValidationError
@@ -36,6 +38,8 @@ from app.schemas.captive_portal import (
     CaptivePortalSessionRequest,
     CaptivePortalSessionResult,
 )
+from app.schemas.captive_studio import PublicPortalConfig
+from app.schemas.captive_voucher import CaptiveVoucherRedeemRequest, CaptiveVoucherRedeemResult
 from app.schemas.common import ResourceListResponse
 from app.schemas.contact import ContactInquiryRequest, ContactInquiryResult
 from app.schemas.envelope import ApiResponse
@@ -44,8 +48,9 @@ from app.services.captive_session import (
     CaptivePortalSessionService,
     CaptiveSessionError,
 )
+from app.services.captive_studio import CaptiveStudioService
+from app.services.captive_voucher import CaptiveVoucherService
 from app.services.contact import ContactService
-from app.services.packages import PackageService
 
 router = APIRouter()
 
@@ -126,7 +131,8 @@ async def get_captive_portal_packages(
     if router_row is None:
         return ResourceListResponse(items=[], total=0, status="not_configured")
 
-    packages = await PackageService(db).list_active_packages(tenant_id=router_row.tenant_id)
+    # Active packages minus any the tenant's published portal hides.
+    packages = await CaptiveStudioService(db).visible_packages(tenant_id=router_row.tenant_id)
     items = [
         CaptivePortalPackageRead.model_validate(package, from_attributes=True).model_dump(
             mode="json"
@@ -216,6 +222,67 @@ async def get_captive_portal_payment_status(
     db: AsyncSession = Depends(get_db),
 ) -> CaptivePortalPaymentStatusResult:
     return await CaptivePortalService(db).get_payment_status(token=token)
+
+
+@router.get("/captive-portal/config", response_model=PublicPortalConfig)
+async def get_captive_portal_config(
+    router_token: str = Query(
+        ..., alias="router", description="Signed router token from the hotspot redirect"
+    ),
+    db: AsyncSession = Depends(get_db),
+) -> PublicPortalConfig:
+    """The tenant's PUBLISHED portal design — never the draft. Payment is
+    offered only when the tenant's configured gateway can collect right
+    now (no fallback), and only that gateway is ever named."""
+    router_id = resolve_router_token(router_token)
+    if router_id is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid router token")
+    tenant_id = await CaptivePortalService(db).resolve_tenant_id_for_router(router_id)
+    if tenant_id is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Router not found")
+    return await CaptiveStudioService(db).public_config(tenant_id=tenant_id)
+
+
+@router.get("/captive-portal/logos/{logo_id}")
+async def get_captive_portal_logo(logo_id: UUID, db: AsyncSession = Depends(get_db)) -> Response:
+    """Serves a validated raster logo. The stored content type was decided
+    from the file's own bytes at upload (app/core/images.py), nosniff stops
+    a browser second-guessing it, and the sandbox CSP means even a
+    mis-typed file could never run script."""
+    logo = await CaptiveStudioService(db).get_logo(logo_id=logo_id)
+    if logo is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Logo not found")
+    return Response(
+        content=logo.data,
+        media_type=logo.content_type,
+        headers={
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+            # Logos are immutable — a new upload is a new id.
+            "Cache-Control": "public, max-age=31536000, immutable",
+        },
+    )
+
+
+@router.post(
+    "/captive-portal/vouchers/redeem",
+    response_model=CaptiveVoucherRedeemResult,
+)
+async def redeem_captive_portal_voucher(
+    payload: CaptiveVoucherRedeemRequest,
+    db: AsyncSession = Depends(get_db),
+) -> CaptiveVoucherRedeemResult:
+    """Redeems a prepaid voucher for this router's tenant only. See
+    app/services/captive_voucher.py for the abuse controls and states."""
+    try:
+        return await CaptiveVoucherService(db).redeem(
+            intent_token=payload.intent_token, code=payload.code, phone=payload.phone
+        )
+    except DomainValidationError as exc:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=exc.message
+        ) from exc
 
 
 @router.post(

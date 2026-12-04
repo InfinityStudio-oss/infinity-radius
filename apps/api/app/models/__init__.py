@@ -12,6 +12,14 @@ from app.models.ai import (
     AIUsageEvent,
 )
 from app.models.audit import AuditLog
+from app.models.experience import (
+    AccessPoint,
+    CaptivePortalConfig,
+    CaptivePortalLogo,
+    SmsMessage,
+    SmsSettings,
+    SmsTemplate,
+)
 from app.models.finance import (
     LedgerEntry,
     PaymentWebhook,
@@ -49,6 +57,12 @@ from app.models.tenancy import (
 )
 
 __all__ = [
+    "AccessPoint",
+    "CaptivePortalConfig",
+    "CaptivePortalLogo",
+    "SmsMessage",
+    "SmsSettings",
+    "SmsTemplate",
     "AIActionProposal",
     "AIConversation",
     "AIKnowledgeEntry",

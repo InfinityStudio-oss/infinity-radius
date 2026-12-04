@@ -44,7 +44,7 @@ from app.core.phone import normalize_tz_phone
 from app.core.transaction_token import create_transaction_token, resolve_transaction_token
 from app.integrations.selcom_collection.schemas import OrderStatusData
 from app.models.finance import Transaction
-from app.models.network import CaptiveSession, Customer, Package
+from app.models.network import CaptiveSession, Customer, Package, Subscription
 from app.models.payment_gateways import TenantPaymentGateway
 from app.payment_gateways.routing import (
     CollectionRoute,
@@ -693,9 +693,15 @@ class CaptivePortalService:
                 status="completed", **result_common
             )
 
+        subscription = (
+            await self.db.execute(
+                select(Subscription).where(Subscription.id == transaction.subscription_id)
+            )
+        ).scalar_one_or_none()
         return CaptivePortalPaymentStatusResult(
             status="completed",
             message="You are connected. Enjoy your internet.",
+            expires_at=subscription.expires_at if subscription is not None else None,
             login_username=customer.phone,
             login_password=derive_radius_password(transaction.subscription_id),
             **result_common,

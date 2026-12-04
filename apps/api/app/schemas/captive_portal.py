@@ -45,6 +45,8 @@ class CaptivePortalPackageRead(BaseModel):
     description: str | None
     price_tzs: Money
     duration_minutes: int | None
+    # Data allowance in bytes, when the package has one.
+    bytes_limit: int | None = None
     download_speed_kbps: int | None
     upload_speed_kbps: int | None
     device_limit: int
@@ -140,6 +142,9 @@ class CaptivePortalPaymentStatusResult(BaseModel):
     created_at: datetime | None = None
     completed_at: datetime | None = None
     activated_at: datetime | None = None
+    # When the access this payment bought ends — present once access is
+    # active, from the subscription itself (None = no time limit).
+    expires_at: datetime | None = None
     # Plain-language copy for the portal to render directly.
     message: str | None = None
     # Present only once activation_status == "active" — this customer's own

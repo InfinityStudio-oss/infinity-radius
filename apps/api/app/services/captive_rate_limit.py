@@ -91,6 +91,34 @@ class CaptiveRateLimiter:
             ("router", f"captive:rl:router:{router_id}:{bucket}",
              settings.captive_rate_limit_per_router),
         )
+        return await self._evaluate(checks, window=window, router_id=router_id)
+
+    async def check_voucher(
+        self, *, session_id: UUID, phone: str, router_id: UUID
+    ) -> RateLimitDecision:
+        """Voucher-code attempts — a separate budget from payments, keyed
+        under its own namespace so a customer who mistypes a voucher does
+        not lose their ability to pay, and vice versa."""
+        settings = get_settings()
+        window = settings.captive_rate_limit_window_seconds
+        bucket = 0 if window <= 0 else int(__import__("time").time() // window)
+        checks = (
+            ("session", f"captive:rlv:session:{session_id}:{bucket}",
+             settings.captive_voucher_limit_per_session),
+            ("phone", f"captive:rlv:phone:{phone}:{bucket}",
+             settings.captive_voucher_limit_per_phone),
+            ("router", f"captive:rlv:router:{router_id}:{bucket}",
+             settings.captive_voucher_limit_per_router),
+        )
+        return await self._evaluate(checks, window=window, router_id=router_id)
+
+    async def _evaluate(
+        self,
+        checks: tuple[tuple[str, str, int], ...],
+        *,
+        window: int,
+        router_id: UUID,
+    ) -> RateLimitDecision:
         for dimension, key, limit in checks:
             if limit <= 0:
                 continue  # 0 or negative disables that dimension entirely

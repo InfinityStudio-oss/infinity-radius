@@ -7,6 +7,7 @@ from app.api.v1.ai import public_router as ai_public_router
 from app.api.v1.ai import router as ai_router
 from app.api.v1.audit import router as audit_router
 from app.api.v1.auth import router as auth_router
+from app.api.v1.captive_studio import router as captive_studio_router
 from app.api.v1.collections import router as collections_router
 from app.api.v1.customers import router as customers_router
 from app.api.v1.dashboard import router as dashboard_router
@@ -59,6 +60,9 @@ api_router.include_router(
     payment_gateways_router, prefix="/payment-gateways", tags=["payment-gateways"]
 )
 api_router.include_router(reports_router, prefix="/reports", tags=["reports"])
+api_router.include_router(
+    captive_studio_router, prefix="/captive-portal/studio", tags=["captive-portal-studio"]
+)
 api_router.include_router(audit_router, prefix="/audit", tags=["audit"])
 api_router.include_router(workspace_router, prefix="/workspace", tags=["workspace"])
 api_router.include_router(ai_router, prefix="/ai", tags=["ai"])
