@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from app.api.v1.access_points import router as access_points_router
 from app.api.v1.admin_diagnostics import router as admin_diagnostics_router
 from app.api.v1.admin_tenants import router as admin_tenants_router
 from app.api.v1.admin_withdrawals import router as admin_withdrawals_router
@@ -48,6 +49,9 @@ api_router.include_router(customers_router, prefix="/customers", tags=["customer
 api_router.include_router(dashboard_router, prefix="/dashboard", tags=["dashboard"])
 api_router.include_router(locations_router, prefix="/locations", tags=["locations"])
 api_router.include_router(network_routers_router, prefix="/routers", tags=["routers"])
+api_router.include_router(
+    access_points_router, prefix="/access-points", tags=["access-points"]
+)
 api_router.include_router(packages_router, prefix="/packages", tags=["packages"])
 api_router.include_router(subscriptions_router, prefix="/subscriptions", tags=["subscriptions"])
 api_router.include_router(sessions_router, prefix="/sessions", tags=["sessions"])

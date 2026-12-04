@@ -14,6 +14,7 @@ from app.db.session import get_db
 from app.integrations.network_agent.schemas import TestConnectionResult
 from app.schemas.envelope import ApiListResponse, ApiResponse
 from app.schemas.network import RouterCreate, RouterHealthRead, RouterRead
+from app.schemas.network_ops import RouterDetail, RouterOverview
 from app.schemas.router_provisioning import (
     HotspotConfigResult,
     NetworkConfigRead,
@@ -23,6 +24,7 @@ from app.schemas.router_provisioning import (
     WalledGardenResult,
     WireGuardConfigResult,
 )
+from app.services.network_ops import RouterOverviewService
 from app.services.network_routers import RouterService
 from app.services.router_provisioning import RouterProvisioningService
 
@@ -54,6 +56,27 @@ async def get_routers_health(
 ) -> ApiResponse[list[RouterHealthRead]]:
     service = RouterService(db)
     return ApiResponse(data=await service.health(tenant_id=ctx.tenant_id))
+
+
+@router.get("/overview", response_model=ApiResponse[RouterOverview])
+async def get_routers_overview(
+    ctx: TenantContext = Depends(require_tenant_role(*TENANT_STAFF_ROLES)),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[RouterOverview]:
+    """Fleet view: connection, RADIUS, hotspot and Network Agent state per
+    router, from real provisioning columns and agent reports only."""
+    return ApiResponse(data=await RouterOverviewService(db).overview(tenant_id=ctx.tenant_id))
+
+
+@router.get("/{router_id}/detail", response_model=ApiResponse[RouterDetail])
+async def get_router_detail(
+    router_id: UUID,
+    ctx: TenantContext = Depends(require_tenant_role(*TENANT_STAFF_ROLES)),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[RouterDetail]:
+    return ApiResponse(
+        data=await RouterOverviewService(db).detail(tenant_id=ctx.tenant_id, router_id=router_id)
+    )
 
 
 @router.get("/{router_id}", response_model=ApiResponse[RouterRead])
