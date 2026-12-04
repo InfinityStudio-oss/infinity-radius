@@ -205,8 +205,9 @@ class UserSession(UUIDPrimaryKeyMixin, Base):
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # active | closed
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default="active")
+    # timestamptz in the database (see the initial migration).
     created_at: Mapped[datetime] = mapped_column(
-        server_default=text("now()"), nullable=False
+        DateTime(timezone=True), server_default=text("now()"), nullable=False
     )
 
 
@@ -262,8 +263,9 @@ class VoucherBatch(UUIDPrimaryKeyMixin, Base):
     created_by: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("profiles.id", ondelete="SET NULL"), nullable=True
     )
+    # timestamptz in the database (see the initial migration).
     created_at: Mapped[datetime] = mapped_column(
-        server_default=text("now()"), nullable=False
+        DateTime(timezone=True), server_default=text("now()"), nullable=False
     )
 
 
@@ -289,6 +291,7 @@ class OfflineVoucher(UUIDPrimaryKeyMixin, Base):
         UUID(as_uuid=True), ForeignKey("subscriptions.id", ondelete="SET NULL"), nullable=True
     )
     redeemed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # timestamptz in the database (see the initial migration).
     created_at: Mapped[datetime] = mapped_column(
-        server_default=text("now()"), nullable=False
+        DateTime(timezone=True), server_default=text("now()"), nullable=False
     )
