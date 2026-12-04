@@ -1,0 +1,79 @@
+{
+  "title": "Reports",
+  "description": "Real totals for your account, by Dar es Salaam calendar day.",
+  "loadError": "Could not load reports",
+  "noAccess": "Your role cannot open reports.",
+  "range": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "7d": "Last 7 days",
+    "30d": "Last 30 days",
+    "month": "This month",
+    "custom": "Custom",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
+    "invalid": "Choose a start and end date, at most 366 days apart.",
+    "showing": "{start} – {end} · Africa/Dar_es_Salaam"
+  },
+  "revenue": {
+    "title": "Revenue",
+    "total": "Verified revenue",
+    "count": "{count} completed payments",
+    "infinity": "Infinity Billing Gateway",
+    "infinityHint": "Credited to your wallet",
+    "own": "Your own gateway",
+    "ownHint": "Settled by your provider, not in your wallet",
+    "captive": "Captive portal sales",
+    "manual": "Manual collections",
+    "chartTitle": "Revenue per day",
+    "chartEmpty": "No completed payments in this range",
+    "chartEmptyBody": "Only verified, completed payments are counted.",
+    "tableView": "Show as table",
+    "date": "Date",
+    "amount": "Amount",
+    "payments": "Payments"
+  },
+  "payments": {
+    "title": "Payments",
+    "completed": "Completed",
+    "pending": "Pending",
+    "underReview": "Under review",
+    "failed": "Failed"
+  },
+  "customers": { "title": "Customers", "new": "New in range", "total": "Total customers" },
+  "subscriptions": { "title": "Subscriptions", "activated": "Activated", "activeNow": "Active now", "expired": "Expired" },
+  "vouchers": { "title": "Vouchers", "generated": "Generated", "redeemed": "Redeemed", "unusedNow": "Unused now" },
+  "sessions": {
+    "title": "Sessions",
+    "started": "Sessions started",
+    "traffic": "Traffic",
+    "notConnected": "RADIUS accounting is not connected, so session and traffic figures are not available."
+  },
+  "routers": { "title": "Routers", "total": "Routers", "online": "Online", "offline": "Offline", "unknown": "Unknown" },
+  "gateways": {
+    "title": "Revenue by gateway",
+    "provider": "Gateway",
+    "count": "Payments",
+    "amount": "Amount",
+    "empty": "No completed payments in this range."
+  },
+  "withdrawals": {
+    "title": "Withdrawals",
+    "requested": "Requested",
+    "successful": "Successful",
+    "successfulAmount": "Paid out",
+    "inProgress": "In progress",
+    "failed": "Failed"
+  },
+  "export": {
+    "title": "Export CSV",
+    "hint": "Exports use the selected range. Phone numbers are masked and voucher codes are never exported.",
+    "payments": "Payments",
+    "subscriptions": "Subscriptions",
+    "vouchers": "Vouchers",
+    "withdrawals": "Withdrawals",
+    "customers": "Customers",
+    "failed": "Export failed. Please try again."
+  }
+}

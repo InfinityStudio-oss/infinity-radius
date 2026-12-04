@@ -1,23 +1,15 @@
 "use client";
 
-import { Activity } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { ApiListPage } from "@/components/shell/api-list-page";
-import { useSessionColumns, type SessionRow } from "@/lib/session-columns";
+import { PageHeader } from "@infinity-radius/ui";
+import { LiveSessionsTable } from "@/components/network/live-sessions-table";
 
-export default function SessionsPage() {
-  const t = useTranslations("lists.sessions");
-  const columns = useSessionColumns();
+export default function LiveSessionsPage() {
+  const t = useTranslations("network.sessions");
   return (
-    <ApiListPage<SessionRow>
-      title={t("title")}
-      description={t("description")}
-      apiPath="/api/v1/sessions"
-      searchPlaceholder={t("search")}
-      columns={columns}
-      emptyIcon={<Activity size={28} />}
-      emptyTitle={t("empty")}
-      emptyDescription={t("sourceNote")}
-    />
+    <div className="flex flex-col gap-5">
+      <PageHeader title={t("title")} description={t("description")} />
+      <LiveSessionsTable />
+    </div>
   );
 }

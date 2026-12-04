@@ -1,0 +1,111 @@
+{
+  "title": "SMS",
+  "description": "Tuma ujumbe kwa wateja wako kuhusu malipo, vifurushi na habari za mtandao, kwa Kiingereza au Kiswahili.",
+  "loadError": "Imeshindikana kupakia SMS",
+  "noAccess": "Nafasi yako haiwezi kufungua SMS.",
+  "genericError": "Kuna hitilafu. Tafadhali jaribu tena.",
+  "tabs": {
+    "overview": "Muhtasari",
+    "send": "Tuma",
+    "templates": "Violezo",
+    "notifications": "Arifa",
+    "log": "Kumbukumbu za utumaji"
+  },
+  "provider": {
+    "title": "Mtoa huduma wa SMS",
+    "ready": "Tayari",
+    "disabled": "Imezimwa",
+    "not_configured": "Haijasanidiwa",
+    "coming_soon": "Inakuja hivi karibuni",
+    "readyBody": "Ujumbe unatumwa kupitia {provider} kwa jina la mtumaji {sender}.",
+    "disabledBody": "Utumaji wa SMS umezimwa kwenye jukwaa. Violezo na mipangilio bado vinaweza kuandaliwa.",
+    "notConfiguredBody": "Bado hakuna mtoa huduma wa SMS aliyesanidiwa kwenye jukwaa. Hakuna kitakachotumwa hadi aunganishwe.",
+    "comingSoonBody": "{provider} inaunganishwa. Hadi ianze kufanya kazi, hakuna SMS inayotumwa na kila jaribio linarekodiwa kama Haijatumwa.",
+    "noSender": "haijawekwa"
+  },
+  "usage": {
+    "title": "Mwezi huu",
+    "sent": "Zimetumwa",
+    "delivered": "Zimefika",
+    "failed": "Zimeshindwa",
+    "notSent": "Hazijatumwa",
+    "segments": "Sehemu"
+  },
+  "settings": {
+    "enabled": "Tuma SMS kutoka akaunti hii",
+    "enabledHint": "Ikizimwa, hakuna SMS ya moja kwa moja wala ya mkono inayotumwa kwa akaunti hii.",
+    "senderId": "Jina la mtumaji linaloombwa",
+    "senderIdHint": "Hadi herufi au tarakimu 11. Jina la mtumaji lazima lisajiliwe kwa mtoa huduma kabla ya kutumika.",
+    "defaultLanguage": "Lugha ya msingi kwa wateja",
+    "save": "Hifadhi mipangilio",
+    "saved": "Mipangilio imehifadhiwa."
+  },
+  "events": {
+    "payment_successful": "Malipo yamefanikiwa",
+    "subscription_activated": "Kifurushi kimewashwa",
+    "subscription_expiring": "Kifurushi kinakaribia kuisha",
+    "subscription_expired": "Kifurushi kimeisha",
+    "voucher_created": "Vocha imetolewa",
+    "withdrawal_update": "Taarifa ya utoaji",
+    "network_notice": "Taarifa ya mtandao",
+    "support_update": "Taarifa ya huduma kwa wateja"
+  },
+  "trigger": {
+    "automatic": "Moja kwa moja",
+    "manual": "Kwa mkono",
+    "planned": "Inakuja hivi karibuni"
+  },
+  "recipient": { "customer": "Mteja", "tenant": "Timu yako" },
+  "notifications": {
+    "intro": "Chagua matukio yanayotuma SMS moja kwa moja. Matukio yaliyoandikwa Inakuja hivi karibuni bado hayana mtumaji na hayatumwi kamwe.",
+    "plannedNote": "Bado haitumwi"
+  },
+  "send": {
+    "unavailable": "Utumaji haupatikani: {reason}",
+    "type": "Aina ya ujumbe",
+    "language": "Lugha",
+    "message": "Ujumbe",
+    "recipients": "Wapokeaji",
+    "recipientsHint": "Namba za simu za Tanzania, moja kwa kila mstari au zikitenganishwa kwa koma. Hadi 50.",
+    "count": "Wapokeaji {count}",
+    "segments": "Sehemu {segments} za SMS kwa kila mpokeaji",
+    "preview": "Hakikisho",
+    "submit": "Tuma",
+    "confirmTitle": "Tuma SMS hii kwa wapokeaji {count}?",
+    "confirmBody": "Ujumbe hauwezi kurudishwa ukishatumwa.",
+    "result": "Zimepangwa {queued}: {sent} zimetumwa, {failed} zimeshindwa.",
+    "rateLimited": "Kikomo cha utumaji cha siku kimefikiwa. Jaribu tena baadaye."
+  },
+  "templates": {
+    "intro": "Hariri maandishi ya kila tukio na lugha. Vishika-nafasi vilivyoorodheshwa pekee ndivyo vinaruhusiwa; vingine vinakataliwa.",
+    "placeholders": "Vishika-nafasi",
+    "default": "Chaguo-msingi",
+    "custom": "Imebadilishwa",
+    "preview": "Hakikisho",
+    "segments": "Sehemu {segments}",
+    "save": "Hifadhi kiolezo",
+    "reset": "Rudisha chaguo-msingi",
+    "saved": "Kiolezo kimehifadhiwa.",
+    "resetDone": "Kiolezo kimerudishwa kwenye chaguo-msingi."
+  },
+  "log": {
+    "emptyTitle": "Bado Hakuna Ujumbe wa SMS",
+    "emptyBody": "Kila jaribio la SMS — lililotumwa, lililofika, lililoshindwa au ambalo halikutumwa — litaorodheshwa hapa pamoja na namba iliyofichwa.",
+    "status": {
+      "sent": "Imetumwa",
+      "delivered": "Imefika",
+      "failed": "Imeshindwa",
+      "not_sent": "Haijatumwa"
+    },
+    "columns": {
+      "event": "Tukio",
+      "recipient": "Mpokeaji",
+      "status": "Hali",
+      "segments": "Sehemu",
+      "provider": "Mtoa huduma",
+      "created": "Iliundwa",
+      "error": "Sababu"
+    },
+    "all": "Zote"
+  }
+}

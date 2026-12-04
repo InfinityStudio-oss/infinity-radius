@@ -1,0 +1,221 @@
+{
+  "availability": {
+    "supported": "Inaungwa mkono",
+    "setup_required": "Inahitaji usanidi",
+    "coming_soon": "Inakuja hivi karibuni"
+  },
+  "state": {
+    "configured": "Imesanidiwa",
+    "not_configured": "Haijasanidiwa",
+    "no_router": "Hakuna router",
+    "provisioned": "Imeandaliwa",
+    "setup_required": "Inahitaji usanidi",
+    "unknown": "Haijulikani",
+    "online": "Mtandaoni",
+    "offline": "Nje ya mtandao",
+    "degraded": "Ina tatizo",
+    "pending": "Inasubiri",
+    "synced": "Imesawazishwa",
+    "not_synced": "Haijasawazishwa",
+    "active": "Inatumika",
+    "closed": "Imeisha"
+  },
+  "common": {
+    "noData": "Hakuna data",
+    "notConnected": "Haijaunganishwa",
+    "never": "Kamwe",
+    "all": "Zote",
+    "search": "Tafuta",
+    "retry": "Jaribu tena",
+    "cancel": "Ghairi",
+    "save": "Hifadhi",
+    "edit": "Hariri",
+    "delete": "Futa",
+    "view": "Tazama",
+    "previous": "Iliyopita",
+    "next": "Inayofuata",
+    "pageOf": "Ukurasa {page} kati ya {pages}",
+    "loadError": "Imeshindikana kupakia ukurasa huu",
+    "noAccess": "Nafasi yako haiwezi kufungua ukurasa huu.",
+    "genericError": "Kuna hitilafu. Tafadhali jaribu tena."
+  },
+  "accessPoints": {
+    "title": "Vituo vya WiFi",
+    "description": "Kila kituo cha WiFi kwenye mtandao wako, pamoja na chanzo cha hali yake.",
+    "add": "Ongeza kituo",
+    "kpi": {
+      "total": "Jumla",
+      "online": "Mtandaoni",
+      "offline": "Nje ya mtandao",
+      "unknown": "Hali haijulikani",
+      "clients": "Wateja hai",
+      "pendingSync": "Inasubiri kusawazishwa"
+    },
+    "statusNote": "Hali ya mtandaoni na idadi ya wateja huonyeshwa tu chanzo hai kinapoziripoti. Hadi Network Agent au muunganisho wa controller uunganishwe, hali inabaki Haijulikani — haikisiwi kutoka kwenye orodha.",
+    "searchPlaceholder": "Tafuta kwa jina, MAC au IP",
+    "filters": {
+      "vendor": "Mtengenezaji",
+      "status": "Hali"
+    },
+    "columns": {
+      "name": "Kituo",
+      "vendor": "Mtengenezaji",
+      "management": "Usimamizi",
+      "router": "Router",
+      "location": "Eneo",
+      "radius": "RADIUS",
+      "status": "Hali",
+      "clients": "Wateja",
+      "lastSeen": "Ilionekana mwisho",
+      "sync": "Usawazishaji"
+    },
+    "vendors": {
+      "mikrotik": "MikroTik",
+      "tp_link_omada": "TP-Link Omada",
+      "other": "Nyingine"
+    },
+    "management": {
+      "router_managed": "Inasimamiwa na router",
+      "controller_managed": "Inasimamiwa na controller",
+      "standalone": "Inajitegemea"
+    },
+    "empty": "Bado hakuna vituo",
+    "emptyBody": "Ongeza vituo vya WiFi vya hotspot yako ili uone kila kimoja kinahudumia router na eneo lipi.",
+    "noMatches": "Hakuna kituo kinacholingana na vichujio hivi.",
+    "support": "Uungaji mkono wa watengenezaji",
+    "inventory": "Orodha",
+    "liveStatus": "Hali hai",
+    "form": {
+      "addTitle": "Ongeza kituo",
+      "editTitle": "Hariri kituo",
+      "name": "Jina",
+      "vendor": "Mtengenezaji",
+      "management": "Usimamizi",
+      "model": "Modeli",
+      "mac": "Anwani ya MAC",
+      "ip": "Anwani ya IP",
+      "router": "Router iliyounganishwa",
+      "location": "Eneo",
+      "none": "Hakuna",
+      "notes": "Maelezo",
+      "statusHint": "Hali haiwekwi hapa: inatoka kwa Network Agent au controller ikishaunganishwa."
+    },
+    "confirmDelete": "Futa {name}?",
+    "confirmDeleteBody": "Kituo kinaondolewa kwenye orodha yako. Hakuna kinachobadilika kwenye kifaa chenyewe.",
+    "notices": {
+      "created": "Kituo kimeongezwa.",
+      "updated": "Kituo kimesasishwa.",
+      "deleted": "Kituo kimefutwa."
+    }
+  },
+  "tplink": {
+    "title": "TP-Link EAP",
+    "description": "Vituo vya TP-Link Omada kwenye mtandao wako.",
+    "comingSoonTitle": "Usawazishaji wa Omada controller unakuja hivi karibuni",
+    "comingSoonBody": "Infinity Billing itaunganishwa na Omada Controller yako kusoma maeneo, EAP na wateja waliounganishwa. Hadi muunganisho huo ujengwe na kuthibitishwa kwenye controller halisi, hakuna data hai ya EAP inayoonyeshwa — bado unaweza kurekodi EAP zako kwenye orodha.",
+    "capabilities": "Uwezo uliopangwa",
+    "capability": {
+      "verify_controller": "Kuthibitisha taarifa za controller",
+      "list_sites": "Kuorodhesha maeneo ya controller",
+      "list_access_points": "Kuorodhesha EAP kwa kila eneo",
+      "get_ap_status": "Hali ya mtandaoni ya EAP",
+      "list_clients": "Wateja waliounganishwa"
+    },
+    "security": "Ukipatikana: taarifa za controller zitasimbwa zikihifadhiwa, hazitaonyeshwa tena baada ya kuhifadhiwa, na anwani za controller lazima ziwe HTTPS za umma.",
+    "inventory": "EAP zilizorekodiwa",
+    "emptyTitle": "Hakuna TP-Link EAP Zilizounganishwa",
+    "emptyBody": "Rekodi EAP zako kwenye Vituo vya WiFi ukichagua mtengenezaji TP-Link Omada. Zitaonekana hapa.",
+    "addEap": "Ongeza EAP"
+  },
+  "routers": {
+    "title": "Router",
+    "description": "Router zako za hotspot, usanidi wake na chanzo cha kila hali.",
+    "add": "Ongeza router",
+    "kpi": {
+      "total": "Router",
+      "online": "Mtandaoni",
+      "offline": "Nje ya mtandao",
+      "unknown": "Hali haijulikani",
+      "setupIncomplete": "Usanidi haujakamilika"
+    },
+    "agentNotConfigured": "Network Agent haijaunganishwa, kwa hiyo hali ya router na vipindi hai havifuatiliwi bado. Hali zinaonyesha Haijulikani badala ya kukisia.",
+    "accountingNotConnected": "RADIUS accounting haijaunganishwa, kwa hiyo idadi ya vipindi hai haipatikani.",
+    "searchPlaceholder": "Tafuta router",
+    "columns": {
+      "router": "Router",
+      "site": "Eneo",
+      "status": "Hali",
+      "sessions": "Vipindi",
+      "radius": "RADIUS",
+      "hotspot": "Hotspot",
+      "agent": "Network Agent",
+      "aps": "Vituo",
+      "lastSeen": "Ilionekana mwisho"
+    },
+    "empty": "Bado hakuna router",
+    "emptyBody": "Ongeza router yako ya kwanza ya MikroTik ili uanze kuuza huduma ya hotspot.",
+    "detail": {
+      "back": "Router zote",
+      "tabs": {
+        "overview": "Muhtasari",
+        "sessions": "Vipindi",
+        "hotspot": "Hotspot",
+        "radius": "RADIUS",
+        "diagnostics": "Uchunguzi",
+        "activity": "Shughuli"
+      },
+      "model": "Modeli",
+      "firmware": "Toleo la RouterOS",
+      "managementIp": "IP ya usimamizi",
+      "tunnelIp": "IP ya WireGuard",
+      "serial": "Namba ya utambulisho",
+      "mac": "Anwani ya MAC",
+      "setup": "Usanidi",
+      "created": "Iliongezwa",
+      "customers": "Wateja waliohudumiwa",
+      "accessPoints": "Vituo vya WiFi",
+      "network": "Mtandao wa hotspot",
+      "gateway": "IP ya lango",
+      "dns": "Seva za DNS",
+      "hotspotNotConfigured": "Mtandao wa hotspot haujasanidiwa kwa router hii. Ukamilishe kwenye mchawi wa usanidi.",
+      "radiusConfigured": "Router hii ina siri ya RADIUS, hivyo inaweza kuthibitisha wateja wa hotspot kupitia Infinity Billing.",
+      "radiusNotConfigured": "Bado hakuna siri ya RADIUS kwa router hii. Wateja hawawezi kuingia hadi RADIUS isanidiwe kwenye mchawi wa usanidi.",
+      "openWizard": "Fungua mchawi wa usanidi",
+      "testConnection": "Jaribu muunganisho",
+      "testing": "Inajaribu…",
+      "reachable": "Inafikika",
+      "unreachable": "Haifikiki",
+      "latency": "ms {ms}",
+      "diagnosticsNote": "Jaribio linaiomba Network Agent ifikie router hii. Bila agent, linaripoti kuwa halikuweza kufanyika.",
+      "noActivity": "Bado hakuna shughuli iliyorekodiwa kwa router hii.",
+      "noSessions": "Hakuna vipindi vilivyorekodiwa kwa router hii."
+    }
+  },
+  "sessions": {
+    "title": "Vipindi Hai",
+    "description": "Vipindi vya hotspot kutoka RADIUS accounting.",
+    "notConnectedTitle": "RADIUS accounting haijaunganishwa",
+    "notConnectedBody": "Vipindi vinaonekana hapa router zako zikituma RADIUS accounting kwa Infinity Billing. Hakuna kinachoonyeshwa hadi data halisi ifike — hatukadirii nani yuko mtandaoni.",
+    "kpi": {
+      "active": "Hai sasa",
+      "closed": "Vilivyoisha"
+    },
+    "searchPlaceholder": "Tafuta jina, simu, jina la mtumiaji, IP au MAC",
+    "filters": {
+      "state": "Hali",
+      "router": "Router"
+    },
+    "columns": {
+      "customer": "Mteja",
+      "package": "Kifurushi",
+      "router": "Router",
+      "ip": "IP / MAC",
+      "started": "Kilianza",
+      "duration": "Muda",
+      "data": "Data",
+      "state": "Hali"
+    },
+    "empty": "Hakuna vipindi",
+    "emptyBody": "Hakuna kipindi kinacholingana na vichujio hivi."
+  }
+}

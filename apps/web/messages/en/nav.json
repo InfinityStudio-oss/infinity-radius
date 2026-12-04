@@ -10,7 +10,10 @@
     "platform": "Platform",
     "networkInfrastructure": "Network & Infrastructure",
     "financial": "Financial & Billing",
-    "operations": "Operations"
+    "operations": "Operations",
+    "experience": "Customer Experience",
+    "communications": "Communications",
+    "insights": "Insights"
   },
   "items": {
     "dashboard": "Dashboard",
@@ -46,6 +49,11 @@
     "auditLogs": "Audit Logs",
     "systemHealth": "System Health",
     "paymentInfrastructure": "Payment Infrastructure",
-    "support": "Support"
+    "support": "Support",
+    "accessPoints": "Access Points",
+    "tpLink": "TP-Link EAPs",
+    "liveSessions": "Live Sessions",
+    "captivePortal": "Captive Portal",
+    "sms": "SMS"
   }
 }

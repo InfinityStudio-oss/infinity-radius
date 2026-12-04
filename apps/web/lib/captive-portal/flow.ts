@@ -29,6 +29,8 @@ export interface PaymentStatusResult {
   created_at?: string | null;
   completed_at?: string | null;
   activated_at?: string | null;
+  /** When the activated access ends — present only once access is ACTIVE. */
+  expires_at?: string | null;
   message?: string | null;
   login_username?: string | null;
   login_password?: string | null;

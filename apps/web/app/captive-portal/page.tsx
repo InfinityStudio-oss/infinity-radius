@@ -1,58 +1,66 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+/**
+ * The live customer WiFi portal, reached from a hotspot redirect.
+ *
+ * Context arrives ONLY as a signed router token, the client's MAC, the
+ * originally-requested destination and nothing else — never a tenant id or
+ * an amount (see apps/api/app/core/router_token.py). Everything this page
+ * renders comes from the API: the tenant's PUBLISHED design, the real
+ * active packages, and the payment route the backend says can collect
+ * right now. Rendering is delegated to PortalView, which the Captive Portal
+ * Studio also uses for its preview.
+ */
+
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, Loader2, ShieldCheck, WifiOff, XCircle, Zap } from "lucide-react";
-import { Logo, MoneyDisplay, RealtimeIndicator } from "@infinity-radius/ui";
+import { Wifi } from "lucide-react";
 import {
-  PackageSelector,
-  type CaptivePortalPackage,
-} from "@/components/captive-portal/package-selector";
+  PortalView,
+  type ActiveConnection,
+  type PortalEntry,
+  type PortalOutcome,
+} from "@/components/captive-portal/portal-view";
 import { usePublicApiQuery } from "@/lib/hooks/use-public-api-query";
 import { apiFetch, apiMutate, ApiClientError } from "@/lib/api-client";
+import { clientEnv } from "@/lib/env";
+import type { ResourceListResponse } from "@/lib/api-types";
 import {
-  canRetryPayment,
-  formatDuration,
-  formatTzs,
-  isPlausibleTzSubscriberNumber,
   isTerminalState,
   pollIntervalMs,
-  sanitizeSubscriberInput,
   screenStateFor,
   type PaymentInitiateResult,
   type PaymentStatusResult,
-  type ScreenState,
 } from "@/lib/captive-portal/flow";
+import {
+  absoluteLogoUrl,
+  initialEntryFor,
+  type PublicPortalConfig,
+} from "@/lib/captive-portal/portal-config";
+import { normalizeTzPhone, type PortalPackage } from "@/lib/captive-portal/plans";
+import { PORTAL_COPY, resolvePortalLanguage, type PortalLanguage } from "@/lib/captive-portal/portal-i18n";
 
-/** Mirrors apps/api/app/schemas/captive_portal.py — keep in sync by hand. */
 interface CaptivePortalResolveResult {
   status: "ok" | "invalid_token" | "router_not_found";
   router_name: string | null;
   site_name: string | null;
-  mac: string | null;
-  dst: string | null;
   login_url: string | null;
 }
 
-interface CaptivePortalBranding {
-  tenant_name: string;
-  logo_url: string | null;
-  brand_color: string | null;
+interface VoucherRedeemResult {
+  status: "active" | "activation_failed" | "invalid" | "used" | "rate_limited" | "session_expired";
+  message?: string | null;
+  package_name?: string | null;
+  expires_at?: string | null;
+  login_username?: string | null;
+  login_password?: string | null;
 }
 
-/** Confirmation is a deliberate, separate step: a customer must see the
- *  package, the price and the validity they are about to pay for before
- *  anything reaches their handset. */
-type Step =
-  | "select-package"
-  | "enter-phone"
-  | "confirm"
-  | "waiting"
-  | "unavailable";
+const LANGUAGE_KEY = "ib-portal-language";
+const CONNECTION_KEY = "ib-portal-transaction";
 
-/** True only for an absolute http(s) URL — never used otherwise, so a
- * malformed `dst` from a hotspot's own query string can't smuggle
- * anything unexpected into the final redirect. */
+/** True only for an absolute http(s) URL — a malformed `dst` from the
+ *  hotspot's own query string can never smuggle anything into a redirect. */
 function isSafeAbsoluteUrl(value: string | null): value is string {
   if (!value) return false;
   try {
@@ -63,137 +71,244 @@ function isSafeAbsoluteUrl(value: string | null): value is string {
   }
 }
 
+function readStorage(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key: string, value: string | null) {
+  try {
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+  } catch {
+    // Private mode / storage disabled — the portal works without it.
+  }
+}
+
+function outcomeFromStatus(result: PaymentStatusResult, canStartBrowsing: boolean): PortalOutcome {
+  const screen = screenStateFor(result);
+  switch (screen) {
+    case "under-review":
+      return { kind: "under-review" };
+    case "activating":
+      return { kind: "activating" };
+    case "active":
+      return {
+        kind: "connected",
+        expiresAt: result.expires_at ?? null,
+        receipt: result.provider_reference ?? null,
+        canStartBrowsing,
+      };
+    case "activation-failed":
+      return { kind: "activation-failed" };
+    case "failed":
+      return { kind: "failed" };
+    default:
+      return { kind: "waiting" };
+  }
+}
+
 function CaptivePortalContent() {
   const searchParams = useSearchParams();
-  // The ONLY context a hotspot redirect carries: a signed router token,
-  // the client's MAC, the originally-requested destination, and the
-  // router's own local login endpoint — never a tenant id or anything
-  // else. See apps/api/app/core/router_token.py.
   const routerToken = searchParams.get("router");
   const mac = searchParams.get("mac");
   const dst = searchParams.get("dst");
+  const tokenParam = routerToken ? encodeURIComponent(routerToken) : null;
 
-  const [step, setStep] = useState<Step>("select-package");
-  const [selectedPackage, setSelectedPackage] = useState<CaptivePortalPackage | null>(null);
-  const [subscriberNumber, setSubscriberNumber] = useState("");
+  const { data: resolved } = usePublicApiQuery<CaptivePortalResolveResult>(
+    tokenParam ? `/api/v1/public/captive-portal/resolve?router=${tokenParam}` : null,
+  );
+  const { data: rawConfig, error: configError, refetch: refetchConfig } = usePublicApiQuery<PublicPortalConfig>(
+    tokenParam ? `/api/v1/public/captive-portal/config?router=${tokenParam}` : null,
+  );
+  const { data: packageList, error: packagesError } = usePublicApiQuery<ResourceListResponse>(
+    tokenParam ? `/api/v1/public/captive-portal/packages?router=${tokenParam}` : null,
+  );
+
+  const config = useMemo<PublicPortalConfig | null>(
+    () =>
+      rawConfig
+        ? {
+            ...rawConfig,
+            branding: {
+              ...rawConfig.branding,
+              logo_url: absoluteLogoUrl(rawConfig.branding.logo_url, clientEnv.NEXT_PUBLIC_API_BASE_URL),
+            },
+          }
+        : null,
+    [rawConfig],
+  );
+  const packages = (packageList?.items as unknown as PortalPackage[] | undefined) ?? null;
+
+  const [languageChoice, setLanguageChoice] = useState<PortalLanguage | null>(null);
+  const [entryChoice, setEntryChoice] = useState<PortalEntry | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [phone, setPhone] = useState("");
   const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [voucherCode, setVoucherCode] = useState("");
+  const [voucherError, setVoucherError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [transactionToken, setTransactionToken] = useState<string | null>(null);
-  const [statusResult, setStatusResult] = useState<PaymentStatusResult | null>(null);
-  const [unavailableReason, setUnavailableReason] = useState<string | null>(null);
-  /** Secondary UX guard only. The real duplicate protection is server-side
-   *  (one live attempt per session/package/phone) — a frontend lock cannot
-   *  be the security boundary. */
-  const submittedRef = useRef(false);
+  const [status, setStatus] = useState<PaymentStatusResult | null>(null);
+  const [outcome, setOutcome] = useState<PortalOutcome | null>(null);
+  const [credentials, setCredentials] = useState<{ username: string; password: string } | null>(null);
+  const [activeConnection, setActiveConnection] = useState<ActiveConnection | null>(null);
+  /** UX guard only; duplicate protection is server-side. */
+  const inFlight = useRef(false);
 
-  const screen: ScreenState | null = statusResult ? screenStateFor(statusResult) : null;
-  const loginCredentials =
-    statusResult?.login_username && statusResult?.login_password
-      ? { username: statusResult.login_username, password: statusResult.login_password }
-      : null;
+  const language: PortalLanguage =
+    languageChoice ??
+    (config
+      ? resolvePortalLanguage(
+          config.language.default,
+          typeof navigator === "undefined" ? [] : navigator.languages,
+          typeof window === "undefined" ? null : readStorage(LANGUAGE_KEY),
+        )
+      : "en");
+  const copy = PORTAL_COPY[language];
+  const entry: PortalEntry = entryChoice ?? (config ? initialEntryFor(config) : "plans");
+  const loginUrl = resolved?.status === "ok" ? resolved.login_url : null;
 
-  const resolvePath = routerToken
-    ? `/api/v1/public/captive-portal/resolve?router=${encodeURIComponent(routerToken)}${
-        mac ? `&mac=${encodeURIComponent(mac)}` : ""
-      }${dst ? `&dst=${encodeURIComponent(dst)}` : ""}`
-    : null;
-  const { data: resolved } = usePublicApiQuery<CaptivePortalResolveResult>(resolvePath);
+  // A purchase made earlier on this device: re-verified with the server,
+  // never assumed from what the browser remembers.
+  useEffect(() => {
+    const saved = readStorage(CONNECTION_KEY);
+    if (!saved) return;
+    let cancelled = false;
+    apiFetch<PaymentStatusResult>(
+      `/api/v1/public/captive-portal/payments/status?token=${encodeURIComponent(saved)}`,
+    )
+      .then((result) => {
+        if (cancelled) return;
+        const live =
+          screenStateFor(result) === "active" &&
+          (!result.expires_at || new Date(result.expires_at).getTime() > Date.now());
+        if (live) setActiveConnection({ packageName: result.package_name ?? null, expiresAt: result.expires_at ?? null });
+        else writeStorage(CONNECTION_KEY, null);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  const brandingPath = routerToken
-    ? `/api/v1/public/captive-portal/branding?router=${encodeURIComponent(routerToken)}`
-    : null;
-  const { data: branding } = usePublicApiQuery<CaptivePortalBranding>(brandingPath);
+  const changeLanguage = useCallback((next: PortalLanguage) => {
+    setLanguageChoice(next);
+    writeStorage(LANGUAGE_KEY, next);
+  }, []);
 
-  const portalReady = resolved?.status === "ok";
-  const siteName = resolved?.site_name ?? resolved?.router_name ?? null;
-  const loginUrl = resolved?.login_url ?? null;
-
-  function handleChoosePackage() {
-    if (!selectedPackage) return;
-    setStep("enter-phone");
+  async function openSession(): Promise<string> {
+    const session = await apiMutate<{ intent_token: string }>("/api/v1/public/captive-portal/session", {
+      body: { router: routerToken, mac_address: mac ?? undefined },
+    });
+    return session.intent_token;
   }
 
-  function handleConfirmPhone() {
-    if (!isPlausibleTzSubscriberNumber(subscriberNumber)) {
-      setPhoneError("Enter a valid Tanzanian mobile number (e.g. 712 345 678).");
-      return;
+  function validPhone(): string | null {
+    const normalized = normalizeTzPhone(phone);
+    if (!normalized) {
+      setPhoneError(copy.phoneInvalid);
+      return null;
     }
     setPhoneError(null);
-    setStep("confirm");
+    return normalized;
   }
 
-  /** The one deliberate "spend my money" action in the whole flow. */
   async function handlePay() {
-    if (!routerToken || !selectedPackage) return;
-    if (submittedRef.current) return; // double-click guard (UX only)
-    submittedRef.current = true;
+    if (!routerToken || !selectedId || inFlight.current) return;
+    const normalized = validPhone();
+    if (!normalized) return;
+    inFlight.current = true;
     setSubmitting(true);
     try {
-      // A fresh single-use session per attempt. The router token cannot
-      // authorize a payment on its own — see the backend's captive intent
-      // token.
-      const session = await apiMutate<{ intent_token: string }>(
-        "/api/v1/public/captive-portal/session",
-        { body: { router: routerToken, mac_address: mac ?? undefined } },
-      );
-
+      const intent = await openSession();
       const initiated = await apiMutate<PaymentInitiateResult>(
         "/api/v1/public/captive-portal/payments/initiate",
-        {
-          body: {
-            intent_token: session.intent_token,
-            package_id: selectedPackage.id,
-            // Server normalizes authoritatively; this prefix is UX only.
-            phone: `255${subscriberNumber}`,
-          },
-        },
+        // Package id and phone only: the amount is read from the package
+        // row server-side; nothing here is trusted for money.
+        { body: { intent_token: intent, package_id: selectedId, phone: normalized } },
       );
-
       if (initiated.status === "unavailable" || initiated.status === "provider_not_configured") {
-        setUnavailableReason(
-          initiated.message ??
-            "Online payment is not available on this network yet. Please contact your network administrator.",
-        );
-        setStep("unavailable");
+        setOutcome({ kind: "unavailable", message: initiated.message });
         return;
       }
       if (initiated.status === "rate_limited") {
-        setUnavailableReason(
-          initiated.message ?? "Too many payment attempts. Please wait a few minutes and try again.",
-        );
-        setStep("unavailable");
+        setOutcome({ kind: "rate-limited" });
         return;
       }
-      // "duplicate" is a success path: the server handed back the attempt
-      // already in flight rather than sending a second prompt.
       setTransactionToken(initiated.transaction_token);
-      setStep("waiting");
+      setOutcome({ kind: "waiting" });
     } catch (err) {
-      submittedRef.current = false;
-      setPhoneError(
-        err instanceof ApiClientError ? err.message : "Could not start payment. Try again.",
-      );
-      setStep("enter-phone");
+      setPhoneError(err instanceof ApiClientError && err.status === 422 ? err.message : copy.genericError);
     } finally {
+      inFlight.current = false;
       setSubmitting(false);
     }
   }
 
-  /** Only reachable from a genuinely failed payment — see canRetryPayment. */
-  function handleDeliberateRetry() {
-    submittedRef.current = false;
-    setTransactionToken(null);
-    setStatusResult(null);
-    setStep("select-package");
+  async function handleRedeem() {
+    if (!routerToken || inFlight.current) return;
+    const normalized = validPhone();
+    if (!normalized) return;
+    inFlight.current = true;
+    setSubmitting(true);
+    setVoucherError(null);
+    try {
+      const intent = await openSession();
+      const result = await apiMutate<VoucherRedeemResult>("/api/v1/public/captive-portal/vouchers/redeem", {
+        body: { intent_token: intent, code: voucherCode.trim(), phone: normalized },
+      });
+      switch (result.status) {
+        case "active":
+          if (result.login_username && result.login_password) {
+            setCredentials({ username: result.login_username, password: result.login_password });
+          }
+          setStatus({ status: "completed", package_name: result.package_name ?? null });
+          setOutcome({
+            kind: "connected",
+            expiresAt: result.expires_at ?? null,
+            receipt: null,
+            canStartBrowsing: Boolean(loginUrl && result.login_username),
+          });
+          break;
+        case "activation_failed":
+          setOutcome({ kind: "voucher-activation-failed" });
+          break;
+        case "invalid":
+          setVoucherError(copy.voucherInvalid);
+          break;
+        case "used":
+          setVoucherError(copy.voucherUsed);
+          break;
+        case "rate_limited":
+          setOutcome({ kind: "rate-limited" });
+          break;
+        case "session_expired":
+          setOutcome({ kind: "session-expired" });
+          break;
+      }
+    } catch {
+      setVoucherError(copy.genericError);
+    } finally {
+      inFlight.current = false;
+      setSubmitting(false);
+    }
   }
 
-  // Polls with backoff: responsive at first (most STK approvals land in
-  // seconds), then slower, so a customer who walks away does not leave a
-  // tab hammering the API. Stops only once there is genuinely nothing
-  // left to learn — an under-review payment keeps being watched, because
-  // it can still settle.
+  function resetToStart() {
+    setTransactionToken(null);
+    setStatus(null);
+    setOutcome(null);
+    setCredentials(null);
+  }
+
+  // Poll with backoff until there is nothing left to learn. An under-review
+  // payment keeps being watched: it can still settle.
   useEffect(() => {
-    if (step !== "waiting" || !transactionToken) return;
+    if (!transactionToken) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let attempt = 0;
@@ -202,16 +317,20 @@ function CaptivePortalContent() {
       attempt += 1;
       try {
         const result = await apiFetch<PaymentStatusResult>(
-          `/api/v1/public/captive-portal/payments/status?token=${encodeURIComponent(
-            transactionToken as string,
-          )}`,
+          `/api/v1/public/captive-portal/payments/status?token=${encodeURIComponent(transactionToken as string)}`,
         );
         if (cancelled) return;
-        setStatusResult(result);
-        if (isTerminalState(screenStateFor(result))) return;
+        setStatus(result);
+        const hasLogin = Boolean(result.login_username && result.login_password);
+        if (hasLogin) {
+          setCredentials({ username: result.login_username as string, password: result.login_password as string });
+        }
+        setOutcome(outcomeFromStatus(result, Boolean(loginUrl && hasLogin)));
+        const screen = screenStateFor(result);
+        if (screen === "active") writeStorage(CONNECTION_KEY, transactionToken);
+        if (isTerminalState(screen)) return;
       } catch {
-        // Transient network error on a low-quality pre-auth connection —
-        // try again on the next tick rather than failing the whole flow.
+        // Pre-auth connections are flaky; try again on the next tick.
       }
       if (!cancelled) timer = setTimeout(poll, pollIntervalMs(attempt));
     }
@@ -221,394 +340,131 @@ function CaptivePortalContent() {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [step, transactionToken]);
+  }, [transactionToken, loginUrl]);
 
-  return (
-    <>
-      <header className="bg-surface/80 fixed top-0 z-50 w-full pt-[env(safe-area-inset-top,0px)] shadow-[0_1px_8px_rgba(0,0,0,0.25)] backdrop-blur-xl">
-        <div className="flex flex-col gap-1 px-4 py-3">
-          <div className="flex items-center justify-between">
-            {branding?.logo_url ? (
-              // eslint-disable-next-line @next/next/no-img-element -- external tenant-hosted logo, no build-time optimization possible
-              <img src={branding.logo_url} alt={branding.tenant_name} className="h-7 w-auto" />
-            ) : (
-              <Logo markClassName="h-7 w-7" wordmarkClassName="text-base" />
-            )}
-          </div>
-          <RealtimeIndicator
-            connected={portalReady}
-            label={siteName ?? "Hotspot Login"}
-            offlineLabel={routerToken ? "Network not linked" : "No network detected"}
-          />
-        </div>
-      </header>
+  const [submitLogin, setSubmitLogin] = useState(false);
 
-      <main className="z-10 flex w-full flex-col px-4 pb-24 pt-24">
-        <div className="mx-auto flex w-full max-w-lg flex-col gap-4">
-          <div className="bg-surface-container-lowest relative flex flex-col gap-4 overflow-hidden rounded-xl p-4 shadow-2xl">
-            <div className="bg-tertiary-container/20 pointer-events-none absolute -right-20 -top-24 h-48 w-48 rounded-full blur-3xl" />
-
-            <div className="relative z-10 flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                {branding?.logo_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={branding.logo_url}
-                    alt={branding.tenant_name}
-                    className="h-10 w-auto"
-                  />
-                ) : (
-                  <Logo markClassName="h-10 w-10" wordmarkClassName="text-lg" />
-                )}
-                <span className="bg-surface-container-high inline-flex items-center gap-1.5 rounded-full px-2 py-1">
-                  <span
-                    className={`h-2 w-2 rounded-full ${portalReady ? "bg-secondary animate-pulse" : "bg-outline"}`}
-                  />
-                  <span className="text-secondary font-mono text-[0.6875rem] font-semibold">
-                    {portalReady ? "Portal Ready" : "Connecting…"}
-                  </span>
-                </span>
-              </div>
-
-              <div>
-                <h1 className="text-on-surface text-2xl font-extrabold tracking-tight">
-                  Connect to WiFi
-                </h1>
-                <p className="text-on-surface-variant mt-1 text-sm">
-                  {branding?.tenant_name ? `${branding.tenant_name} — ` : ""}
-                  Select a plan and pay instantly to get online.
-                </p>
-              </div>
-
-              {/* Site name is shown only when the backend actually
-                  resolved this router — never a fabricated SSID or
-                  signal-strength indicator. */}
-              <div className="bg-surface-container-low flex items-center justify-between rounded-lg p-2 shadow-sm">
-                <div className="flex min-w-0 items-center gap-2">
-                  {siteName ? (
-                    <span className="text-on-surface truncate font-mono text-[0.6875rem] font-semibold">
-                      Site: {siteName}
-                    </span>
-                  ) : (
-                    <span className="text-on-surface-variant flex items-center gap-1 font-mono text-[0.6875rem]">
-                      <WifiOff size={14} /> Site unavailable
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {step === "select-package" && (
-              <>
-                <section className="relative z-10 flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5">
-                      <span className="bg-primary-container text-on-primary-container flex h-5 w-5 items-center justify-center rounded-full font-mono text-[0.6875rem] font-bold">
-                        1
-                      </span>
-                      <h2 className="text-on-surface text-lg font-semibold">Select Access Plan</h2>
-                    </div>
-                    <span className="bg-surface-container-high text-secondary flex items-center gap-1 rounded-full px-2 py-0.5">
-                      <Zap size={12} />
-                      <span className="font-sans text-[0.6875rem] font-bold uppercase tracking-wide">
-                        Instant
-                      </span>
-                    </span>
-                  </div>
-
-                  <PackageSelector
-                    routerToken={routerToken}
-                    selectedId={selectedPackage?.id ?? null}
-                    onSelect={setSelectedPackage}
-                  />
-                </section>
-
-                <button
-                  type="button"
-                  disabled={!selectedPackage}
-                  onClick={handleChoosePackage}
-                  className="from-primary-container to-tertiary-container text-on-primary-container relative z-10 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r px-4 py-3 font-bold shadow-lg transition-all disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  {selectedPackage ? (
-                    <>
-                      Continue with <MoneyDisplay amount={selectedPackage.price_tzs} currency="TZS" />
-                    </>
-                  ) : (
-                    "Select a plan to continue"
-                  )}
-                </button>
-              </>
-            )}
-
-            {step === "enter-phone" && selectedPackage && (
-              <section className="relative z-10 flex flex-col gap-3">
-                <div className="flex items-center gap-1.5">
-                  <span className="bg-primary-container text-on-primary-container flex h-5 w-5 items-center justify-center rounded-full font-mono text-[0.6875rem] font-bold">
-                    2
-                  </span>
-                  <h2 className="text-on-surface text-lg font-semibold">Your mobile number</h2>
-                </div>
-                <p className="text-on-surface-variant text-sm">
-                  We&apos;ll send a payment request to this number.
-                </p>
-                <div className="bg-surface-container-low focus-within:ring-primary flex items-center gap-2 rounded-lg px-3 py-3 focus-within:ring-1">
-                  <span className="text-on-surface-variant font-mono text-sm font-semibold">
-                    +255
-                  </span>
-                  <input
-                    inputMode="numeric"
-                    autoComplete="tel-national"
-                    maxLength={9}
-                    value={subscriberNumber}
-                    onChange={(e) => setSubscriberNumber(sanitizeSubscriberInput(e.target.value))}
-                    placeholder="712 345 678"
-                    aria-label="Mobile number"
-                    className="text-on-surface placeholder:text-outline w-full bg-transparent font-mono text-sm tracking-wide focus:outline-none"
-                  />
-                </div>
-                {phoneError && <p className="text-error text-xs font-medium">{phoneError}</p>}
-                <button
-                  type="button"
-                  disabled={subscriberNumber.length < 9}
-                  onClick={handleConfirmPhone}
-                  className="from-primary-container to-tertiary-container text-on-primary-container flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r px-4 py-3 font-bold shadow-lg transition-all disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Review payment
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStep("select-package")}
-                  className="text-on-surface-variant text-center text-xs font-medium"
-                >
-                  Back to plans
-                </button>
-              </section>
-            )}
-
-            {/* Deliberate confirmation. Nothing reaches the customer's
-                handset until they have seen exactly what they are buying,
-                for how long, and at what price. */}
-            {step === "confirm" && selectedPackage && (
-              <section className="relative z-10 flex flex-col gap-3">
-                <div className="flex items-center gap-1.5">
-                  <span className="bg-primary-container text-on-primary-container flex h-5 w-5 items-center justify-center rounded-full font-mono text-[0.6875rem] font-bold">
-                    3
-                  </span>
-                  <h2 className="text-on-surface text-lg font-semibold">Confirm your purchase</h2>
-                </div>
-
-                <dl className="bg-surface-container-low flex flex-col gap-2 rounded-lg p-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <dt className="text-on-surface-variant text-sm">Plan</dt>
-                    <dd className="text-on-surface text-sm font-semibold">
-                      {selectedPackage.name}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-3">
-                    <dt className="text-on-surface-variant text-sm">Valid for</dt>
-                    <dd className="text-on-surface text-sm font-semibold">
-                      {formatDuration(selectedPackage.duration_minutes)}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-3">
-                    <dt className="text-on-surface-variant text-sm">Mobile number</dt>
-                    <dd className="text-on-surface font-mono text-sm font-semibold">
-                      +255 {subscriberNumber}
-                    </dd>
-                  </div>
-                  <div className="border-outline-variant/40 mt-1 flex items-center justify-between gap-3 border-t pt-2">
-                    <dt className="text-on-surface text-base font-semibold">Total</dt>
-                    <dd className="text-on-surface text-lg font-extrabold">
-                      TZS {formatTzs(selectedPackage.price_tzs)}
-                    </dd>
-                  </div>
-                </dl>
-
-                <p className="text-on-surface-variant text-xs">
-                  You&apos;ll get a prompt on your phone. Enter your mobile money PIN to complete
-                  the payment.
-                </p>
-
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={handlePay}
-                  className="from-primary-container to-tertiary-container text-on-primary-container flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r px-4 py-3 font-bold shadow-lg transition-all disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  {submitting && <Loader2 size={16} className="animate-spin" />}
-                  Pay with Mobile Money
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStep("enter-phone")}
-                  className="text-on-surface-variant text-center text-xs font-medium"
-                >
-                  Change number
-                </button>
-              </section>
-            )}
-
-            {step === "waiting" && screen !== "active" && screen !== "failed" && (
-              <section className="relative z-10 flex flex-col items-center gap-3 py-6 text-center">
-                {screen === "under-review" ? (
-                  <>
-                    {/* The most important screen in the flow. This payment
-                        may still settle, so the customer must NOT be told
-                        it failed and must NOT be offered a retry — paying
-                        again on top of one that later succeeds is a real
-                        double charge. */}
-                    <ShieldCheck size={40} className="text-tertiary" />
-                    <h2 className="text-on-surface text-lg font-semibold">
-                      Still confirming your payment
-                    </h2>
-                    <p className="text-on-surface-variant text-sm">
-                      {statusResult?.message ??
-                        "We are still confirming your payment with your mobile money provider."}
-                    </p>
-                    <p className="bg-error-container/30 text-on-surface rounded-lg px-3 py-2 text-sm font-semibold">
-                      Please do NOT pay again. If money left your account it will be applied to
-                      this purchase.
-                    </p>
-                  </>
-                ) : screen === "activating" ? (
-                  <>
-                    <Loader2 size={36} className="text-secondary animate-spin" />
-                    <h2 className="text-on-surface text-lg font-semibold">Payment confirmed</h2>
-                    <p className="text-on-surface-variant text-sm">
-                      Setting up your internet access — this only takes a moment.
-                    </p>
-                  </>
-                ) : screen === "activation-failed" ? (
-                  <>
-                    <ShieldCheck size={40} className="text-tertiary" />
-                    <h2 className="text-on-surface text-lg font-semibold">Payment received</h2>
-                    <p className="text-on-surface-variant text-sm">
-                      {statusResult?.message ??
-                        "We could not finish setting up your access automatically."}
-                    </p>
-                    <p className="text-on-surface-variant text-xs">
-                      Our team has been notified. You have <strong>not</strong> been charged twice
-                      — please contact your network administrator if access does not start
-                      shortly.
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <Loader2 size={36} className="text-primary animate-spin" />
-                    <h2 className="text-on-surface text-lg font-semibold">
-                      Waiting for payment confirmation
-                    </h2>
-                    <p className="text-on-surface-variant text-sm">
-                      Check your phone and approve the payment prompt. This page will update
-                      automatically.
-                    </p>
-                  </>
-                )}
-                {statusResult?.package_name && (
-                  <p className="text-on-surface-variant font-mono text-[0.6875rem]">
-                    {statusResult.package_name} · TZS {formatTzs(statusResult.amount)}
-                    {statusResult.payer_phone_masked ? ` · ${statusResult.payer_phone_masked}` : ""}
-                  </p>
-                )}
-              </section>
-            )}
-
-            {step === "waiting" && screen === "active" && (
-              <section className="relative z-10 flex flex-col items-center gap-3 py-6 text-center">
-                <CheckCircle2 size={40} className="text-secondary" />
-                <h2 className="text-on-surface text-lg font-semibold">You&apos;re connected!</h2>
-                <p className="text-on-surface-variant text-sm">
-                  {loginUrl
-                    ? "Finishing your connection…"
-                    : "Payment confirmed. Reconnect to the WiFi to go online."}
-                </p>
-                {statusResult?.provider_reference && (
-                  <p className="text-on-surface-variant font-mono text-[0.6875rem]">
-                    Receipt: {statusResult.provider_reference}
-                  </p>
-                )}
-                {loginUrl && loginCredentials && (
-                  <LoginRedirectForm
-                    loginUrl={loginUrl}
-                    username={loginCredentials.username}
-                    password={loginCredentials.password}
-                    dst={isSafeAbsoluteUrl(dst) ? dst : null}
-                  />
-                )}
-              </section>
-            )}
-
-            {step === "waiting" && screen === "failed" && (
-              <section className="relative z-10 flex flex-col items-center gap-3 py-6 text-center">
-                <XCircle size={40} className="text-error" />
-                <h2 className="text-on-surface text-lg font-semibold">Payment not completed</h2>
-                <p className="text-on-surface-variant text-sm">
-                  {statusResult?.message ??
-                    "The payment wasn't confirmed. You haven't been charged for a plan you didn't get."}
-                </p>
-                {/* A new attempt is deliberate and creates a NEW order — it
-                    never resends the previous provider request. */}
-                {screen && canRetryPayment(screen) && (
-                  <button
-                    type="button"
-                    onClick={handleDeliberateRetry}
-                    className="bg-surface-container-high text-on-surface rounded-lg px-4 py-2.5 text-sm font-semibold"
-                  >
-                    Try again
-                  </button>
-                )}
-              </section>
-            )}
-
-            {step === "unavailable" && (
-              <section className="relative z-10 flex flex-col items-center gap-3 py-6 text-center">
-                <XCircle size={40} className="text-error" />
-                <h2 className="text-on-surface text-lg font-semibold">Payment unavailable</h2>
-                <p className="text-on-surface-variant text-sm">{unavailableReason}</p>
-              </section>
-            )}
-
-            <div className="border-outline-variant/30 text-on-surface-variant relative z-10 flex items-center justify-center gap-4 border-t pt-3">
-              <span className="flex items-center gap-1 text-xs">
-                <ShieldCheck size={14} className="text-secondary" /> Encrypted Connection
-              </span>
-            </div>
-          </div>
-
-          <p className="text-on-surface-variant text-center text-xs">
-            Need help? Contact your network administrator.
-          </p>
+  const notLinked =
+    !routerToken ||
+    (resolved && resolved.status !== "ok") ||
+    configError?.status === 401 ||
+    configError?.status === 404;
+  if (notLinked) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center bg-slate-50 p-6 text-center text-slate-700">
+        <div className="flex max-w-sm flex-col items-center gap-3">
+          <Wifi size={36} aria-hidden />
+          <p className="text-sm">{PORTAL_COPY.en.networkNotLinked}</p>
+          <p className="text-sm">{PORTAL_COPY.sw.networkNotLinked}</p>
         </div>
       </main>
-    </>
+    );
+  }
+
+  if (configError) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center bg-slate-50 p-6 text-center text-slate-700">
+        <div className="flex max-w-sm flex-col items-center gap-3">
+          <p className="text-sm">{PORTAL_COPY.en.genericError}</p>
+          <button
+            type="button"
+            onClick={refetchConfig}
+            className="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white"
+          >
+            {PORTAL_COPY.en.tryAgain} / {PORTAL_COPY.sw.tryAgain}
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  if (!config) {
+    return <main className="min-h-dvh bg-slate-50" aria-busy />;
+  }
+
+  const selected = packages?.find((p) => p.id === selectedId) ?? null;
+
+  return (
+    <div className="min-h-dvh">
+      <PortalView
+        config={config}
+        packages={packages}
+        packagesError={Boolean(packagesError)}
+        language={language}
+        onLanguageChange={changeLanguage}
+        siteName={resolved?.site_name ?? resolved?.router_name ?? null}
+        entry={entry}
+        onEntryChange={setEntryChoice}
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+        phone={phone}
+        onPhoneChange={(value) => {
+          setPhone(value);
+          setPhoneError(null);
+        }}
+        phoneError={phoneError}
+        voucherCode={voucherCode}
+        onVoucherCodeChange={(value) => {
+          setVoucherCode(value);
+          setVoucherError(null);
+        }}
+        voucherError={voucherError}
+        submitting={submitting}
+        onPay={handlePay}
+        onRedeem={handleRedeem}
+        outcome={outcome}
+        outcomeSummary={
+          status
+            ? {
+                packageName: status.package_name ?? selected?.name ?? null,
+                amount: status.amount ?? null,
+                phoneMasked: status.payer_phone_masked ?? null,
+              }
+            : null
+        }
+        onRetry={resetToStart}
+        onStartBrowsing={() => setSubmitLogin(true)}
+        activeConnection={activeConnection}
+        loginSlot={
+          outcome?.kind === "connected" && loginUrl && credentials ? (
+            <LoginRedirectForm
+              loginUrl={loginUrl}
+              username={credentials.username}
+              password={credentials.password}
+              dst={isSafeAbsoluteUrl(dst) ? dst : null}
+              submit={submitLogin}
+            />
+          ) : null
+        }
+      />
+    </div>
   );
 }
 
 /**
- * Completes the router login/re-authentication flow (step 12-13): submits
- * a real (invisible) HTML form POST to the router's own local login
- * endpoint — a cross-origin browser navigation, not a fetch, since the
- * router needs to actually process this as a hotspot login request and
- * then redirect the browser onward to `dst` itself. Auto-submits once, on
- * mount.
+ * Completes the hotspot login: a real (invisible) form POST to the
+ * router's own local login endpoint, which then redirects to `dst`. It is
+ * submitted when the customer taps Start browsing — access is already
+ * ACTIVE by then (the backend reported it), so nothing here claims a
+ * connection the network has not granted.
  */
 function LoginRedirectForm({
   loginUrl,
   username,
   password,
   dst,
+  submit,
 }: {
   loginUrl: string;
   username: string;
   password: string;
   dst: string | null;
+  submit: boolean;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
-
   useEffect(() => {
-    formRef.current?.submit();
-  }, []);
-
+    if (submit) formRef.current?.submit();
+  }, [submit]);
   return (
     <form ref={formRef} method="post" action={loginUrl} className="hidden">
       <input type="hidden" name="username" value={username} />
@@ -618,7 +474,6 @@ function LoginRedirectForm({
   );
 }
 
-/** WiFi captive portal login page, served after a customer associates with a MikroTik AP. */
 export default function CaptivePortalPage() {
   return (
     <Suspense fallback={null}>

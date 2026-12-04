@@ -1,0 +1,116 @@
+{
+  "studio": {
+    "title": "Studio ya Ukurasa wa WiFi",
+    "description": "Tengeneza ukurasa wateja wako wanaouona wanapojiunga na WiFi yako. Mabadiliko yanabaki kwenye rasimu hadi uchapishe.",
+    "loadError": "Imeshindikana kupakia studio ya ukurasa",
+    "noAccess": "Nafasi yako haiwezi kufungua studio ya ukurasa.",
+    "readOnly": "Unaweza kuona ukurasa huu. Mmiliki au msimamizi pekee ndiye anaweza kuubadilisha.",
+    "status": {
+      "published": "Imechapishwa · v{version}",
+      "unpublishedChanges": "Mabadiliko hayajachapishwa",
+      "notPublished": "Bado haujachapishwa",
+      "publishedMeta": "Ilichapishwa {date} na {name}",
+      "publishedMetaNoName": "Ilichapishwa {date}",
+      "draftSaved": "Rasimu ilihifadhiwa {date}"
+    },
+    "actions": {
+      "saveDraft": "Hifadhi rasimu",
+      "publish": "Chapisha",
+      "discard": "Futa mabadiliko",
+      "preview": "Hakikisho",
+      "closePreview": "Funga hakikisho",
+      "openPortal": "Fungua ukurasa hai"
+    },
+    "confirm": {
+      "publishTitle": "Chapisha ukurasa huu?",
+      "publishBody": "Wateja kwenye kila hotspot ya akaunti hii wataona muundo mpya mara moja.",
+      "discardTitle": "Futa mabadiliko ambayo hayajachapishwa?",
+      "discardBody": "Rasimu itarudi kwenye toleo lililochapishwa. Hatua hii haiwezi kutenduliwa."
+    },
+    "notices": {
+      "saved": "Rasimu imehifadhiwa.",
+      "published": "Ukurasa umechapishwa.",
+      "discarded": "Rasimu imefutwa.",
+      "logoUploaded": "Nembo imepakiwa. Hifadhi rasimu ili kuibakiza.",
+      "unsaved": "Una mabadiliko ambayo hayajahifadhiwa.",
+      "genericError": "Kuna hitilafu. Tafadhali jaribu tena."
+    },
+    "sections": {
+      "design": "Muundo",
+      "branding": "Chapa",
+      "packages": "Vifurushi",
+      "voucher": "Vocha",
+      "payments": "Malipo",
+      "language": "Lugha",
+      "support": "Msaada",
+      "advanced": "Zaidi"
+    },
+    "templates": {
+      "standard": { "name": "Kawaida", "description": "Kichwa cha rangi moja, kadi za vifurushi zilizo wazi." },
+      "signal": { "name": "Mawimbi", "description": "Kichwa cha rangi zinazochanganyika chenye mkunjo." },
+      "minimal": { "name": "Rahisi", "description": "Ukurasa mweupe bila mkanda wa kichwa." },
+      "night": { "name": "Usiku", "description": "Ukurasa mweusi kwa kumbi na matumizi ya jioni." },
+      "voucher_first": { "name": "Vocha kwanza", "description": "Unafunguka kwenye fomu ya vocha; vifurushi kwa mguso mmoja." },
+      "quick_buy": { "name": "Nunua haraka", "description": "Namba na malipo kwanza, vifurushi chini." }
+    },
+    "fields": {
+      "template": "Kiolezo",
+      "businessName": "Jina la biashara",
+      "businessNameHint": "Acha wazi kutumia jina la akaunti yako.",
+      "logo": "Nembo",
+      "logoHint": "PNG, JPEG au WebP, hadi KB 512, pikseli 16–2048.",
+      "uploadLogo": "Pakia nembo",
+      "removeLogo": "Ondoa",
+      "accent": "Rangi kuu",
+      "accentHint": "Inatumika kwenye vitufe na vivutio. Rangi ya maandishi inajirekebisha ili isomeke.",
+      "welcome": "Ujumbe wa kukaribisha",
+      "footer": "Maandishi ya chini",
+      "layout": "Mpangilio wa vifurushi",
+      "layoutCards": "Kadi",
+      "layoutList": "Orodha",
+      "layoutCompact": "Kifupi",
+      "showSpeed": "Onyesha kasi",
+      "showDescription": "Onyesha maelezo",
+      "featured": "Kifurushi kinachoangaziwa (kinaonyeshwa kama Maarufu)",
+      "featuredNone": "Hakuna",
+      "visible": "Kinaonekana kwenye ukurasa",
+      "noPackages": "Hakuna vifurushi hai. Tengeneza vifurushi kwenye Bili → Vifurushi; ukurasa unaonyesha vifurushi halisi na hai pekee.",
+      "voucherEnabled": "Ruhusu namba za vocha",
+      "voucherHint": "Wateja wanaweka namba ya vocha iliyochapishwa ili kuunganishwa. Namba zinakaguliwa kwa akaunti hii pekee.",
+      "paymentsEnabled": "Ruhusu ununuzi kwa pesa ya simu",
+      "paymentRouteAvailable": "Malipo yatakusanywa na {route}.",
+      "paymentRouteUnavailable": "Malipo hayapatikani kwa sasa: {reason}",
+      "paymentRouteUnavailableNoReason": "Malipo hayapatikani kwa sasa. Angalia Lango za Malipo.",
+      "routeInfinity": "Lango la Malipo la Infinity Billing",
+      "manageGateways": "Simamia lango za malipo",
+      "defaultLanguage": "Lugha ya msingi",
+      "languageAuto": "Fuata kifaa cha mteja",
+      "allowSwitch": "Ruhusu wateja kubadilisha lugha",
+      "supportPhone": "Simu ya msaada",
+      "whatsapp": "Namba ya WhatsApp",
+      "email": "Barua pepe ya msaada",
+      "termsUrl": "Kiungo cha masharti (https)",
+      "privacyUrl": "Kiungo cha faragha (https)",
+      "showSiteName": "Onyesha jina la eneo la hotspot"
+    },
+    "preview": {
+      "title": "Hakikisho hai",
+      "device": "Kifaa",
+      "mobile": "Simu",
+      "tablet": "Tableti",
+      "desktop": "Kompyuta",
+      "screen": "Skrini",
+      "screens": {
+        "plans": "Vifurushi",
+        "checkout": "Malipo",
+        "voucher": "Vocha",
+        "waiting": "Inasubiri malipo",
+        "review": "Inakaguliwa",
+        "connected": "Imeunganishwa",
+        "failed": "Malipo yameshindwa"
+      },
+      "language": "Lugha ya hakikisho",
+      "note": "Hakikisho linatumia vifurushi vyako halisi na upatikanaji halisi wa malipo. Vitufe havifanyi kitu hapa."
+    }
+  }
+}

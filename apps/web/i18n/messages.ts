@@ -11,11 +11,15 @@ import enAi from "@/messages/en/ai.json";
 import enAuth from "@/messages/en/auth.json";
 import enCommon from "@/messages/en/common.json";
 import enDashboard from "@/messages/en/dashboard.json";
+import enExperience from "@/messages/en/experience.json";
 import enGateways from "@/messages/en/gateways.json";
 import enLists from "@/messages/en/lists.json";
 import enNav from "@/messages/en/nav.json";
+import enNetwork from "@/messages/en/network.json";
 import enPayments from "@/messages/en/payments.json";
+import enReports from "@/messages/en/reports.json";
 import enSettings from "@/messages/en/settings.json";
+import enSms from "@/messages/en/sms.json";
 import enStatus from "@/messages/en/status.json";
 import enTopbar from "@/messages/en/topbar.json";
 import swAdmin from "@/messages/sw/admin.json";
@@ -23,11 +27,15 @@ import swAi from "@/messages/sw/ai.json";
 import swAuth from "@/messages/sw/auth.json";
 import swCommon from "@/messages/sw/common.json";
 import swDashboard from "@/messages/sw/dashboard.json";
+import swExperience from "@/messages/sw/experience.json";
 import swGateways from "@/messages/sw/gateways.json";
 import swLists from "@/messages/sw/lists.json";
 import swNav from "@/messages/sw/nav.json";
+import swNetwork from "@/messages/sw/network.json";
 import swPayments from "@/messages/sw/payments.json";
+import swReports from "@/messages/sw/reports.json";
 import swSettings from "@/messages/sw/settings.json";
+import swSms from "@/messages/sw/sms.json";
 import swStatus from "@/messages/sw/status.json";
 import swTopbar from "@/messages/sw/topbar.json";
 import type { Locale } from "@/lib/preferences";
@@ -41,11 +49,15 @@ export const CATALOGUE: Record<Locale, Messages> = {
     auth: enAuth,
     common: enCommon,
     dashboard: enDashboard,
+    experience: enExperience,
     gateways: enGateways,
     lists: enLists,
     nav: enNav,
+    network: enNetwork,
     payments: enPayments,
+    reports: enReports,
     settings: enSettings,
+    sms: enSms,
     status: enStatus,
     topbar: enTopbar,
   },
@@ -55,11 +67,15 @@ export const CATALOGUE: Record<Locale, Messages> = {
     auth: swAuth,
     common: swCommon,
     dashboard: swDashboard,
+    experience: swExperience,
     gateways: swGateways,
     lists: swLists,
     nav: swNav,
+    network: swNetwork,
     payments: swPayments,
+    reports: swReports,
     settings: swSettings,
+    sms: swSms,
     status: swStatus,
     topbar: swTopbar,
   },

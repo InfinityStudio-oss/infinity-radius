@@ -10,7 +10,10 @@
     "platform": "Jukwaa",
     "networkInfrastructure": "Mtandao na Miundombinu",
     "financial": "Fedha na Bili",
-    "operations": "Uendeshaji"
+    "operations": "Uendeshaji",
+    "experience": "Uzoefu wa Wateja",
+    "communications": "Mawasiliano",
+    "insights": "Uchambuzi"
   },
   "items": {
     "dashboard": "Dashibodi",
@@ -46,6 +49,11 @@
     "auditLogs": "Kumbukumbu za Ukaguzi",
     "systemHealth": "Afya ya Mfumo",
     "paymentInfrastructure": "Miundombinu ya Malipo",
-    "support": "Msaada"
+    "support": "Msaada",
+    "accessPoints": "Vituo vya WiFi",
+    "tpLink": "TP-Link EAP",
+    "liveSessions": "Vipindi Hai",
+    "captivePortal": "Ukurasa wa WiFi",
+    "sms": "SMS"
   }
 }

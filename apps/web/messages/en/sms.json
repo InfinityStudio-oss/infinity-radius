@@ -1,0 +1,111 @@
+{
+  "title": "SMS",
+  "description": "Text your customers about payments, packages and network news, in English or Kiswahili.",
+  "loadError": "Could not load SMS",
+  "noAccess": "Your role cannot open SMS.",
+  "genericError": "Something went wrong. Please try again.",
+  "tabs": {
+    "overview": "Overview",
+    "send": "Send",
+    "templates": "Templates",
+    "notifications": "Notifications",
+    "log": "Delivery log"
+  },
+  "provider": {
+    "title": "SMS provider",
+    "ready": "Ready",
+    "disabled": "Disabled",
+    "not_configured": "Not configured",
+    "coming_soon": "Coming soon",
+    "readyBody": "Messages are sent through {provider} with sender ID {sender}.",
+    "disabledBody": "SMS sending is switched off on the platform. Templates and settings can still be prepared.",
+    "notConfiguredBody": "No SMS provider is configured on the platform yet. Nothing will be sent until one is connected.",
+    "comingSoonBody": "{provider} is being integrated. Until it is live, no SMS is sent and every attempt is logged as Not sent.",
+    "noSender": "not set"
+  },
+  "usage": {
+    "title": "This month",
+    "sent": "Sent",
+    "delivered": "Delivered",
+    "failed": "Failed",
+    "notSent": "Not sent",
+    "segments": "Segments"
+  },
+  "settings": {
+    "enabled": "Send SMS from this account",
+    "enabledHint": "When off, no automatic or manual SMS is sent for this account.",
+    "senderId": "Requested sender ID",
+    "senderIdHint": "Up to 11 letters or digits. Sender IDs must be registered with the provider before use.",
+    "defaultLanguage": "Default language for customers",
+    "save": "Save settings",
+    "saved": "Settings saved."
+  },
+  "events": {
+    "payment_successful": "Payment successful",
+    "subscription_activated": "Package activated",
+    "subscription_expiring": "Package expiring",
+    "subscription_expired": "Package expired",
+    "voucher_created": "Voucher issued",
+    "withdrawal_update": "Withdrawal update",
+    "network_notice": "Network notice",
+    "support_update": "Support update"
+  },
+  "trigger": {
+    "automatic": "Automatic",
+    "manual": "Manual",
+    "planned": "Coming soon"
+  },
+  "recipient": { "customer": "Customer", "tenant": "Your team" },
+  "notifications": {
+    "intro": "Choose which events send an SMS automatically. Events marked Coming soon have no sender yet and are never sent.",
+    "plannedNote": "Not sent yet"
+  },
+  "send": {
+    "unavailable": "Sending is not available: {reason}",
+    "type": "Message type",
+    "language": "Language",
+    "message": "Message",
+    "recipients": "Recipients",
+    "recipientsHint": "Tanzanian mobile numbers, one per line or separated by commas. Up to 50.",
+    "count": "{count} recipients",
+    "segments": "{segments} SMS segment(s) per recipient",
+    "preview": "Preview",
+    "submit": "Send",
+    "confirmTitle": "Send this SMS to {count} recipients?",
+    "confirmBody": "Messages cannot be recalled once sent.",
+    "result": "Queued {queued}: {sent} sent, {failed} failed.",
+    "rateLimited": "Daily sending limit reached. Try again later."
+  },
+  "templates": {
+    "intro": "Edit the text for each event and language. Only the listed placeholders are allowed; anything else is rejected.",
+    "placeholders": "Placeholders",
+    "default": "Default",
+    "custom": "Customised",
+    "preview": "Preview",
+    "segments": "{segments} segment(s)",
+    "save": "Save template",
+    "reset": "Reset to default",
+    "saved": "Template saved.",
+    "resetDone": "Template reset to default."
+  },
+  "log": {
+    "emptyTitle": "No SMS Messages Yet",
+    "emptyBody": "Every SMS attempt — sent, delivered, failed or not sent — will be listed here with a masked number.",
+    "status": {
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "failed": "Failed",
+      "not_sent": "Not sent"
+    },
+    "columns": {
+      "event": "Event",
+      "recipient": "Recipient",
+      "status": "Status",
+      "segments": "Segments",
+      "provider": "Provider",
+      "created": "Created",
+      "error": "Reason"
+    },
+    "all": "All"
+  }
+}

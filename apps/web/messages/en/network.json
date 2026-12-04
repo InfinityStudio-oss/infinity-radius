@@ -1,0 +1,221 @@
+{
+  "availability": {
+    "supported": "Supported",
+    "setup_required": "Setup required",
+    "coming_soon": "Coming soon"
+  },
+  "state": {
+    "configured": "Configured",
+    "not_configured": "Not configured",
+    "no_router": "No router linked",
+    "provisioned": "Provisioned",
+    "setup_required": "Setup required",
+    "unknown": "Unknown",
+    "online": "Online",
+    "offline": "Offline",
+    "degraded": "Degraded",
+    "pending": "Pending",
+    "synced": "Synced",
+    "not_synced": "Not synced",
+    "active": "Active",
+    "closed": "Closed"
+  },
+  "common": {
+    "noData": "No data",
+    "notConnected": "Not connected",
+    "never": "Never",
+    "all": "All",
+    "search": "Search",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "view": "View",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "loadError": "Could not load this page",
+    "noAccess": "Your role cannot open this page.",
+    "genericError": "Something went wrong. Please try again."
+  },
+  "accessPoints": {
+    "title": "Access Points",
+    "description": "Every wireless access point on your network, with where its status comes from.",
+    "add": "Add access point",
+    "kpi": {
+      "total": "Total",
+      "online": "Online",
+      "offline": "Offline",
+      "unknown": "Status unknown",
+      "clients": "Active clients",
+      "pendingSync": "Pending sync"
+    },
+    "statusNote": "Online status and client counts are only shown when a live source reports them. Until the Network Agent or a controller integration is connected, status stays Unknown — it is never guessed from the inventory.",
+    "searchPlaceholder": "Search by name, MAC or IP",
+    "filters": {
+      "vendor": "Vendor",
+      "status": "Status"
+    },
+    "columns": {
+      "name": "Access point",
+      "vendor": "Vendor",
+      "management": "Management",
+      "router": "Router",
+      "location": "Site",
+      "radius": "RADIUS",
+      "status": "Status",
+      "clients": "Clients",
+      "lastSeen": "Last seen",
+      "sync": "Sync"
+    },
+    "vendors": {
+      "mikrotik": "MikroTik",
+      "tp_link_omada": "TP-Link Omada",
+      "other": "Other"
+    },
+    "management": {
+      "router_managed": "Router-managed",
+      "controller_managed": "Controller-managed",
+      "standalone": "Standalone"
+    },
+    "empty": "No access points yet",
+    "emptyBody": "Add the access points on your hotspot so you can see which router and site each one serves.",
+    "noMatches": "No access points match these filters.",
+    "support": "Vendor support",
+    "inventory": "Inventory",
+    "liveStatus": "Live status",
+    "form": {
+      "addTitle": "Add access point",
+      "editTitle": "Edit access point",
+      "name": "Name",
+      "vendor": "Vendor",
+      "management": "Management",
+      "model": "Model",
+      "mac": "MAC address",
+      "ip": "IP address",
+      "router": "Linked router",
+      "location": "Site",
+      "none": "None",
+      "notes": "Notes",
+      "statusHint": "Status is not something you set here: it comes from the Network Agent or the controller once connected."
+    },
+    "confirmDelete": "Delete {name}?",
+    "confirmDeleteBody": "The access point is removed from your inventory. Nothing changes on the device itself.",
+    "notices": {
+      "created": "Access point added.",
+      "updated": "Access point updated.",
+      "deleted": "Access point deleted."
+    }
+  },
+  "tplink": {
+    "title": "TP-Link EAPs",
+    "description": "TP-Link Omada access points on your network.",
+    "comingSoonTitle": "Omada controller sync is coming soon",
+    "comingSoonBody": "Infinity Billing will connect to your Omada Controller to read sites, EAPs and connected clients. Until that integration is built and verified against a real controller, no live EAP data is shown — you can still record your EAPs as inventory.",
+    "capabilities": "Planned capabilities",
+    "capability": {
+      "verify_controller": "Verify controller credentials",
+      "list_sites": "List controller sites",
+      "list_access_points": "List EAPs per site",
+      "get_ap_status": "EAP online status",
+      "list_clients": "Connected clients"
+    },
+    "security": "When available: controller credentials are encrypted at rest, never shown again after saving, and controller URLs must be public HTTPS addresses.",
+    "inventory": "Recorded EAPs",
+    "emptyTitle": "No TP-Link EAPs Connected",
+    "emptyBody": "Record your EAPs under Access Points with the vendor set to TP-Link Omada. They will appear here.",
+    "addEap": "Add an EAP"
+  },
+  "routers": {
+    "title": "Routers",
+    "description": "Your hotspot routers, their setup and where each status comes from.",
+    "add": "Add router",
+    "kpi": {
+      "total": "Routers",
+      "online": "Online",
+      "offline": "Offline",
+      "unknown": "Status unknown",
+      "setupIncomplete": "Setup incomplete"
+    },
+    "agentNotConfigured": "The Network Agent is not connected, so router status and live sessions are not monitored yet. Statuses show Unknown rather than a guess.",
+    "accountingNotConnected": "RADIUS accounting is not connected, so active session counts are not available.",
+    "searchPlaceholder": "Search routers",
+    "columns": {
+      "router": "Router",
+      "site": "Site",
+      "status": "Status",
+      "sessions": "Sessions",
+      "radius": "RADIUS",
+      "hotspot": "Hotspot",
+      "agent": "Network Agent",
+      "aps": "APs",
+      "lastSeen": "Last seen"
+    },
+    "empty": "No routers yet",
+    "emptyBody": "Add your first MikroTik router to start selling hotspot access.",
+    "detail": {
+      "back": "All routers",
+      "tabs": {
+        "overview": "Overview",
+        "sessions": "Sessions",
+        "hotspot": "Hotspot",
+        "radius": "RADIUS",
+        "diagnostics": "Diagnostics",
+        "activity": "Activity"
+      },
+      "model": "Model",
+      "firmware": "RouterOS version",
+      "managementIp": "Management IP",
+      "tunnelIp": "WireGuard tunnel IP",
+      "serial": "Serial number",
+      "mac": "MAC address",
+      "setup": "Setup",
+      "created": "Added",
+      "customers": "Customers served",
+      "accessPoints": "Access points",
+      "network": "Hotspot network",
+      "gateway": "Gateway IP",
+      "dns": "DNS servers",
+      "hotspotNotConfigured": "The hotspot network has not been configured for this router. Finish it in the router setup wizard.",
+      "radiusConfigured": "This router has a RADIUS shared secret, so it can authenticate hotspot customers against Infinity Billing.",
+      "radiusNotConfigured": "No RADIUS secret is set for this router yet. Customers cannot log in until RADIUS is configured in the setup wizard.",
+      "openWizard": "Open setup wizard",
+      "testConnection": "Test connection",
+      "testing": "Testing…",
+      "reachable": "Reachable",
+      "unreachable": "Not reachable",
+      "latency": "{ms} ms",
+      "diagnosticsNote": "The test asks the Network Agent to reach this router. Without the agent it reports that it could not run.",
+      "noActivity": "No recorded activity for this router yet.",
+      "noSessions": "No sessions recorded for this router."
+    }
+  },
+  "sessions": {
+    "title": "Live Sessions",
+    "description": "Hotspot sessions from RADIUS accounting.",
+    "notConnectedTitle": "RADIUS accounting is not connected",
+    "notConnectedBody": "Sessions appear here when your routers send RADIUS accounting to Infinity Billing. Nothing is shown until real accounting data arrives — we never estimate who is online.",
+    "kpi": {
+      "active": "Active now",
+      "closed": "Ended"
+    },
+    "searchPlaceholder": "Search name, phone, username, IP or MAC",
+    "filters": {
+      "state": "State",
+      "router": "Router"
+    },
+    "columns": {
+      "customer": "Customer",
+      "package": "Package",
+      "router": "Router",
+      "ip": "IP / MAC",
+      "started": "Started",
+      "duration": "Duration",
+      "data": "Data",
+      "state": "State"
+    },
+    "empty": "No sessions",
+    "emptyBody": "No sessions match these filters."
+  }
+}

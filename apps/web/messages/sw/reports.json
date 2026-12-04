@@ -1,0 +1,79 @@
+{
+  "title": "Ripoti",
+  "description": "Jumla halisi za akaunti yako, kwa siku za kalenda ya Dar es Salaam.",
+  "loadError": "Imeshindikana kupakia ripoti",
+  "noAccess": "Nafasi yako haiwezi kufungua ripoti.",
+  "range": {
+    "today": "Leo",
+    "yesterday": "Jana",
+    "7d": "Siku 7 zilizopita",
+    "30d": "Siku 30 zilizopita",
+    "month": "Mwezi huu",
+    "custom": "Chagua tarehe",
+    "from": "Kuanzia",
+    "to": "Hadi",
+    "apply": "Tumia",
+    "invalid": "Chagua tarehe ya kuanza na ya mwisho, zisizozidi siku 366.",
+    "showing": "{start} – {end} · Africa/Dar_es_Salaam"
+  },
+  "revenue": {
+    "title": "Mapato",
+    "total": "Mapato yaliyothibitishwa",
+    "count": "Malipo {count} yaliyokamilika",
+    "infinity": "Lango la Malipo la Infinity Billing",
+    "infinityHint": "Yanaingia kwenye pochi yako",
+    "own": "Lango lako mwenyewe",
+    "ownHint": "Yanalipwa na mtoa huduma wako, si kwenye pochi yako",
+    "captive": "Mauzo ya ukurasa wa WiFi",
+    "manual": "Makusanyo ya mkono",
+    "chartTitle": "Mapato kwa siku",
+    "chartEmpty": "Hakuna malipo yaliyokamilika katika kipindi hiki",
+    "chartEmptyBody": "Malipo yaliyothibitishwa na kukamilika pekee ndiyo yanahesabiwa.",
+    "tableView": "Onyesha kama jedwali",
+    "date": "Tarehe",
+    "amount": "Kiasi",
+    "payments": "Malipo"
+  },
+  "payments": {
+    "title": "Malipo",
+    "completed": "Yamekamilika",
+    "pending": "Yanasubiri",
+    "underReview": "Yanakaguliwa",
+    "failed": "Yameshindwa"
+  },
+  "customers": { "title": "Wateja", "new": "Wapya katika kipindi", "total": "Jumla ya wateja" },
+  "subscriptions": { "title": "Usajili", "activated": "Vilivyowashwa", "activeNow": "Hai sasa", "expired": "Vilivyoisha" },
+  "vouchers": { "title": "Vocha", "generated": "Zilizotengenezwa", "redeemed": "Zilizotumika", "unusedNow": "Hazijatumika" },
+  "sessions": {
+    "title": "Vipindi",
+    "started": "Vipindi vilivyoanza",
+    "traffic": "Data iliyotumika",
+    "notConnected": "RADIUS accounting haijaunganishwa, kwa hiyo takwimu za vipindi na data hazipatikani."
+  },
+  "routers": { "title": "Router", "total": "Router", "online": "Mtandaoni", "offline": "Nje ya mtandao", "unknown": "Haijulikani" },
+  "gateways": {
+    "title": "Mapato kwa lango",
+    "provider": "Lango",
+    "count": "Malipo",
+    "amount": "Kiasi",
+    "empty": "Hakuna malipo yaliyokamilika katika kipindi hiki."
+  },
+  "withdrawals": {
+    "title": "Utoaji",
+    "requested": "Yaliyoombwa",
+    "successful": "Yaliyofanikiwa",
+    "successfulAmount": "Kilicholipwa",
+    "inProgress": "Yanaendelea",
+    "failed": "Yameshindwa"
+  },
+  "export": {
+    "title": "Pakua CSV",
+    "hint": "Upakuaji unatumia kipindi kilichochaguliwa. Namba za simu zimefichwa na namba za vocha hazipakuliwi kamwe.",
+    "payments": "Malipo",
+    "subscriptions": "Usajili",
+    "vouchers": "Vocha",
+    "withdrawals": "Utoaji",
+    "customers": "Wateja",
+    "failed": "Upakuaji umeshindwa. Tafadhali jaribu tena."
+  }
+}

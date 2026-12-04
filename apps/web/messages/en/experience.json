@@ -1,0 +1,116 @@
+{
+  "studio": {
+    "title": "Captive Portal Studio",
+    "description": "Design the page your customers see when they join your WiFi. Changes stay in a draft until you publish.",
+    "loadError": "Could not load the portal studio",
+    "noAccess": "Your role cannot open the portal studio.",
+    "readOnly": "You can view this portal. Only an owner or admin can change it.",
+    "status": {
+      "published": "Published · v{version}",
+      "unpublishedChanges": "Unpublished changes",
+      "notPublished": "Not published yet",
+      "publishedMeta": "Published {date} by {name}",
+      "publishedMetaNoName": "Published {date}",
+      "draftSaved": "Draft saved {date}"
+    },
+    "actions": {
+      "saveDraft": "Save draft",
+      "publish": "Publish",
+      "discard": "Discard changes",
+      "preview": "Preview",
+      "closePreview": "Close preview",
+      "openPortal": "Open live portal"
+    },
+    "confirm": {
+      "publishTitle": "Publish this portal?",
+      "publishBody": "Customers on every hotspot of this account will see the new design immediately.",
+      "discardTitle": "Discard unpublished changes?",
+      "discardBody": "The draft goes back to the published version. This cannot be undone."
+    },
+    "notices": {
+      "saved": "Draft saved.",
+      "published": "Portal published.",
+      "discarded": "Draft discarded.",
+      "logoUploaded": "Logo uploaded. Save the draft to keep it.",
+      "unsaved": "You have unsaved edits.",
+      "genericError": "Something went wrong. Please try again."
+    },
+    "sections": {
+      "design": "Design",
+      "branding": "Branding",
+      "packages": "Packages",
+      "voucher": "Voucher",
+      "payments": "Payments",
+      "language": "Language",
+      "support": "Support",
+      "advanced": "Advanced"
+    },
+    "templates": {
+      "standard": { "name": "Standard", "description": "Solid colour header, clear plan cards." },
+      "signal": { "name": "Signal", "description": "Curved gradient header with a softer feel." },
+      "minimal": { "name": "Minimal", "description": "Plain white page, no header band." },
+      "night": { "name": "Night", "description": "Dark page for venues and evening use." },
+      "voucher_first": { "name": "Voucher first", "description": "Opens on the voucher form; plans one tap away." },
+      "quick_buy": { "name": "Quick buy", "description": "Number and checkout first, plans below." }
+    },
+    "fields": {
+      "template": "Template",
+      "businessName": "Business name",
+      "businessNameHint": "Leave empty to use your account name.",
+      "logo": "Logo",
+      "logoHint": "PNG, JPEG or WebP, up to 512 KB, 16–2048 px.",
+      "uploadLogo": "Upload logo",
+      "removeLogo": "Remove",
+      "accent": "Accent colour",
+      "accentHint": "Used for buttons and highlights. Text colour adjusts automatically for contrast.",
+      "welcome": "Welcome message",
+      "footer": "Footer text",
+      "layout": "Package layout",
+      "layoutCards": "Cards",
+      "layoutList": "List",
+      "layoutCompact": "Compact",
+      "showSpeed": "Show speed",
+      "showDescription": "Show descriptions",
+      "featured": "Featured package (shown as Popular)",
+      "featuredNone": "None",
+      "visible": "Shown on the portal",
+      "noPackages": "No active packages. Create packages under Billing → Packages; the portal only lists real, active packages.",
+      "voucherEnabled": "Allow voucher codes",
+      "voucherHint": "Customers enter a printed voucher code to connect. Codes are checked against this account only.",
+      "paymentsEnabled": "Allow mobile money purchases",
+      "paymentRouteAvailable": "Payments will be collected by {route}.",
+      "paymentRouteUnavailable": "Payments are not available right now: {reason}",
+      "paymentRouteUnavailableNoReason": "Payments are not available right now. Check Payment Gateways.",
+      "routeInfinity": "the Infinity Billing Gateway",
+      "manageGateways": "Manage payment gateways",
+      "defaultLanguage": "Default language",
+      "languageAuto": "Follow the customer's device",
+      "allowSwitch": "Let customers switch language",
+      "supportPhone": "Support phone",
+      "whatsapp": "WhatsApp number",
+      "email": "Support email",
+      "termsUrl": "Terms URL (https)",
+      "privacyUrl": "Privacy URL (https)",
+      "showSiteName": "Show the hotspot site name"
+    },
+    "preview": {
+      "title": "Live preview",
+      "device": "Device",
+      "mobile": "Mobile",
+      "tablet": "Tablet",
+      "desktop": "Desktop",
+      "screen": "Screen",
+      "screens": {
+        "plans": "Plans",
+        "checkout": "Checkout",
+        "voucher": "Voucher",
+        "waiting": "Waiting for payment",
+        "review": "Under review",
+        "connected": "Connected",
+        "failed": "Payment failed"
+      },
+      "language": "Preview language",
+      "note": "The preview uses your real packages and payment availability. Buttons do nothing here."
+    }
+  }
+}

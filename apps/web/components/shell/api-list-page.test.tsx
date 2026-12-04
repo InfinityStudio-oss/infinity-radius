@@ -134,11 +134,26 @@ describe("connected pages", () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/v1/sessions?page=1&page_size=20&status=active");
   });
 
-  it("Routers labels status as last known and keeps Add Router", async () => {
-    fetchMock.mockResolvedValue(envelope([]));
+  it("Routers says status is unmonitored without the Network Agent and keeps Add router", async () => {
+    fetchMock.mockResolvedValue({
+      success: true,
+      data: {
+        summary: {
+          total: 0,
+          online: 0,
+          offline: 0,
+          unknown: 0,
+          setup_incomplete: 0,
+          network_agent_configured: false,
+          accounting_connected: false,
+        },
+        items: [],
+      },
+    });
     renderWithProviders(<RoutersPage />);
-    expect(await screen.findByText(/network service, which isn't connected yet/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Add Router" })).toHaveAttribute("href", "/dashboard/network/routers/add");
+    expect(await screen.findByText(/Network Agent is not connected/i)).toBeInTheDocument();
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/v1/routers/overview");
+    expect(screen.getByRole("link", { name: "Add router" })).toHaveAttribute("href", "/dashboard/network/routers/add");
   });
 });
 

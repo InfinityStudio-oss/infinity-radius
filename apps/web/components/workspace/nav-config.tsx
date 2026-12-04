@@ -12,6 +12,8 @@ import {
   History,
   Layers,
   LayoutDashboard,
+  MessageSquare,
+  MonitorSmartphone,
   LifeBuoy,
   Package,
   Radio,
@@ -30,6 +32,7 @@ import {
   UsersRound,
   Wallet,
   Wifi,
+  WifiCog,
 } from "lucide-react";
 
 /**
@@ -90,11 +93,34 @@ export const TENANT_NAV: NavSection[] = [
     key: "network",
     items: [
       { key: "routers", href: "/dashboard/network/routers", icon: <Router /> },
+      { key: "accessPoints", href: "/dashboard/network/access-points", icon: <Wifi /> },
+      { key: "tpLink", href: "/dashboard/network/tp-link", icon: <RadioTower /> },
       { key: "hotspotSites", href: "/dashboard/network/hotspot-sites", icon: <Radio /> },
-      { key: "radiusUsers", href: "/dashboard/network/radius-users", icon: <Wifi /> },
-      { key: "sessions", href: "/dashboard/network/sessions", icon: <Activity /> },
+      { key: "radiusUsers", href: "/dashboard/network/radius-users", icon: <WifiCog /> },
+      { key: "liveSessions", href: "/dashboard/network/sessions", icon: <Activity /> },
       { key: "diagnostics", href: "/dashboard/network/diagnostics", icon: <Stethoscope /> },
     ],
+  },
+  {
+    key: "experience",
+    items: [
+      {
+        key: "captivePortal",
+        href: "/dashboard/experience/captive-portal",
+        icon: <MonitorSmartphone />,
+        roles: [...MANAGEMENT, "NETWORK_TECHNICIAN"],
+      },
+    ],
+  },
+  {
+    key: "communications",
+    items: [
+      { key: "sms", href: "/dashboard/communications/sms", icon: <MessageSquare />, roles: [...MANAGEMENT, "CUSTOMER_CARE"] },
+    ],
+  },
+  {
+    key: "insights",
+    items: [{ key: "reports", href: "/dashboard/management/reports", icon: <BarChart3 />, roles: FINANCE }],
   },
   {
     key: "paymentInfrastructure",
@@ -109,7 +135,6 @@ export const TENANT_NAV: NavSection[] = [
     key: "system",
     items: [
       { key: "team", href: "/dashboard/management/staff", icon: <UserCog />, roles: MANAGEMENT },
-      { key: "reports", href: "/dashboard/management/reports", icon: <BarChart3 />, roles: FINANCE },
       { key: "settings", href: "/dashboard/management/settings", icon: <Settings /> },
       { key: "help", href: "/dashboard/management/support", icon: <LifeBuoy /> },
     ],
