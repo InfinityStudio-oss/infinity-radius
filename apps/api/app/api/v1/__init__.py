@@ -29,6 +29,7 @@ from app.api.v1.public import router as public_router
 from app.api.v1.reports import router as reports_router
 from app.api.v1.routers_module import router as network_routers_router
 from app.api.v1.sessions import router as sessions_router
+from app.api.v1.sms import router as sms_router
 from app.api.v1.subscriptions import router as subscriptions_router
 from app.api.v1.super_admin import router as super_admin_router
 from app.api.v1.system import router as system_router
@@ -64,6 +65,7 @@ api_router.include_router(
     payment_gateways_router, prefix="/payment-gateways", tags=["payment-gateways"]
 )
 api_router.include_router(reports_router, prefix="/reports", tags=["reports"])
+api_router.include_router(sms_router, prefix="/sms", tags=["sms"])
 api_router.include_router(
     captive_studio_router, prefix="/captive-portal/studio", tags=["captive-portal-studio"]
 )

@@ -40,6 +40,7 @@ from app.services.captive_session import CaptivePortalSessionService, CaptiveSes
 from app.services.customers import CustomerService
 from app.services.radius_provisioning import provision_access
 from app.services.radius_sync import derive_radius_password
+from app.services.sms_events import notify_subscription_activated
 from app.services.subscriptions import SubscriptionService
 from app.services.vouchers import VoucherService
 
@@ -292,6 +293,11 @@ class CaptiveVoucherService:
                     "your access yet. Try again in a moment with the same code and number."
                 ),
                 **common,
+            )
+        if not redeemed.reused:
+            # Best-effort, never raises; off unless the tenant enabled it.
+            await notify_subscription_activated(
+                tenant_id=tenant_id, subscription_id=subscription.id
             )
         return CaptiveVoucherRedeemResult(
             status="active",

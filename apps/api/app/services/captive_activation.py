@@ -41,6 +41,7 @@ from app.repositories.finance import TransactionRepository
 from app.services.audit import write_audit_log
 from app.services.radius_provisioning import describe_transport, provision_access
 from app.services.radius_sync import derive_radius_password
+from app.services.sms_events import notify_payment_activated
 from app.services.subscriptions import SubscriptionService
 
 logger = structlog.get_logger("services.captive_activation")
@@ -67,6 +68,9 @@ class CaptivePortalActivationService:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
         self.transaction_repo = TransactionRepository(db)
+        # True only when THIS call moved access to ACTIVE — never for the
+        # idempotent already-active return — so a retry cannot re-notify.
+        self.newly_activated = False
 
     async def activate(self, *, transaction_id: UUID) -> ActivationStatus:
         """Activates the subscription and provisions RADIUS for an
@@ -175,6 +179,7 @@ class CaptivePortalActivationService:
                 "transport": transport,
             },
         )
+        self.newly_activated = True
         return ActivationStatus.ACTIVE
 
     async def record_failure(self, *, transaction_id: UUID, reason: str) -> ActivationStatus:
@@ -243,10 +248,16 @@ async def run_activation(*, transaction_id: UUID) -> ActivationStatus:
         try:
             result = await service.activate(transaction_id=transaction_id)
             await db.commit()
-            return result
         except ActivationFailedError as exc:
             await db.rollback()
             reason = exc.reason
+        else:
+            if service.newly_activated:
+                # After the commit, in its own session, and it never raises:
+                # an SMS problem can't affect access. A no-op unless the
+                # tenant turned this event on (off by default).
+                await notify_payment_activated(transaction_id=transaction_id)
+            return result
 
     async with AsyncSessionLocal() as db:
         await CaptivePortalActivationService(db).record_failure(
