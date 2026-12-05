@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { Banknote, HandCoins, Menu, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Receipt, Router, Search, Settings, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@infinity-radius/ui";
-import { PublicLogo } from "@/components/public/public-logo";
 import { LanguageSwitch, ThemeToggle } from "@/components/preferences/preference-controls";
 import { usePreferences } from "@/components/providers/preferences-provider";
 import { useCurrentUser } from "@/lib/hooks/use-current-user";
@@ -122,7 +121,7 @@ function SidebarNav({
 export function WorkspaceShell({ variant, children }: { variant: Variant; children: ReactNode }) {
   const config = CONFIG[variant];
   const t = useTranslations("topbar");
-  const { sidebar, setSidebar, navTone } = usePreferences();
+  const { sidebar, setSidebar } = usePreferences();
   const { state, data } = useCurrentUser();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -146,10 +145,27 @@ export function WorkspaceShell({ variant, children }: { variant: Variant; childr
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
+  // The workspace is branded with the ISP / reseller's own business name,
+  // never the platform's; Super Admin sees its role instead.
+  const brandName = variant === "admin" ? t("roles.SUPER_ADMIN") : (me?.tenant_name ?? null);
   const brand = (
-    <div className={cn("flex h-16 shrink-0 items-center gap-2 px-4", compact && "lg:justify-center lg:px-0")}>
-      <Link href={config.home} className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        <PublicLogo variant={compact ? "mark" : "full"} tone={navTone === "dark" ? "light" : "default"} priority className={compact ? "h-8 lg:h-8" : "h-9"} />
+    <div className={cn("flex h-16 min-w-0 shrink-0 items-center px-4", compact && "lg:justify-center lg:px-0")}>
+      <Link
+        href={config.home}
+        title={brandName ?? undefined}
+        className="flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <span
+          aria-hidden="true"
+          className="bg-primary text-on-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold"
+        >
+          {brandName ? initials(brandName) : ""}
+        </span>
+        {brandName ? (
+          <span className={cn("text-on-surface truncate text-base font-semibold", compact && "lg:sr-only")}>{brandName}</span>
+        ) : (
+          <span aria-hidden="true" className={cn("bg-surface-container-high h-4 w-32 animate-pulse rounded", compact && "lg:hidden")} />
+        )}
       </Link>
     </div>
   );
@@ -179,11 +195,6 @@ export function WorkspaceShell({ variant, children }: { variant: Variant; childr
             <X size={18} aria-hidden="true" />
           </button>
         </div>
-        {!compact && (me?.tenant_name || variant === "admin") && (
-          <p className="text-on-surface-variant -mt-2 truncate px-4 pb-2 text-xs">
-            {variant === "admin" ? t("roles.SUPER_ADMIN") : me?.tenant_name}
-          </p>
-        )}
         <SidebarNav
           sections={config.nav}
           roles={roles}
@@ -292,6 +303,12 @@ export function WorkspaceShell({ variant, children }: { variant: Variant; childr
       />
     </div>
   );
+}
+
+function initials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const letters = words.length > 1 ? words[0]![0]! + words[1]![0]! : (words[0] ?? "").slice(0, 2);
+  return letters.toUpperCase();
 }
 
 function MoreLink({ item }: { item: NavItem }) {

@@ -76,6 +76,10 @@ describe("WorkspaceShell", { timeout: 60_000 }, () => {
     expect(within(nav).getByRole("link", { name: "Dashibodi" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Utoaji wa Fedha" })).toBeInTheDocument();
     expect(screen.getByText("Mmiliki")).toBeInTheDocument(); // role, localized
+    // White-label: the sidebar carries the ISP's own name, not the platform logo.
+    expect(screen.getByRole("link", { name: "ABC Internet Ltd" })).toHaveAttribute("href", "/dashboard");
+    expect(screen.getByText("AI")).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: /Infinity Billing/i })).not.toBeInTheDocument();
   });
 
   it("hides modules the role cannot use", async () => {
@@ -171,6 +175,8 @@ describe("WorkspaceShell", { timeout: 60_000 }, () => {
     const user = userEvent.setup();
     renderWithProviders(<WorkspaceShell variant="admin">page</WorkspaceShell>);
     await screen.findAllByText("Platform Admin");
+    expect(screen.getByRole("link", { name: "Platform Admin" })).toHaveAttribute("href", "/super-admin");
+    expect(screen.queryByRole("img", { name: /Infinity Billing/i })).not.toBeInTheDocument();
 
     expect(screen.queryByRole("button", { name: "Notifications" })).not.toBeInTheDocument();
     await user.keyboard("{Control>}k{/Control}");
