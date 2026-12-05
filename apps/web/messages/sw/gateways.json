@@ -32,13 +32,14 @@
   },
   "add": {
     "title": "Soko la Payment Gateway",
-    "unavailable": "Kuunganisha njia yako ya malipo bado hakupatikani kwenye jukwaa hili.",
+    "unavailable": "Jukwaa bado halijawasha uhifadhi salama wa taarifa za siri, kwa hiyo hakuna mtoa huduma anayeweza kuunganishwa kwa sasa. Infinity Billing Gateway inaendelea kupokea malipo kama kawaida. Wasiliana na huduma kwa wateja ya Infinity Billing ili kuiwasha.",
     "available": "Inapatikana",
     "comingSoon": "Inakuja hivi karibuni",
     "connect": "Unganisha",
     "comingSoonNote": "Watoa huduma walio na alama “Inakuja hivi karibuni” bado hawajaunganishwa na hawawezi kuchaguliwa sasa.",
     "description": "Watoa huduma unaoweza kuunganisha kwa akaunti yako ya mfanyabiashara.",
-    "loadError": "Imeshindikana kupakia watoa huduma"
+    "loadError": "Imeshindikana kupakia watoa huduma",
+    "unavailableTitle": "Kuunganisha gateway yako mwenyewe kumezimwa"
   },
   "notices": {
     "saved": "Taarifa zimehifadhiwa kwa usalama. Tumia “Jaribu muunganisho” kuzithibitisha kabla ya kupokea malipo.",

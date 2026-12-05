@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Building2, CreditCard, Info, Plug, Store } from "lucide-react";
+import { Building2, CreditCard, Plug, Store, TriangleAlert } from "lucide-react";
 import { ConfirmationDialog, ErrorState, LoadingSkeleton, PageHeader } from "@infinity-radius/ui";
 import { ApiClientError, apiMutate } from "@/lib/api-client";
 import { useAccessToken } from "@/lib/hooks/use-access-token";
@@ -51,6 +51,15 @@ export default function PaymentGatewaysPage() {
   const [notice, setNotice] = useState<Notice>(null);
   const [removing, setRemoving] = useState<TenantGateway | null>(null);
   const [promptDismissed, setPromptDismissed] = useState(false);
+  // Brief ring on the target after "Connect a gateway" (or a click on a
+  // provider while connecting is off), so the button always visibly does
+  // something even when the marketplace is already on screen.
+  const [highlight, setHighlight] = useState<"cards" | "unavailable" | null>(null);
+  useEffect(() => {
+    if (!highlight) return;
+    const timer = setTimeout(() => setHighlight(null), 1800);
+    return () => clearTimeout(timer);
+  }, [highlight]);
   // Keep showing the last loaded overview while a refetch runs, so saving
   // or testing a gateway never blanks the page (or unmounts an open wizard).
   const [lastOverview, setLastOverview] = useState<PaymentGatewaysOverview | null>(null);
@@ -163,8 +172,21 @@ export default function PaymentGatewaysPage() {
         return g ? { key: g.provider, name: g.provider_name, monogram: "" } : null;
       })()
     : null;
-  const scrollToCatalog = () =>
+  const showUnavailable = () => {
+    document.getElementById("gateway-unavailable")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setHighlight("unavailable");
+  };
+  const goToConnect = () => {
+    if (!data.credential_storage_available) {
+      showUnavailable();
+      return;
+    }
     document.getElementById("gateway-catalog")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setHighlight("cards");
+    document
+      .querySelector<HTMLButtonElement>('#gateway-catalog li[data-mode="connect"] > button')
+      ?.focus({ preventScroll: true });
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -246,7 +268,7 @@ export default function PaymentGatewaysPage() {
                 <button
                   type="button"
                   className="bg-primary text-on-primary inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold"
-                  onClick={scrollToCatalog}
+                  onClick={goToConnect}
                 >
                   <Plug size={14} aria-hidden="true" /> {t("mine.connect")}
                 </button>
@@ -276,10 +298,19 @@ export default function PaymentGatewaysPage() {
           <p className="text-on-surface-variant text-sm">{t("add.description")}</p>
         </div>
         {!data.credential_storage_available && (
-          <p className="text-on-surface-variant flex items-start gap-2 text-sm">
-            <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-            {t("add.unavailable")}
-          </p>
+          <div
+            id="gateway-unavailable"
+            role="status"
+            className={`border-warning/40 bg-warning/10 text-on-surface flex scroll-mt-24 items-start gap-3 rounded-xl border px-4 py-3 text-sm transition-shadow ${
+              highlight === "unavailable" ? "ring-warning ring-2 ring-offset-2" : ""
+            }`}
+          >
+            <TriangleAlert size={18} className="text-warning mt-0.5 shrink-0" aria-hidden="true" />
+            <div>
+              <p className="font-semibold">{t("add.unavailableTitle")}</p>
+              <p className="text-on-surface-variant mt-0.5">{t("add.unavailable")}</p>
+            </div>
+          </div>
         )}
         {providers.state === "error" ? (
           <ErrorState title={t("add.loadError")} onRetry={providers.refetch} />
@@ -292,6 +323,8 @@ export default function PaymentGatewaysPage() {
             canManage={canManage}
             storageAvailable={data.credential_storage_available}
             onConnect={(provider) => setConnecting(provider)}
+            onUnavailable={showUnavailable}
+            highlight={highlight === "cards"}
             onManage={(provider) => {
               setNotice(null);
               setManaging(provider.key);

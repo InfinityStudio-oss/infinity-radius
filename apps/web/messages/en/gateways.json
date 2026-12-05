@@ -32,13 +32,14 @@
   },
   "add": {
     "title": "Payment gateway marketplace",
-    "unavailable": "Connecting your own gateway isn't available on this platform yet.",
+    "unavailable": "The platform hasn't enabled secure credential storage yet, so no provider can be connected right now. Infinity Billing Gateway keeps taking payments as normal. Contact Infinity Billing support to turn it on.",
     "available": "Available",
     "comingSoon": "Coming soon",
     "connect": "Connect",
     "comingSoonNote": "Providers marked “Coming soon” are planned integrations and can't be connected yet.",
     "description": "Providers you can connect with your own merchant account.",
-    "loadError": "Unable to load providers"
+    "loadError": "Unable to load providers",
+    "unavailableTitle": "Connecting your own gateway is switched off"
   },
   "notices": {
     "saved": "Credentials saved securely. Use “Test connection” to verify them before taking payments.",

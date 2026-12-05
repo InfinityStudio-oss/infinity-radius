@@ -71,14 +71,20 @@ interface ProviderCatalogProps {
   storageAvailable: boolean;
   onConnect: (provider: ProviderDef) => void;
   onManage: (provider: ProviderDef) => void;
+  /** A manager clicked a connectable provider while connecting is switched
+   * off platform-wide: the page explains why instead of doing nothing. */
+  onUnavailable: () => void;
+  /** Briefly ring the connectable cards (after "Connect a gateway"). */
+  highlight?: boolean;
 }
 
-type CardMode = "connect" | "manage" | "view" | "coming_soon" | "locked";
+type CardMode = "connect" | "manage" | "view" | "coming_soon" | "unavailable" | "locked";
 
 function cardMode(provider: ProviderDef, connected: boolean, canManage: boolean, storageAvailable: boolean): CardMode {
   if (connected) return canManage ? "manage" : "view";
   if (!isConnectable(provider)) return "coming_soon";
-  return canManage && storageAvailable ? "connect" : "locked";
+  if (!canManage) return "locked";
+  return storageAvailable ? "connect" : "unavailable";
 }
 
 /**
@@ -89,7 +95,16 @@ function cardMode(provider: ProviderDef, connected: boolean, canManage: boolean,
  * connected provider opens Manage, and Coming soon opens nothing. All
  * detail (description, webhooks, docs, website) lives in the drawer.
  */
-export function ProviderCatalog({ providers, gateways, canManage, storageAvailable, onConnect, onManage }: ProviderCatalogProps) {
+export function ProviderCatalog({
+  providers,
+  gateways,
+  canManage,
+  storageAvailable,
+  onConnect,
+  onManage,
+  onUnavailable,
+  highlight = false,
+}: ProviderCatalogProps) {
   const t = useTranslations("gateways.catalog");
   const tc = useTranslations("gateways.card.capabilities");
   const text = useProviderText();
@@ -152,6 +167,9 @@ export function ProviderCatalog({ providers, gateways, canManage, storageAvailab
             const isConnected = connected.has(provider.key);
             const mode = cardMode(provider, isConnected, canManage, storageAvailable);
             const interactive = mode === "connect" || mode === "manage" || mode === "view";
+            // Unavailable stays focusable and clickable (to explain why),
+            // but is announced and styled as disabled.
+            const focusable = interactive || mode === "unavailable";
             const chips = provider.capabilities.slice(0, MAX_CARD_CHIPS);
             const extra = provider.capabilities.length - chips.length;
             const label = {
@@ -159,6 +177,7 @@ export function ProviderCatalog({ providers, gateways, canManage, storageAvailab
               manage: t("cardManage", { name: provider.name }),
               view: t("cardView", { name: provider.name }),
               coming_soon: t("cardComingSoon", { name: provider.name }),
+              unavailable: t("cardLocked", { name: provider.name }),
               locked: t("cardLocked", { name: provider.name }),
             }[mode];
 
@@ -202,14 +221,21 @@ export function ProviderCatalog({ providers, gateways, canManage, storageAvailab
               "group relative flex h-full min-h-[148px] w-full flex-col rounded-2xl border p-4 text-left compact:min-h-[116px] compact:p-3";
             return (
               <li key={provider.key} aria-label={provider.name} data-mode={mode} className="h-full">
-                {interactive ? (
+                {focusable ? (
                   <button
                     type="button"
                     aria-label={label}
-                    onClick={() => (mode === "connect" ? onConnect(provider) : onManage(provider))}
+                    aria-disabled={mode === "unavailable" ? "true" : undefined}
+                    onClick={() =>
+                      mode === "connect" ? onConnect(provider) : mode === "unavailable" ? onUnavailable() : onManage(provider)
+                    }
                     className={cn(
                       base,
-                      "bg-surface-container-low border-outline-variant/60 hover:border-primary/50 hover:bg-surface-container focus-visible:ring-primary cursor-pointer outline-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2",
+                      "focus-visible:ring-primary outline-none transition-[color,background-color,border-color,box-shadow] focus-visible:ring-2 focus-visible:ring-offset-2",
+                      mode === "unavailable"
+                        ? "bg-surface-container-low/60 border-outline-variant/40 cursor-not-allowed opacity-80"
+                        : "bg-surface-container-low border-outline-variant/60 hover:border-primary/50 hover:bg-surface-container cursor-pointer",
+                      highlight && mode === "connect" && "border-primary ring-primary/50 ring-2",
                     )}
                   >
                     {content}

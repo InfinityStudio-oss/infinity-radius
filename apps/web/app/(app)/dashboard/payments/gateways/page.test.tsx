@@ -168,6 +168,45 @@ describe("PaymentGatewaysPage", () => {
   beforeEach(() => {
     fetchMock.mockReset();
     mutateMock.mockReset();
+    // jsdom has no layout, so no scrollIntoView.
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  it("Connect a gateway scrolls to the marketplace, highlights connectable cards and focuses the first", async () => {
+    serve(overview());
+    const user = userEvent.setup();
+    renderWithProviders(<PaymentGatewaysPage />);
+    const list = await screen.findByRole("list", { name: "Payment providers" });
+
+    await user.click(screen.getByRole("button", { name: /connect a gateway/i }));
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+    const selcom = within(list).getByRole("button", { name: "Connect Selcom payment gateway" });
+    expect(selcom).toHaveFocus();
+    expect(selcom.className).toContain("ring-2");
+    // Coming soon is never highlighted.
+    expect(within(list).getByRole("group", { name: /AzamPay/ }).className).not.toContain("ring-2");
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("dialog", { name: "Connect Selcom" })).toBeInTheDocument();
+  });
+
+  it("explains, instead of doing nothing, when connecting is switched off on the platform", async () => {
+    serve(overview({ credential_storage_available: false }));
+    const user = userEvent.setup();
+    renderWithProviders(<PaymentGatewaysPage />);
+    const list = await screen.findByRole("list", { name: "Payment providers" });
+    const banner = screen.getByText("Connecting your own gateway is switched off").closest("[role=status]") as HTMLElement;
+    expect(banner).toHaveTextContent(/Infinity Billing Gateway keeps taking payments/);
+    expect(banner.className).not.toContain("ring-2");
+
+    await user.click(screen.getByRole("button", { name: /connect a gateway/i }));
+    expect(banner.className).toContain("ring-2");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    const card = within(list).getByRole("button", { name: /ClickPesa payment gateway, not available/ });
+    expect(card).toHaveAttribute("aria-disabled", "true");
+    await user.click(card);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(banner.className).toContain("ring-2");
   });
 
   it("states the payment mode and offers both paths when nothing is connected", async () => {
