@@ -35,6 +35,18 @@ class HotspotActiveSession(BaseModel):
     bytes_out: int | None = None
 
 
+class PppActiveSession(BaseModel):
+    """One row of RouterOS /ppp/active. RouterOS keeps traffic counters on
+    the dynamic PPPoE interface, not here, so none are reported."""
+
+    session_id: str
+    user: str
+    service: str | None = None
+    address: str | None = None
+    caller_id: str | None = None
+    uptime: str | None = None
+
+
 class DisconnectResult(BaseModel):
     disconnected: bool
     detail: str | None = None

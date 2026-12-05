@@ -54,6 +54,8 @@
     "tpLink": "TP-Link EAP",
     "liveSessions": "Vipindi Hai",
     "captivePortal": "Ukurasa wa WiFi",
-    "sms": "SMS"
+    "sms": "SMS",
+    "pppoeUsers": "Watumiaji wa PPPoE",
+    "smsProviders": "Watoa Huduma wa SMS"
   }
 }

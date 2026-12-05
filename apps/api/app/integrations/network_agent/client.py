@@ -25,6 +25,7 @@ from app.integrations.network_agent.schemas import (
     DisconnectResult,
     HotspotActiveSession,
     InterfaceInfo,
+    PppActiveSession,
     RadiusClientStatus,
     RouterIdentity,
     RouterResource,
@@ -116,6 +117,16 @@ class NetworkAgentClient:
         )
         return DisconnectResult.model_validate(data)
 
+    async def get_active_ppp_sessions(self, *, router_id: UUID) -> list[PppActiveSession]:
+        data = await self._request("GET", f"/routers/{router_id}/ppp/active")
+        return [PppActiveSession.model_validate(item) for item in data]
+
+    async def disconnect_ppp_user(self, *, router_id: UUID, username: str) -> DisconnectResult:
+        data = await self._request(
+            "POST", f"/routers/{router_id}/ppp/disconnect", json_body={"username": username}
+        )
+        return DisconnectResult.model_validate(data)
+
     async def get_interfaces(self, *, router_id: UUID) -> list[InterfaceInfo]:
         data = await self._request("GET", f"/routers/{router_id}/interfaces")
         return [InterfaceInfo.model_validate(item) for item in data]
@@ -172,6 +183,28 @@ class NetworkAgentClient:
                 "username": username,
                 "package_id": str(package_id),
                 "password": password,
+            },
+        )
+
+    async def provision_pppoe_user(
+        self,
+        *,
+        username: str,
+        package_id: UUID,
+        password: str,
+        nas_source_ip: str,
+        expires_epoch: int | None,
+    ) -> None:
+        """Never logged on either side; see the agent's /radius/pppoe-user."""
+        await self._request(
+            "POST",
+            "/radius/pppoe-user",
+            json_body={
+                "username": username,
+                "package_id": str(package_id),
+                "password": password,
+                "nas_source_ip": nas_source_ip,
+                "expires_epoch": expires_epoch,
             },
         )
 

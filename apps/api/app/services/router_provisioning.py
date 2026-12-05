@@ -190,10 +190,17 @@ class RouterProvisioningService:
         )
 
         router_config_script = (
-            f"/radius add service=hotspot address={radius_server_ip} "
+            f"/radius add service=hotspot,ppp address={radius_server_ip} "
             f'secret="{secret}" authentication-port={_RADIUS_AUTH_PORT} '
-            f"accounting-port={_RADIUS_ACCT_PORT}\n"
-            f"/ip/hotspot/profile set [find] use-radius=yes"
+            f"accounting-port={_RADIUS_ACCT_PORT} "
+            # FreeRADIUS knows this NAS by its tunnel IP, and PPPoE accounts
+            # are pinned to it (Packet-Src-IP-Address), so requests must
+            # leave the router from exactly that address.
+            f"src-address={router.wireguard_tunnel_ip}\n"
+            f"/ip/hotspot/profile set [find] use-radius=yes\n"
+            # PPPoE subscribers (if this router runs a PPPoE server)
+            # authenticate and account against the same FreeRADIUS.
+            f"/ppp/aaa set use-radius=yes accounting=yes interim-update=5m"
         )
         nas_client_block = (
             f"client {router.name} {{\n"

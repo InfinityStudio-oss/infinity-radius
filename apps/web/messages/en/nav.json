@@ -54,6 +54,8 @@
     "tpLink": "TP-Link EAPs",
     "liveSessions": "Live Sessions",
     "captivePortal": "Captive Portal",
-    "sms": "SMS"
+    "sms": "SMS",
+    "pppoeUsers": "PPPoE Users",
+    "smsProviders": "SMS Providers"
   }
 }

@@ -26,6 +26,7 @@ from app.schemas.mikrotik import (
     DisconnectResult,
     HotspotActiveSession,
     InterfaceInfo,
+    PppActiveSession,
     RadiusClientStatus,
     RouterIdentity,
     RouterResource,
@@ -146,6 +147,41 @@ def _disconnect_hotspot_user_sync(conn: RouterConnection, session_id: str) -> Di
         pool.disconnect()
 
 
+def _get_active_ppp_sessions_sync(conn: RouterConnection) -> list[PppActiveSession]:
+    pool = _open_connection(conn)
+    try:
+        rows = pool.get_api().get_resource("/ppp/active").get()
+        return [
+            PppActiveSession(
+                session_id=str(row.get(".id", "")),
+                user=str(row.get("name", "")),
+                service=row.get("service"),
+                address=row.get("address"),
+                caller_id=row.get("caller-id"),
+                uptime=row.get("uptime"),
+            )
+            for row in rows
+        ]
+    finally:
+        pool.disconnect()
+
+
+def _disconnect_ppp_user_sync(conn: RouterConnection, username: str) -> DisconnectResult:
+    """Removes every active PPP session of this user (RouterOS
+    /ppp/active remove). Reports honestly when nothing was connected."""
+    pool = _open_connection(conn)
+    try:
+        resource = pool.get_api().get_resource("/ppp/active")
+        rows = resource.get(name=username)
+        for row in rows:
+            resource.remove(id=row[".id"])
+        if not rows:
+            return DisconnectResult(disconnected=False, detail="not_connected")
+        return DisconnectResult(disconnected=True)
+    finally:
+        pool.disconnect()
+
+
 def _get_interfaces_sync(conn: RouterConnection) -> list[InterfaceInfo]:
     pool = _open_connection(conn)
     try:
@@ -211,6 +247,14 @@ async def get_active_hotspot_sessions(conn: RouterConnection) -> list[HotspotAct
 
 async def disconnect_hotspot_user(conn: RouterConnection, session_id: str) -> DisconnectResult:
     return await _run(_disconnect_hotspot_user_sync, conn, session_id)  # type: ignore[no-any-return]
+
+
+async def get_active_ppp_sessions(conn: RouterConnection) -> list[PppActiveSession]:
+    return await _run(_get_active_ppp_sessions_sync, conn)  # type: ignore[no-any-return]
+
+
+async def disconnect_ppp_user(conn: RouterConnection, username: str) -> DisconnectResult:
+    return await _run(_disconnect_ppp_user_sync, conn, username)  # type: ignore[no-any-return]
 
 
 async def get_interfaces(conn: RouterConnection) -> list[InterfaceInfo]:

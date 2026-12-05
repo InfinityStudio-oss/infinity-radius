@@ -17,6 +17,7 @@ import enLists from "@/messages/en/lists.json";
 import enNav from "@/messages/en/nav.json";
 import enNetwork from "@/messages/en/network.json";
 import enPayments from "@/messages/en/payments.json";
+import enPppoe from "@/messages/en/pppoe.json";
 import enReports from "@/messages/en/reports.json";
 import enSettings from "@/messages/en/settings.json";
 import enSms from "@/messages/en/sms.json";
@@ -33,6 +34,7 @@ import swLists from "@/messages/sw/lists.json";
 import swNav from "@/messages/sw/nav.json";
 import swNetwork from "@/messages/sw/network.json";
 import swPayments from "@/messages/sw/payments.json";
+import swPppoe from "@/messages/sw/pppoe.json";
 import swReports from "@/messages/sw/reports.json";
 import swSettings from "@/messages/sw/settings.json";
 import swSms from "@/messages/sw/sms.json";
@@ -55,6 +57,7 @@ export const CATALOGUE: Record<Locale, Messages> = {
     nav: enNav,
     network: enNetwork,
     payments: enPayments,
+    pppoe: enPppoe,
     reports: enReports,
     settings: enSettings,
     sms: enSms,
@@ -73,6 +76,7 @@ export const CATALOGUE: Record<Locale, Messages> = {
     nav: swNav,
     network: swNetwork,
     payments: swPayments,
+    pppoe: swPppoe,
     reports: swReports,
     settings: swSettings,
     sms: swSms,

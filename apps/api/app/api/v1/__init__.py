@@ -25,11 +25,16 @@ from app.api.v1.payment_gateways import router as payment_gateways_router
 from app.api.v1.payment_gateways import webhook_router as gateway_webhook_router
 from app.api.v1.payments import router as payments_router
 from app.api.v1.payouts import router as payouts_router
+from app.api.v1.pppoe import internal_router as pppoe_internal_router
+from app.api.v1.pppoe import router as pppoe_router
 from app.api.v1.public import router as public_router
 from app.api.v1.reports import router as reports_router
 from app.api.v1.routers_module import router as network_routers_router
 from app.api.v1.sessions import router as sessions_router
 from app.api.v1.sms import router as sms_router
+from app.api.v1.sms_gateways import admin_router as sms_admin_router
+from app.api.v1.sms_gateways import router as sms_gateways_router
+from app.api.v1.sms_gateways import webhook_router as sms_webhook_router
 from app.api.v1.subscriptions import router as subscriptions_router
 from app.api.v1.super_admin import router as super_admin_router
 from app.api.v1.system import router as system_router
@@ -56,6 +61,7 @@ api_router.include_router(
 api_router.include_router(packages_router, prefix="/packages", tags=["packages"])
 api_router.include_router(subscriptions_router, prefix="/subscriptions", tags=["subscriptions"])
 api_router.include_router(sessions_router, prefix="/sessions", tags=["sessions"])
+api_router.include_router(pppoe_router, prefix="/pppoe", tags=["pppoe"])
 api_router.include_router(vouchers_router, prefix="/vouchers", tags=["vouchers"])
 api_router.include_router(payments_router, prefix="/payments", tags=["payments"])
 api_router.include_router(collections_router, prefix="/collections", tags=["collections"])
@@ -65,7 +71,10 @@ api_router.include_router(
     payment_gateways_router, prefix="/payment-gateways", tags=["payment-gateways"]
 )
 api_router.include_router(reports_router, prefix="/reports", tags=["reports"])
+api_router.include_router(sms_gateways_router, prefix="/sms/gateways", tags=["sms"])
 api_router.include_router(sms_router, prefix="/sms", tags=["sms"])
+api_router.include_router(sms_webhook_router, prefix="/webhooks/sms", tags=["webhooks"])
+api_router.include_router(sms_admin_router, prefix="/super-admin/sms", tags=["super-admin"])
 api_router.include_router(
     captive_studio_router, prefix="/captive-portal/studio", tags=["captive-portal-studio"]
 )
@@ -105,6 +114,7 @@ api_router.include_router(
 api_router.include_router(
     internal_diagnostics_router, prefix="/internal", tags=["internal"]
 )
+api_router.include_router(pppoe_internal_router, prefix="/internal", tags=["internal"])
 
 # --- Earlier-phase surfaces, kept for the dashboard shell's existing calls --
 # (generic not_configured placeholders for resources not yet listed above;

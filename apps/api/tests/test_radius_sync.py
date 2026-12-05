@@ -169,3 +169,50 @@ def test_derive_radius_password_is_deterministic() -> None:
 
 def test_derive_radius_password_differs_per_subscription() -> None:
     assert derive_radius_password(uuid4()) != derive_radius_password(uuid4())
+
+
+async def test_pppoe_provision_pins_nas_and_ppp_and_replaces_all_check_rows(
+    radius_conn: psycopg.Connection,
+) -> None:
+    from app.services.radius_sync import provision_pppoe_radius_access
+
+    username = f"pppoe.{uuid4().hex[:8]}"
+    package_id = uuid4()
+    try:
+        # A stale row from an earlier state must not survive.
+        with radius_conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO radcheck (username, attribute, op, value) "
+                "VALUES (%s, 'Auth-Type', ':=', 'Accept')",
+                (username,),
+            )
+        for password in ("first-pass-1", "second-pass-2"):
+            await provision_pppoe_radius_access(
+                username=username,
+                package_id=package_id,
+                password=password,
+                nas_source_ip="10.77.0.9",
+                expires_epoch=1767225600,
+            )
+        with radius_conn.cursor() as cur:
+            cur.execute(
+                "SELECT attribute, op, value FROM radcheck WHERE username = %s ORDER BY attribute",
+                (username,),
+            )
+            rows = cur.fetchall()
+            cur.execute("SELECT groupname FROM radusergroup WHERE username = %s", (username,))
+            groups = cur.fetchall()
+        assert rows == [
+            ("Cleartext-Password", ":=", "second-pass-2"),
+            ("Expiration", ":=", "1767225600"),
+            ("Framed-Protocol", "==", "PPP"),
+            ("Packet-Src-IP-Address", "==", "10.77.0.9"),
+        ]
+        assert groups == [(f"pkg_{package_id}",)]
+
+        await revoke_customer_radius_access(customer_phone=username)
+        with radius_conn.cursor() as cur:
+            cur.execute("SELECT count(*) FROM radcheck WHERE username = %s", (username,))
+            assert cur.fetchone() == (0,)
+    finally:
+        _cleanup(radius_conn, username=username, groupname=f"pkg_{package_id}")

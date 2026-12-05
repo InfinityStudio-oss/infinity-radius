@@ -146,6 +146,51 @@ async def provision_customer_radius_access(
         await session.commit()
 
 
+async def provision_pppoe_radius_access(
+    *,
+    username: str,
+    package_id: UUID,
+    password: str,
+    nas_source_ip: str,
+    expires_epoch: int | None,
+) -> None:
+    """Direct-database twin of the agent's /radius/pppoe-user (local
+    development and tests): replaces every check row so the account works
+    only with this password, only from its router's source address, only
+    as PPP, and not after Expiration."""
+    rows = [
+        ("Cleartext-Password", ":=", password),
+        ("Packet-Src-IP-Address", "==", nas_source_ip),
+        ("Framed-Protocol", "==", "PPP"),
+    ]
+    if expires_epoch is not None:
+        rows.append(("Expiration", ":=", str(expires_epoch)))
+    session_factory = _radius_sessionmaker()
+    async with session_factory() as session:
+        await session.execute(
+            text("DELETE FROM radcheck WHERE username = :username"), {"username": username}
+        )
+        for attribute, op, value in rows:
+            await session.execute(
+                text(
+                    "INSERT INTO radcheck (username, attribute, op, value) "
+                    "VALUES (:username, :attribute, :op, :value)"
+                ),
+                {"username": username, "attribute": attribute, "op": op, "value": value},
+            )
+        await session.execute(
+            text("DELETE FROM radusergroup WHERE username = :username"), {"username": username}
+        )
+        await session.execute(
+            text(
+                "INSERT INTO radusergroup (username, groupname, priority) "
+                "VALUES (:username, :groupname, 1)"
+            ),
+            {"username": username, "groupname": radius_group_name(package_id)},
+        )
+        await session.commit()
+
+
 async def revoke_customer_radius_access(*, customer_phone: str) -> None:
     """Removes a customer's RADIUS credentials (subscription
     expired/cancelled) so a stale phone/password pair can't keep

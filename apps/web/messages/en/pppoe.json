@@ -1,0 +1,123 @@
+{
+  "title": "PPPoE Users",
+  "description": "Home and business subscribers who connect with a PPPoE username and password through your MikroTik.",
+  "loadError": "Could not load PPPoE users",
+  "genericError": "Something went wrong. Please try again.",
+  "create": "New PPPoE user",
+  "export": "Export CSV",
+  "exportFailed": "Could not export. Please try again.",
+  "search": "Search username, name or phone",
+  "all": "All",
+  "status": {
+    "ACTIVE": "Active",
+    "PENDING": "Pending",
+    "SUSPENDED": "Suspended",
+    "EXPIRED": "Expired",
+    "DISABLED": "Disabled"
+  },
+  "sync": {
+    "pending": "RADIUS: pending",
+    "synced": "RADIUS: synced",
+    "failed": "RADIUS: sync failed",
+    "setup_required": "RADIUS: setup required"
+  },
+  "columns": {
+    "username": "Username",
+    "customer": "Customer",
+    "package": "Package",
+    "router": "Router",
+    "status": "Status",
+    "expires": "Service ends",
+    "actions": "Actions"
+  },
+  "actionsFor": "Actions for {username}",
+  "noExpiry": "No end date",
+  "online": "Online now",
+  "offline": "Not connected",
+  "emptyTitle": "No PPPoE Users Yet",
+  "emptyBody": "Create a PPPoE user for a customer, choose their package and router, and give them the username and password.",
+  "unreachable": "{count, plural, one {# router} other {# routers}} could not be reached, so their live status is not shown.",
+  "setup": {
+    "title": "Setup required",
+    "body": "Neither the Network Agent nor a RADIUS database is configured on this deployment. You can create accounts, but they stay Pending and cannot connect until RADIUS is set up and they are re-synced.",
+    "noAgent": "RADIUS is reachable, but the Network Agent is not: live sessions and disconnect are unavailable."
+  },
+  "actions": {
+    "suspend": "Suspend",
+    "reactivate": "Reactivate",
+    "renew": "Renew one period",
+    "disable": "Disable",
+    "resync": "Retry RADIUS sync",
+    "disconnect": "Disconnect session",
+    "reset-password": "Reset password"
+  },
+  "done": {
+    "suspend": "{username} suspended. They cannot log in again.",
+    "reactivate": "{username} is active again.",
+    "renew": "{username} renewed.",
+    "disable": "{username} disabled.",
+    "resync": "{username} synced to RADIUS."
+  },
+  "syncProblem": "Saved, but RADIUS was not updated ({state}). The change takes effect once RADIUS is reachable and the account is re-synced.",
+  "disconnected": "{username}'s session was disconnected.",
+  "notConnected": "No active session found for this user.",
+  "created": "{username} created and synced to RADIUS.",
+  "createdNotSynced": "Account created but not active yet ({state}).",
+  "confirm": {
+    "suspend": {
+      "title": "Suspend {username}?",
+      "body": "They are removed from RADIUS and cannot log in again until reactivated. An existing session stays up until it is disconnected."
+    },
+    "reactivate": {
+      "title": "Reactivate {username}?",
+      "body": "Their RADIUS access is restored with the same password."
+    },
+    "renew": {
+      "title": "Renew {username}?",
+      "body": "The service end moves forward by one period of their package."
+    },
+    "disable": {
+      "title": "Disable {username}?",
+      "body": "They are removed from RADIUS. Disabled accounts cannot be renewed."
+    },
+    "resync": {
+      "title": "Retry RADIUS sync for {username}?",
+      "body": "Writes this account's current state to RADIUS again."
+    },
+    "disconnect": {
+      "title": "Disconnect {username}?",
+      "body": "Their current session on the router is ended now. They can reconnect if their account is still active."
+    },
+    "reset-password": {
+      "title": "Reset the password for {username}?",
+      "body": "A new password is generated and shown once. The old password stops working."
+    }
+  },
+  "reveal": {
+    "title": "PPPoE login details",
+    "once": "This password is shown only now. Copy it and give it to the customer in person. It is never sent by SMS and cannot be viewed again.",
+    "username": "Username",
+    "password": "Password",
+    "copy": "Copy password",
+    "copied": "Copied",
+    "done": "Done",
+    "close": "Close"
+  },
+  "form": {
+    "title": "New PPPoE user",
+    "customer": "Customer",
+    "customerSearch": "Search customers…",
+    "choose": "Choose…",
+    "username": "Username",
+    "usernameHint": "3–32 lowercase letters, numbers, dots, dashes or underscores, starting with a letter. Must be unique.",
+    "package": "Package",
+    "router": "Router",
+    "password": "Password (optional)",
+    "passwordHint": "Leave empty to generate a strong one. 8–64 characters, no spaces.",
+    "sendSms": "Send the customer an SMS that their account is ready",
+    "sendSmsHint": "Includes the username and package, never the password. Uses your SMS provider.",
+    "submit": "Create",
+    "cancel": "Cancel",
+    "error": "Could not create the user."
+  }
+}

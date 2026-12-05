@@ -60,6 +60,7 @@ pytest_plugins = [
     "tests.onboarding_helpers",
     "tests.payout_helpers",
     "tests.infinitypay_helpers",
+    "tests.sms_helpers",
 ]
 
 

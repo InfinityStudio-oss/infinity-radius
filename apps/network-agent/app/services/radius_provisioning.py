@@ -135,6 +135,55 @@ def provision_user(*, username: str, package_id: str, password: str) -> None:
     logger.info("radius.user_provisioned", group=name)
 
 
+def provision_pppoe_user(
+    *,
+    username: str,
+    package_id: str,
+    password: str,
+    nas_source_ip: str,
+    expires_epoch: int | None,
+) -> None:
+    """Replaces ALL of one PPPoE subscriber's check rows, so the account:
+
+      * authenticates only with this password (Cleartext-Password),
+      * only when the request comes from its own router's WireGuard
+        address (Packet-Src-IP-Address ==). radcheck has no tenant
+        column, so this is what stops one tenant's NAS from
+        authenticating another tenant's subscriber,
+      * only as PPP (Framed-Protocol == PPP), never as a hotspot login,
+      * and not after its expiry (Expiration, enforced by the expiration
+        module in sites-available/default) even if the backend's own
+        expiry sweep has not run yet.
+    """
+    name = group_name(package_id)
+    rows = [
+        ("Cleartext-Password", ":=", password),
+        ("Packet-Src-IP-Address", "==", nas_source_ip),
+        ("Framed-Protocol", "==", "PPP"),
+    ]
+    if expires_epoch is not None:
+        rows.append(("Expiration", ":=", str(expires_epoch)))
+    try:
+        with _connect() as conn, conn.cursor() as cur:
+            cur.execute("DELETE FROM radcheck WHERE username = %s", (username,))
+            for attribute, op, value in rows:
+                cur.execute(
+                    "INSERT INTO radcheck (username, attribute, op, value) "
+                    "VALUES (%s, %s, %s, %s)",
+                    (username, attribute, op, value),
+                )
+            cur.execute("DELETE FROM radusergroup WHERE username = %s", (username,))
+            cur.execute(
+                "INSERT INTO radusergroup (username, groupname, priority) VALUES (%s, %s, 1)",
+                (username, name),
+            )
+            conn.commit()
+    except psycopg.Error as exc:
+        raise RadiusProvisioningError(f"Failed to provision PPPoE user: {exc}") from exc
+    # Never the password.
+    logger.info("radius.pppoe_user_provisioned", group=name)
+
+
 def revoke_user(*, username: str) -> None:
     """Removes a customer's credentials so a stale username/password pair
     cannot keep authenticating after access should have ended."""

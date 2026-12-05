@@ -187,14 +187,15 @@ class Settings(BaseSettings):
     captive_voucher_limit_per_phone: int = 10
     captive_voucher_limit_per_router: int = 30
 
-    # --- SMS (app/services/sms.py). OFF by default: with this false no
-    # provider is ever contacted, whatever a tenant's preferences say.
+    # --- SMS (app/services/sms.py). Platform kill switch, OFF by default:
+    # with this false no provider is ever contacted, whatever a tenant
+    # has connected or switched on. Tenants send through THEIR OWN
+    # provider accounts (tenant_sms_gateways); credentials are sealed under
+    # PAYMENT_CREDENTIALS_ENCRYPTION_KEY like BYO payment gateways.
     sms_enabled: bool = False
-    # Which registered provider adapter sends platform SMS. Only adapters
-    # built from official documentation are registered — see
-    # app/integrations/sms/registry.py.
+    # Legacy (single platform provider); no longer read. Kept so existing
+    # deployments that set them do not fail validation.
     sms_provider: str | None = None
-    # The sender ID registered on the platform's provider account.
     sms_default_sender_id: str | None = None
     # Per-tenant ceiling on SMS a tenant's staff may send manually per day.
     sms_manual_daily_limit: int = 200

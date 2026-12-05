@@ -1,9 +1,9 @@
 """SMS: safe templates, honest provider status, opt-in events, masked
 delivery log, tenant isolation — and no real SMS is ever sent (the only
-adapter registered in this file is an in-memory fake)."""
+adapter registered in this file is an in-memory fake, connected per tenant
+through the real /sms/gateways flow)."""
 
 import asyncio
-from collections.abc import Iterator
 from typing import Any
 from uuid import UUID
 
@@ -12,8 +12,6 @@ from fastapi.testclient import TestClient
 
 from app.core.config import get_settings
 from app.db.session import AsyncSessionLocal
-from app.integrations.sms.base import SmsSendResult, SmsSendStatus
-from app.integrations.sms.registry import register_adapter, unregister_adapter
 from app.main import app
 from app.services.sms import SmsService
 from app.services.sms_templates import (
@@ -25,33 +23,29 @@ from app.services.sms_templates import (
 )
 from tests.auth_helpers import auth_header
 from tests.db_fixtures import SeededContext
+from tests.sms_helpers import FakeSms
 
 client = TestClient(app)
 
 
-class FakeSms:
-    code = "fakesms"
-    name = "Fake SMS"
-
-    def __init__(self) -> None:
-        self.sent: list[dict[str, str]] = []
-
-    async def send(self, *, to: str, body: str, sender_id: str) -> SmsSendResult:
-        self.sent.append({"to": to, "body": body, "sender_id": sender_id})
-        return SmsSendResult(SmsSendStatus.SENT, provider_reference=f"ref-{len(self.sent)}")
-
-
-@pytest.fixture
-def fake_sms(monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeSms]:
-    fake = FakeSms()
-    register_adapter(fake)
-    monkeypatch.setenv("SMS_ENABLED", "true")
-    monkeypatch.setenv("SMS_PROVIDER", "fakesms")
-    monkeypatch.setenv("SMS_DEFAULT_SENDER_ID", "INFINITY")
-    get_settings.cache_clear()
-    yield fake
-    unregister_adapter("fakesms")
-    get_settings.cache_clear()
+def _ready(headers: dict[str, str], fake: FakeSms, token: str = "tok-123") -> str:
+    """Connects the fake provider for this tenant through the real API and
+    sends the explicit test SMS that activates it. Returns the gateway id."""
+    connected = client.post(
+        "/api/v1/sms/gateways",
+        headers=headers,
+        json={"provider": "fakesms", "sender_id": "INFINITY", "credentials": {"api_token": token}},
+    )
+    assert connected.status_code == 201, connected.text
+    gateway_id = str(connected.json()["data"]["id"])
+    tested = client.post(
+        f"/api/v1/sms/gateways/{gateway_id}/test", headers=headers, json={"phone": "0700000001"}
+    )
+    assert tested.status_code == 200, tested.text
+    assert tested.json()["data"]["gateway"]["status"] == "active"
+    fake.sent.clear()
+    fake.tokens.clear()
+    return gateway_id
 
 
 def _admin(ctx: SeededContext, name: str = "Mwanga WiFi") -> tuple[UUID, dict[str, str]]:
@@ -131,21 +125,12 @@ def test_segment_counting() -> None:
 # --- provider status & secrets -------------------------------------------------
 
 
-def test_swalasms_without_documented_adapter_is_coming_soon(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setenv("SMS_ENABLED", "true")
-    monkeypatch.setenv("SMS_PROVIDER", "swalasms")
-    monkeypatch.setenv("SMS_DEFAULT_SENDER_ID", "INFINITY")
-    get_settings.cache_clear()
-    try:
-        with SeededContext() as ctx:
-            _, headers = _admin(ctx)
-            provider = client.get("/api/v1/sms", headers=headers).json()["data"]["provider"]
-            assert provider["state"] == "coming_soon"
-            assert provider["provider_name"] == "SwalaSMS"
-    finally:
-        get_settings.cache_clear()
+def test_without_a_connected_gateway_nothing_is_ready(fake_sms: FakeSms) -> None:
+    with SeededContext() as ctx:
+        _, headers = _admin(ctx)
+        provider = client.get("/api/v1/sms", headers=headers).json()["data"]["provider"]
+        assert provider["state"] == "not_configured"
+        assert provider["provider_code"] is None
 
 
 def test_sms_is_disabled_by_default_and_events_start_off() -> None:
@@ -157,14 +142,17 @@ def test_sms_is_disabled_by_default_and_events_start_off() -> None:
         assert all(event["enabled"] is False for event in data["events"])
 
 
-def test_overview_never_contains_provider_secrets(
-    fake_sms: FakeSms, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_overview_never_contains_provider_secrets(fake_sms: FakeSms) -> None:
     secret = "sk_live_should_never_leak_123"
-    monkeypatch.setenv("SMS_API_KEY", secret)
     with SeededContext() as ctx:
         _, headers = _admin(ctx)
-        for path in ("/api/v1/sms", "/api/v1/sms/templates", "/api/v1/sms/messages"):
+        _ready(headers, fake_sms, token=secret)
+        for path in (
+            "/api/v1/sms",
+            "/api/v1/sms/templates",
+            "/api/v1/sms/messages",
+            "/api/v1/sms/gateways",
+        ):
             assert secret not in client.get(path, headers=headers).text
 
 
@@ -249,6 +237,7 @@ def test_manual_send_is_refused_without_a_provider() -> None:
 def test_manual_send_goes_through_the_adapter_and_logs_masked(fake_sms: FakeSms) -> None:
     with SeededContext() as ctx:
         _, headers = _admin(ctx)
+        _ready(headers, fake_sms)
         _enable(headers)
         response = client.post(
             "/api/v1/sms/send",
@@ -270,7 +259,7 @@ def test_manual_send_goes_through_the_adapter_and_logs_masked(fake_sms: FakeSms)
         log = client.get("/api/v1/sms/messages", headers=headers)
         text = log.text
         assert "255712345678" not in text and "Matengenezo" not in text
-        rows = log.json()["data"]
+        rows = [r for r in log.json()["data"] if r["event"] != "test_message"]
         assert {r["recipient_masked"] for r in rows} == {"25571****678", "25565****111"}
         assert all(r["status"] == "sent" and r["provider"] == "fakesms" for r in rows)
 
@@ -280,6 +269,7 @@ def test_manual_send_daily_limit(fake_sms: FakeSms, monkeypatch: pytest.MonkeyPa
     get_settings.cache_clear()
     with SeededContext() as ctx:
         _, headers = _admin(ctx)
+        _ready(headers, fake_sms)
         _enable(headers)
         body: dict[str, Any] = {
             "event": "support_update",
@@ -324,6 +314,7 @@ def _notify(tenant_id: UUID, event: str) -> Any:
 def test_automatic_events_send_only_when_switched_on(fake_sms: FakeSms) -> None:
     with SeededContext() as ctx:
         tenant_id, headers = _admin(ctx)
+        _ready(headers, fake_sms)
         # SMS on, but this event off -> nothing sent, nothing logged.
         _enable(headers, payment_successful=False)
         assert _notify(tenant_id, "payment_successful") is None
@@ -336,25 +327,21 @@ def test_automatic_events_send_only_when_switched_on(fake_sms: FakeSms) -> None:
         assert fake_sms.sent[0]["body"].startswith("Malipo yako ya TZS 1,000 yamefanikiwa.")
 
 
-def test_event_without_provider_is_logged_as_not_sent(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SMS_ENABLED", "true")
-    monkeypatch.setenv("SMS_PROVIDER", "swalasms")
-    get_settings.cache_clear()
-    try:
-        with SeededContext() as ctx:
-            tenant_id, headers = _admin(ctx)
-            _enable(headers, subscription_activated=True)
-            message = _notify(tenant_id, "subscription_activated")
-            assert message.status == "not_sent"
-            assert message.error_code == "provider_coming_soon"
-    finally:
-        get_settings.cache_clear()
+def test_event_without_a_gateway_is_logged_as_not_sent(fake_sms: FakeSms) -> None:
+    with SeededContext() as ctx:
+        tenant_id, headers = _admin(ctx)
+        _enable(headers, subscription_activated=True)
+        message = _notify(tenant_id, "subscription_activated")
+        assert message.status == "not_sent"
+        assert message.error_code == "gateway_not_configured"
+        assert fake_sms.sent == []
 
 
 def test_sms_data_is_tenant_isolated(fake_sms: FakeSms) -> None:
     with SeededContext() as ctx:
         _, mine = _admin(ctx)
         _, theirs = _admin(ctx, name="Other ISP")
+        _ready(theirs, fake_sms)
         _enable(theirs)
         client.put(
             "/api/v1/sms/templates/network_notice/en",
@@ -376,3 +363,6 @@ def test_sms_data_is_tenant_isolated(fake_sms: FakeSms) -> None:
         assert all(t["is_default"] for t in templates)
         overview = client.get("/api/v1/sms", headers=mine).json()["data"]
         assert overview["settings"]["enabled"] is False
+        # The other tenant's gateway is neither listed nor used for mine.
+        assert client.get("/api/v1/sms/gateways", headers=mine).json()["data"]["gateways"] == []
+        assert overview["provider"]["state"] == "not_configured"

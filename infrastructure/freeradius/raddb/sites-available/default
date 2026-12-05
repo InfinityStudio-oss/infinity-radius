@@ -36,12 +36,29 @@ server default {
         # schema/mikrotik_attributes.md for how a package becomes a group.
         sql
 
+        # PPPoE accounts carry an Expiration check attribute (Unix
+        # seconds); this stock module rejects them once it has passed,
+        # even if the backend's own expiry sweep has not run yet.
+        expiration
+
+        # MikroTik's PPPoE server defaults to MS-CHAPv2/CHAP rather than
+        # PAP. Both modules only act when the request carries their own
+        # attributes, so hotspot PAP logins are unaffected; both work
+        # from the Cleartext-Password stored in radcheck.
+        mschap
+        chap
         pap
     }
 
     authenticate {
         Auth-Type PAP {
             pap
+        }
+        Auth-Type CHAP {
+            chap
+        }
+        Auth-Type MS-CHAP {
+            mschap
         }
     }
 

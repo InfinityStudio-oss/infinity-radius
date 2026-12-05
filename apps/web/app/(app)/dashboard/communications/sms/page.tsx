@@ -23,11 +23,12 @@ import { queryString } from "@/lib/network";
 import { normalizeTzPhone } from "@/lib/captive-portal/plans";
 import { smsSegments } from "@/lib/sms";
 import { FormField, InfoBanner, KpiTile, NoticeBar, fieldClass } from "@/components/network/network-ui";
+import { SmsGatewaysPanel } from "@/components/sms/sms-gateways-panel";
 
 type Language = "en" | "sw";
 
 interface SmsOverview {
-  provider: { state: "disabled" | "not_configured" | "coming_soon" | "ready"; provider_code: string | null; provider_name: string | null; sender_id: string | null };
+  provider: { state: "disabled" | "not_configured" | "pending_test" | "ready"; provider_code: string | null; provider_name: string | null; sender_id: string | null };
   settings: { enabled: boolean; requested_sender_id: string | null; default_language: Language };
   events: { code: string; trigger: "automatic" | "manual" | "planned"; recipient: "customer" | "tenant"; placeholders: string[]; enabled: boolean }[];
   usage: { month_start: string; sent: number; delivered: number; failed: number; not_sent: number; segments: number };
@@ -49,20 +50,28 @@ interface SmsMessage {
   event: string;
   language: string;
   recipient_masked: string;
-  status: "sent" | "delivered" | "failed" | "not_sent";
+  status: "queued" | "sent" | "delivered" | "failed" | "rejected" | "unknown" | "not_sent";
   provider: string;
   provider_reference: string | null;
+  provider_status: string | null;
   error_code: string | null;
   segments: number;
+  attempts: number;
   created_at: string;
 }
 
-const TABS = ["overview", "send", "templates", "notifications", "log"] as const;
+const TABS = ["overview", "providers", "send", "templates", "notifications", "log"] as const;
 type Tab = (typeof TABS)[number];
 type Notice = { tone: "success" | "error"; text: string } | null;
 
 function messageStatusVariant(status: string) {
-  return status === "delivered" || status === "sent" ? "success" : status === "failed" ? "danger" : "neutral";
+  return status === "delivered" || status === "sent"
+    ? "success"
+    : status === "failed" || status === "rejected"
+      ? "danger"
+      : status === "unknown" || status === "queued"
+        ? "warning"
+        : "neutral";
 }
 
 export default function SmsPage() {
@@ -90,7 +99,7 @@ export default function SmsPage() {
     );
   }
 
-  const tabs = overview.can_manage ? TABS : (["overview", "templates", "log"] as const);
+  const tabs = overview.can_manage ? TABS : (["overview", "providers", "templates", "log"] as const);
   const provider = overview.provider;
   const providerName = provider.provider_name ?? provider.provider_code ?? "SMS";
 
@@ -129,8 +138,8 @@ export default function SmsPage() {
           <InfoBanner icon={<Info size={16} />} title={t("provider.title")} tone={provider.state === "ready" ? "info" : "warning"}>
             {provider.state === "ready"
               ? t("provider.readyBody", { provider: providerName, sender: provider.sender_id ?? t("provider.noSender") })
-              : provider.state === "coming_soon"
-                ? t("provider.comingSoonBody", { provider: providerName })
+              : provider.state === "pending_test"
+                ? t("provider.pendingTestBody", { provider: providerName })
                 : provider.state === "disabled"
                   ? t("provider.disabledBody")
                   : t("provider.notConfiguredBody")}
@@ -147,6 +156,8 @@ export default function SmsPage() {
           </div>
         </div>
       )}
+
+      {tab === "providers" && <SmsGatewaysPanel onChanged={overviewQuery.refetch} />}
 
       {tab === "send" && overview.can_manage && (
         <SendPanel overview={overview} token={token} onNotice={setNotice} onSent={overviewQuery.refetch} />
@@ -533,7 +544,7 @@ function DeliveryLog() {
         <FilterPill active={status === ""} onClick={() => setStatus("")}>
           {t("log.all")}
         </FilterPill>
-        {(["sent", "delivered", "failed", "not_sent"] as const).map((s) => (
+        {(["sent", "delivered", "failed", "rejected", "unknown", "not_sent"] as const).map((s) => (
           <FilterPill key={s} active={status === s} onClick={() => setStatus(s)}>
             {t(`log.status.${s}`)}
           </FilterPill>
@@ -550,9 +561,23 @@ function DeliveryLog() {
           {
             key: "status",
             header: t("log.columns.status"),
-            render: (m) => <StatusBadge variant={messageStatusVariant(m.status)} label={t(`log.status.${m.status}`)} />,
+            render: (m) => (
+              <span className="flex flex-col gap-0.5">
+                <StatusBadge variant={messageStatusVariant(m.status)} label={t(`log.status.${m.status}`)} />
+                {m.provider_status && <span className="text-on-surface-variant font-mono text-[11px]">{m.provider_status}</span>}
+              </span>
+            ),
           },
-          { key: "error", header: t("log.columns.error"), render: (m) => <span className="text-on-surface-variant text-xs">{m.error_code ?? "—"}</span> },
+          {
+            key: "error",
+            header: t("log.columns.error"),
+            render: (m) => (
+              <span className="text-on-surface-variant text-xs">
+                {m.error_code ?? "—"}
+                {m.attempts > 1 && ` · ${t("log.attempts", { count: m.attempts })}`}
+              </span>
+            ),
+          },
           { key: "segments", header: t("log.columns.segments"), align: "right", render: (m) => m.segments },
           { key: "provider", header: t("log.columns.provider"), render: (m) => m.provider },
           { key: "created", header: t("log.columns.created"), render: (m) => formatDateTime(m.created_at) },

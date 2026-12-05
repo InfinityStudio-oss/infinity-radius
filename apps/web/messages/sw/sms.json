@@ -9,19 +9,20 @@
     "send": "Tuma",
     "templates": "Violezo",
     "notifications": "Arifa",
-    "log": "Kumbukumbu za utumaji"
+    "log": "Kumbukumbu za utumaji",
+    "providers": "Watoa huduma"
   },
   "provider": {
     "title": "Mtoa huduma wa SMS",
     "ready": "Tayari",
     "disabled": "Imezimwa",
     "not_configured": "Haijasanidiwa",
-    "coming_soon": "Inakuja hivi karibuni",
-    "readyBody": "Ujumbe unatumwa kupitia {provider} kwa jina la mtumaji {sender}.",
-    "disabledBody": "Utumaji wa SMS umezimwa kwenye jukwaa. Violezo na mipangilio bado vinaweza kuandaliwa.",
-    "notConfiguredBody": "Bado hakuna mtoa huduma wa SMS aliyesanidiwa kwenye jukwaa. Hakuna kitakachotumwa hadi aunganishwe.",
-    "comingSoonBody": "{provider} inaunganishwa. Hadi ianze kufanya kazi, hakuna SMS inayotumwa na kila jaribio linarekodiwa kama Haijatumwa.",
-    "noSender": "haijawekwa"
+    "readyBody": "Ujumbe hutumwa kupitia akaunti yako ya {provider} kwa jina la mtumaji {sender}.",
+    "disabledBody": "Utumaji wa SMS umezimwa kwenye jukwaa. Bado unaweza kuunganisha mtoa huduma na kuandaa violezo.",
+    "notConfiguredBody": "Bado hujaunganisha mtoa huduma wa SMS. Unganisha akaunti yako chini ya Watoa huduma; hakuna ujumbe utakaotumwa hadi uunganishwe na kujaribiwa.",
+    "noSender": "haijawekwa",
+    "pending_test": "Inahitaji jaribio",
+    "pendingTestBody": "{provider} imeunganishwa lakini bado haijafaulu jaribio la SMS. Tuma ujumbe wa majaribio chini ya Watoa huduma kabla ya kutuma chochote."
   },
   "usage": {
     "title": "Mwezi huu",
@@ -48,14 +49,19 @@
     "voucher_created": "Vocha imetolewa",
     "withdrawal_update": "Taarifa ya utoaji",
     "network_notice": "Taarifa ya mtandao",
-    "support_update": "Taarifa ya huduma kwa wateja"
+    "support_update": "Taarifa ya huduma kwa wateja",
+    "pppoe_account_created": "Akaunti ya PPPoE imeundwa",
+    "test_message": "Ujumbe wa majaribio"
   },
   "trigger": {
     "automatic": "Moja kwa moja",
     "manual": "Kwa mkono",
     "planned": "Inakuja hivi karibuni"
   },
-  "recipient": { "customer": "Mteja", "tenant": "Timu yako" },
+  "recipient": {
+    "customer": "Mteja",
+    "tenant": "Timu yako"
+  },
   "notifications": {
     "intro": "Chagua matukio yanayotuma SMS moja kwa moja. Matukio yaliyoandikwa Inakuja hivi karibuni bado hayana mtumaji na hayatumwi kamwe.",
     "plannedNote": "Bado haitumwi"
@@ -95,7 +101,10 @@
       "sent": "Imetumwa",
       "delivered": "Imefika",
       "failed": "Imeshindwa",
-      "not_sent": "Haijatumwa"
+      "not_sent": "Haijatumwa",
+      "queued": "Kwenye foleni",
+      "rejected": "Umekataliwa",
+      "unknown": "Haijulikani"
     },
     "columns": {
       "event": "Tukio",
@@ -106,6 +115,123 @@
       "created": "Iliundwa",
       "error": "Sababu"
     },
-    "all": "Zote"
+    "all": "Zote",
+    "attempts": "majaribio {count}"
+  },
+  "gateways": {
+    "loadError": "Imeshindikana kupakia watoa huduma wa SMS",
+    "genericError": "Hitilafu imetokea. Tafadhali jaribu tena.",
+    "platformOffTitle": "SMS imezimwa kwenye jukwaa",
+    "platformOff": "Unaweza kuunganisha na kuandaa mtoa huduma sasa, lakini hakuna ujumbe (hata wa majaribio) utakaotumwa hadi swichi ya jukwaa iwashwe.",
+    "storageOffTitle": "Hifadhi salama ya vitambulisho haijawekwa",
+    "storageOff": "Watoa huduma hawawezi kuunganishwa hadi ufunguo wa usimbaji wa jukwaa uwekwe.",
+    "connectedTitle": "Watoa huduma wako wa SMS",
+    "noneConnected": "Bado hujaunganisha mtoa huduma. Chagua mmoja hapa chini kuunganisha akaunti yako.",
+    "catalogTitle": "Watoa huduma waliopo",
+    "status": {
+      "active": "Inatumika",
+      "pending_test": "Inahitaji jaribio",
+      "disabled": "Imezimwa",
+      "failed": "Imeshindwa"
+    },
+    "availability": {
+      "available": "Inapatikana",
+      "beta": "Majaribio (Beta)",
+      "coming_soon": "Inakuja hivi karibuni"
+    },
+    "providerNotes": {
+      "nextsms": "Imejengwa kutoka nyaraka rasmi za API ya NextSMS. Iko Beta hadi ithibitishwe kwenye akaunti halisi.",
+      "africastalking": "Inakuja: tunasubiri kukagua nyaraka rasmi za hali ya uwasilishaji.",
+      "swalasms": "Inakuja: tunasubiri nakala inayosomeka ya nyaraka rasmi za API.",
+      "blessedtexts": "Inakuja: hakuna nyaraka za API zilizochapishwa bado.",
+      "kilakona": "Inakuja: hakuna nyaraka za API zilizochapishwa bado."
+    },
+    "default": "Chaguo-msingi",
+    "testMode": "Hali ya majaribio",
+    "senderId": "Jina la mtumaji",
+    "senderIdHint": "Herufi au namba 3–11, kama ilivyosajiliwa kwa mtoa huduma wako.",
+    "credentials": "Vitambulisho",
+    "notSet": "haijawekwa",
+    "lastVerified": "Imethibitishwa",
+    "lastTest": "Jaribio la mwisho",
+    "lastError": "Hitilafu ya mwisho",
+    "balance": "Salio",
+    "balanceUnavailable": "Haipatikani",
+    "webhookUrl": "Kiungo cha ripoti za uwasilishaji",
+    "needsTest": "Tuma SMS ya majaribio kuwasha mtoa huduma huyu. Hakuna kingine kitatumwa hadi ifaulu.",
+    "actions": {
+      "test": "Tuma SMS ya majaribio",
+      "setDefault": "Weka kuwa chaguo-msingi",
+      "replace": "Badilisha vitambulisho",
+      "balance": "Angalia salio",
+      "disable": "Zima",
+      "disconnect": "Tenganisha"
+    },
+    "connect": "Unganisha",
+    "viewOnly": "Ni wamiliki na wasimamizi pekee wanaoweza kuunganisha watoa huduma.",
+    "connectAria": "Unganisha {name}",
+    "connectTitle": "Unganisha {name}",
+    "replaceTitle": "Badilisha vitambulisho vya {name}",
+    "betaNote": "Beta: imejengwa kutoka nyaraka rasmi za mtoa huduma, bado haijathibitishwa kwenye akaunti nyingi halisi. Hakikisha ujumbe wa majaribio unafika.",
+    "secretsNote": "Vitambulisho husimbwa na haviwezi kuonekana tena, na wewe, timu yako wala wafanyakazi wa Infinity Billing. Herufi za mwisho pekee ndizo huonyeshwa.",
+    "displayName": "Jina (si lazima)",
+    "optional": "si lazima",
+    "fields": {
+      "api_token": "Tokeni ya API",
+      "callback_token": "Tokeni ya uthibitisho wa ripoti"
+    },
+    "fieldHints": {
+      "nextsms": {
+        "api_token": "Dashibodi ya NextSMS → Customer Profile → Customization → API Keys.",
+        "callback_token": "Si lazima. Verify Token uliyoweka chini ya Customization → Webhooks, kwa ripoti za uwasilishaji."
+      }
+    },
+    "environment": "Hali",
+    "environmentHint": "Hali ya majaribio hukubaliwa na mtoa huduma lakini hakuna kinachowasilishwa wala kutozwa.",
+    "environments": {
+      "live": "Halisi",
+      "test": "Majaribio (hakuna kinachowasilishwa)"
+    },
+    "docs": "Nyaraka za API za mtoa huduma",
+    "cancel": "Ghairi",
+    "close": "Funga",
+    "connectSubmit": "Unganisha na uthibitishe",
+    "saveCredentials": "Hifadhi na uthibitishe",
+    "connectedNeedsTest": "{name} imeunganishwa na kuthibitishwa. Tuma SMS ya majaribio kuiwasha.",
+    "connectedButFailed": "Imeunganishwa, lakini mtoa huduma amekataa vitambulisho ({error}). Vibadilishe ujaribu tena.",
+    "replaced": "Vitambulisho vya {name} vimebadilishwa. Tuma SMS ya majaribio kuiwasha tena.",
+    "defaultSet": "Mtoa huduma chaguo-msingi amesasishwa.",
+    "disabledDone": "Mtoa huduma amezimwa. Hakuna kinachotumwa kupitia kwake.",
+    "disconnected": "{name} imetenganishwa.",
+    "disconnectTitle": "Tenganisha {name}?",
+    "disconnectBody": "Vitambulisho vilivyohifadhiwa vitafutwa. Kumbukumbu za uwasilishaji za zamani zitabaki.",
+    "testTitle": "Tuma SMS ya majaribio kupitia {name}",
+    "testBody": "SMS moja halisi itatumwa kwa namba hii na huenda ukatozwa na mtoa huduma wako.",
+    "testBodyTestMode": "Hali ya majaribio: mtoa huduma hupokea ujumbe lakini hauwasilishi wala kutoza.",
+    "testPhone": "Namba ya simu",
+    "sendTest": "Tuma jaribio",
+    "testSent": "Jaribio limekubaliwa na mtoa huduma. Mtoa huduma sasa anatumika.",
+    "testFailed": "Jaribio halikukubaliwa: {status} {error}"
+  },
+  "admin": {
+    "title": "Watoa Huduma wa SMS",
+    "description": "Mtoa huduma wa SMS aliyeunganishwa na kila akaunti, hali yake na idadi ya ujumbe katika siku 30 zilizopita.",
+    "privacy": "Akaunti huunganisha akaunti zao wenyewe za watoa huduma. Vitambulisho vyao husimbwa na haviwezi kuonyeshwa hapa, hata kwa kufichwa.",
+    "loadError": "Imeshindikana kupakia watoa huduma wa SMS",
+    "emptyTitle": "Bado Hakuna Shughuli za SMS",
+    "emptyBody": "Akaunti zitaonekana hapa zikiunganisha mtoa huduma au kutuma ujumbe.",
+    "none": "Hakuna aliyeunganishwa",
+    "more": "{count} wameunganishwa",
+    "columns": {
+      "tenant": "Akaunti",
+      "provider": "Mtoa huduma",
+      "status": "Hali",
+      "sender": "Jina la mtumaji",
+      "verified": "Imethibitishwa",
+      "sent": "Zilizotumwa (siku 30)",
+      "delivered": "Zilizofika",
+      "failed": "Zilizoshindwa",
+      "notSent": "Hazikutumwa"
+    }
   }
 }

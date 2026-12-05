@@ -185,7 +185,8 @@ class SmsMessage(UUIDPrimaryKeyMixin, Base):
     language: Mapped[str] = mapped_column(Text, nullable=False)
     recipient_masked: Mapped[str] = mapped_column(Text, nullable=False)
     recipient_hash: Mapped[str] = mapped_column(Text, nullable=False)
-    # queued | sent | delivered | failed | not_sent
+    # queued | sent | delivered | failed | rejected | unknown | not_sent
+    # (see app.integrations.sms.base.SmsStatus)
     status: Mapped[str] = mapped_column(Text, nullable=False)
     provider: Mapped[str] = mapped_column(Text, nullable=False)
     provider_reference: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -199,4 +200,57 @@ class SmsMessage(UUIDPrimaryKeyMixin, Base):
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()"), nullable=False
+    )
+    gateway_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("tenant_sms_gateways.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    # The provider's own status name (e.g. NextSMS "REJECTED_DND"), for
+    # support. Never a raw payload.
+    provider_status: Mapped[str | None] = mapped_column(Text, nullable=True)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
+    # Unique per tenant when set: the same event for the same source (e.g.
+    # one payment) is never sent twice, however often it is triggered.
+    idempotency_key: Mapped[str | None] = mapped_column(Text, nullable=True)
+    last_status_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
+class TenantSmsGateway(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """A tenant's own SMS provider account. The credentials are one sealed
+    Fernet blob bound to tenant + gateway + "sms:<provider>" (see
+    app/services/sms_gateways.py); only masked hints sit beside it. No
+    API response, log line or Super Admin view ever carries the blob or
+    anything decrypted from it."""
+
+    __tablename__ = "tenant_sms_gateways"
+
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False
+    )
+    provider: Mapped[str] = mapped_column(Text, nullable=False)
+    display_name: Mapped[str] = mapped_column(Text, nullable=False)
+    sender_id: Mapped[str] = mapped_column(Text, nullable=False)
+    # live | test
+    environment: Mapped[str] = mapped_column(Text, nullable=False, server_default="live")
+    # pending_test | active | disabled | failed
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="pending_test")
+    is_default: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
+    credentials_encrypted: Mapped[str] = mapped_column(Text, nullable=False)
+    credential_hints: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
+    credentials_updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    last_verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    last_test_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # A short, secret-free description of the last failure.
+    last_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("profiles.id", ondelete="SET NULL"), nullable=True
     )

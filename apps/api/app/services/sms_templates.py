@@ -101,6 +101,18 @@ EVENTS: dict[str, SmsEvent] = {
             "Kumbukumbu: {reference}.",
         ),
         SmsEvent(
+            # Deliberately has NO {password} placeholder: a PPPoE password
+            # is never sent by SMS.
+            "pppoe_account_created",
+            ("username", "package", "expiry", "business"),
+            "automatic",
+            "customer",
+            "{business}: your internet account {username} ({package}) is ready, "
+            "active until {expiry}. Your password is given to you by our staff.",
+            "{business}: akaunti yako ya intaneti {username} ({package}) iko tayari, "
+            "inatumika hadi {expiry}. Nenosiri utapewa na wafanyakazi wetu.",
+        ),
+        SmsEvent(
             "network_notice",
             ("message", "business"),
             "manual",
@@ -129,6 +141,7 @@ SAMPLE_VALUES = {
     "status": "completed",
     "reference": "WD-1042",
     "message": "Scheduled maintenance tonight from 23:00 to 01:00.",
+    "username": "mwanga.asha",
 }
 
 

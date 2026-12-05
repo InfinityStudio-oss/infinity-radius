@@ -13,6 +13,8 @@ never SQL, and never anything that would let the caller address a
 different host.
 """
 
+from ipaddress import IPv4Address
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
@@ -37,6 +39,18 @@ class ProvisionUserRequest(BaseModel):
     # Derived by the backend from the subscription id and its own secrets
     # key — never stored there, and never logged here.
     password: str
+
+
+class ProvisionPppoeUserRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=64, pattern=r"^[a-z][a-z0-9._-]{2,63}$")
+    package_id: str
+    # Chosen by staff, encrypted at rest by the backend; never logged here.
+    password: str = Field(min_length=8, max_length=128)
+    # The subscriber's own router's WireGuard address: RADIUS accepts the
+    # account only from this source.
+    nas_source_ip: IPv4Address
+    # Unix seconds; written as the Expiration check attribute.
+    expires_epoch: int | None = Field(default=None, ge=0)
 
 
 class RevokeUserRequest(BaseModel):
@@ -86,6 +100,23 @@ def provision_user(payload: ProvisionUserRequest) -> ProvisioningResult:
             username=payload.username,
             package_id=payload.package_id,
             password=payload.password,
+        )
+    except RadiusProvisioningError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)
+        ) from exc
+    return ProvisioningResult(ok=True)
+
+
+@router.post("/pppoe-user", response_model=ProvisioningResult)
+def provision_pppoe_user(payload: ProvisionPppoeUserRequest) -> ProvisioningResult:
+    try:
+        radius_provisioning.provision_pppoe_user(
+            username=payload.username,
+            package_id=payload.package_id,
+            password=payload.password,
+            nas_source_ip=str(payload.nas_source_ip),
+            expires_epoch=payload.expires_epoch,
         )
     except RadiusProvisioningError as exc:
         raise HTTPException(

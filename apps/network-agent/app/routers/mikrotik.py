@@ -7,7 +7,7 @@ the IP allowlist is enforced globally in app.main.
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.core.router_registry import RouterConnection, RouterRegistry, get_router_registry
 from app.core.security import verify_agent_signature
@@ -15,6 +15,7 @@ from app.schemas.mikrotik import (
     DisconnectResult,
     HotspotActiveSession,
     InterfaceInfo,
+    PppActiveSession,
     RadiusClientStatus,
     RouterIdentity,
     RouterResource,
@@ -30,6 +31,10 @@ router = APIRouter(
 
 class DisconnectRequest(BaseModel):
     session_id: str
+
+
+class PppDisconnectRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=64, pattern=r"^[a-z][a-z0-9._-]{2,63}$")
 
 
 def _resolve(router_id: UUID, registry: RouterRegistry) -> RouterConnection:
@@ -93,6 +98,30 @@ async def disconnect_hotspot_user(
     connection = _resolve(router_id, registry)
     try:
         return await mikrotik_client.disconnect_hotspot_user(connection, payload.session_id)
+    except mikrotik_client.RouterOSError as exc:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+
+
+@router.get("/ppp/active", response_model=list[PppActiveSession])
+async def get_active_ppp_sessions(
+    router_id: UUID, registry: RouterRegistry = Depends(get_router_registry)
+) -> list[PppActiveSession]:
+    connection = _resolve(router_id, registry)
+    try:
+        return await mikrotik_client.get_active_ppp_sessions(connection)
+    except mikrotik_client.RouterOSError as exc:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+
+
+@router.post("/ppp/disconnect", response_model=DisconnectResult)
+async def disconnect_ppp_user(
+    router_id: UUID,
+    payload: PppDisconnectRequest,
+    registry: RouterRegistry = Depends(get_router_registry),
+) -> DisconnectResult:
+    connection = _resolve(router_id, registry)
+    try:
+        return await mikrotik_client.disconnect_ppp_user(connection, payload.username)
     except mikrotik_client.RouterOSError as exc:
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
 

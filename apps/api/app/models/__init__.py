@@ -19,6 +19,7 @@ from app.models.experience import (
     SmsMessage,
     SmsSettings,
     SmsTemplate,
+    TenantSmsGateway,
 )
 from app.models.finance import (
     LedgerEntry,
@@ -35,6 +36,7 @@ from app.models.network import (
     Location,
     OfflineVoucher,
     Package,
+    PppoeAccount,
     Router,
     Subscription,
     UserSession,
@@ -63,6 +65,7 @@ __all__ = [
     "SmsMessage",
     "SmsSettings",
     "SmsTemplate",
+    "TenantSmsGateway",
     "AIActionProposal",
     "AIConversation",
     "AIKnowledgeEntry",
@@ -77,6 +80,7 @@ __all__ = [
     "Location",
     "OfflineVoucher",
     "Package",
+    "PppoeAccount",
     "PaymentWebhook",
     "Permission",
     "Profile",

@@ -1,16 +1,25 @@
 """Tenant SMS: preferences, templates, manual notices, event notifications
 and the delivery log.
 
-Nothing is sent unless ALL of these hold: the platform switch SMS_ENABLED
-is on, a provider adapter built from official docs is registered and has
-a registered sender ID (app/integrations/sms/registry.py), the tenant has
-SMS enabled, and — for automatic messages — the tenant switched that
-specific event on. Every event starts OFF.
+Each tenant sends through ITS OWN provider account (tenant_sms_gateways,
+app/services/sms_gateways.py) — never another tenant's and never a
+platform account. Nothing is sent unless ALL of these hold: the platform
+kill switch SMS_ENABLED is on, the tenant has a default gateway that
+passed an explicit test SMS (status active), the tenant has SMS enabled,
+and — for automatic messages — the tenant switched that specific event
+on. Every event starts OFF.
+
+Retries: only failures that certainly produced no message (connection
+refused, provider 5xx) are retried, at most _MAX_ATTEMPTS times in total.
+A timeout is recorded as UNKNOWN and never retried, because the provider
+may already have accepted it. Automatic events carry an idempotency key,
+so the same event for the same source is never sent twice.
 
 Privacy: the log stores a masked number and a keyed hash (for support
 look-ups), never the full number or the message body.
 """
 
+import asyncio
 import hashlib
 import hmac
 import re
@@ -20,14 +29,15 @@ from uuid import UUID
 
 import structlog
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.errors import ConflictError, DomainValidationError, RateLimitedError
+from app.core.errors import ConflictError, DomainValidationError, NotFoundError, RateLimitedError
 from app.core.phone import normalize_tz_phone
-from app.integrations.sms.base import SmsSendStatus
-from app.integrations.sms.registry import active_provider, provider_status
-from app.models.experience import SmsMessage, SmsSettings, SmsTemplate
+from app.integrations.sms.base import NOT_SENT, SmsProviderAdapter, SmsStatus
+from app.integrations.sms.registry import adapter_for, provider_info
+from app.models.experience import SmsMessage, SmsSettings, SmsTemplate, TenantSmsGateway
 from app.models.tenancy import Tenant
 from app.schemas.sms import (
     SmsEventRead,
@@ -42,6 +52,7 @@ from app.schemas.sms import (
     SmsUsage,
 )
 from app.services.audit import write_audit_log
+from app.services.sms_gateways import SmsGatewayService, apply_status, open_gateway_credentials
 from app.services.sms_templates import (
     EAT,
     EVENTS,
@@ -57,6 +68,10 @@ from app.services.sms_templates import (
 logger = structlog.get_logger("services.sms")
 _SENDER_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 .\-]{1,10}$")
 _MANUAL_EVENTS = ("network_notice", "support_update")
+_MAX_ATTEMPTS = 3
+_RETRY_DELAYS = (0.5, 1.5)
+# Monkeypatched to a no-op in tests.
+_sleep = asyncio.sleep
 
 
 def mask_phone(phone: str) -> str:
@@ -82,13 +97,14 @@ class SmsService:
     async def overview(self, *, tenant_id: UUID, can_manage: bool) -> SmsOverview:
         row = await self._settings(tenant_id)
         prefs: dict[str, Any] = dict(row.events) if row is not None else {}
-        status = provider_status()
+        state, gateway = await self.sending_state(tenant_id)
+        info = provider_info(gateway.provider) if gateway is not None else None
         return SmsOverview(
             provider=SmsProviderRead(
-                state=status.state,
-                provider_code=status.provider_code,
-                provider_name=status.provider_name,
-                sender_id=status.sender_id,
+                state=state,
+                provider_code=gateway.provider if gateway is not None else None,
+                provider_name=info.name if info is not None else None,
+                sender_id=gateway.sender_id if gateway is not None else None,
             ),
             settings=SmsSettingsRead(
                 enabled=row.enabled if row is not None else False,
@@ -128,7 +144,7 @@ class SmsService:
             month_start=month_start,
             sent=counts.get("sent", (0, 0))[0],
             delivered=counts.get("delivered", (0, 0))[0],
-            failed=counts.get("failed", (0, 0))[0],
+            failed=counts.get("failed", (0, 0))[0] + counts.get("rejected", (0, 0))[0],
             not_sent=counts.get("not_sent", (0, 0))[0],
             segments=sum(
                 s for status, (_, s) in counts.items() if status in ("sent", "delivered")
@@ -264,6 +280,74 @@ class SmsService:
 
     # --- sending ---------------------------------------------------------
 
+    async def sending_state(self, tenant_id: UUID) -> tuple[str, TenantSmsGateway | None]:
+        """disabled | not_configured | pending_test | ready, and the
+        tenant's default gateway (if any)."""
+        gateway = await SmsGatewayService(self.db).default_gateway(tenant_id=tenant_id)
+        if not get_settings().sms_enabled:
+            return "disabled", gateway
+        if gateway is None:
+            return "not_configured", None
+        if gateway.status != "active" or adapter_for(gateway.provider) is None:
+            return "pending_test", gateway
+        return "ready", gateway
+
+    async def send_through(
+        self,
+        gateway: TenantSmsGateway,
+        adapter: SmsProviderAdapter,
+        message: SmsMessage,
+        *,
+        to: str,
+        body: str,
+    ) -> None:
+        """Sends one already-logged message through one gateway, retrying
+        only certainly-unsent failures. Never raises for a provider
+        problem — the outcome is recorded on the message instead."""
+        if not get_settings().sms_enabled:
+            message.status = NOT_SENT
+            message.error_code = "sms_disabled"
+            await self.db.flush()
+            return
+        try:
+            credentials = open_gateway_credentials(gateway)
+        except Exception:  # noqa: BLE001 — integrity/storage problems are recorded
+            message.status = SmsStatus.FAILED.value
+            message.error_code = "credentials_unreadable"
+            await self.db.flush()
+            return
+        attempt = 0
+        while True:
+            attempt += 1
+            try:
+                outcome = await adapter.send_sms(
+                    credentials,
+                    to=to,
+                    body=body,
+                    sender_id=gateway.sender_id,
+                    reference=message.id.hex,
+                    environment=gateway.environment,
+                )
+            except Exception as exc:  # noqa: BLE001 — an adapter bug must not break the caller
+                logger.warning(
+                    "sms.send_error", provider=gateway.provider, error=type(exc).__name__
+                )
+                message.status = SmsStatus.UNKNOWN.value
+                message.error_code = "provider_error"
+                break
+            message.status = outcome.status.value
+            message.provider_reference = outcome.provider_reference
+            message.provider_status = (outcome.provider_status or "")[:80] or None
+            message.error_code = outcome.error_code
+            if not outcome.transient or attempt >= _MAX_ATTEMPTS:
+                break
+            await _sleep(_RETRY_DELAYS[min(attempt - 1, len(_RETRY_DELAYS) - 1)])
+        message.attempts = attempt
+        message.last_status_at = datetime.now(UTC)
+        if message.status in (SmsStatus.SENT.value, SmsStatus.DELIVERED.value):
+            message.sent_at = datetime.now(UTC)
+        await self.db.flush()
+
     async def _deliver(
         self,
         *,
@@ -273,41 +357,72 @@ class SmsService:
         phone: str,
         body: str,
         actor_id: UUID | None,
-    ) -> SmsMessage:
-        """Sends through the active provider (if any) and logs the outcome.
-        Never raises for a provider problem — it is recorded instead."""
-        provider = active_provider()
-        status = provider_status()
+        idempotency_key: str | None = None,
+    ) -> SmsMessage | None:
+        """Logs, then sends through the tenant's default gateway (if it is
+        ready). Returns None only when the idempotency key was already
+        used — that message exists and is not sent again."""
+        state, gateway = await self.sending_state(tenant_id)
         message = SmsMessage(
             tenant_id=tenant_id,
             event=event,
             language=language,
             recipient_masked=mask_phone(phone),
             recipient_hash=hash_phone(phone),
-            provider=status.provider_code or "none",
+            provider=gateway.provider if gateway is not None else "none",
+            gateway_id=gateway.id if gateway is not None else None,
+            status=SmsStatus.QUEUED.value,
             segments=segments(body),
             created_by=actor_id,
+            idempotency_key=idempotency_key,
         )
-        if provider is None or status.sender_id is None:
-            message.status = "not_sent"
-            message.error_code = f"provider_{status.state}"
-        else:
-            try:
-                result = await provider.send(to=phone, body=body, sender_id=status.sender_id)
-            except Exception as exc:  # noqa: BLE001 — a provider outage must not break the caller
-                logger.warning("sms.send_failed", provider=provider.code, error=type(exc).__name__)
-                message.status = "failed"
-                message.error_code = "provider_error"
-            else:
-                if result.status is SmsSendStatus.SENT:
-                    message.status = "sent"
-                    message.sent_at = datetime.now(UTC)
-                else:
-                    message.status = "failed"
-                message.provider_reference = (result.provider_reference or None)
-                message.error_code = (result.error_code or None)
-        self.db.add(message)
-        await self.db.flush()
+        try:
+            async with self.db.begin_nested():
+                self.db.add(message)
+                await self.db.flush()
+        except IntegrityError:
+            return None
+        adapter = adapter_for(gateway.provider) if gateway is not None else None
+        if state != "ready" or gateway is None or adapter is None:
+            message.status = NOT_SENT
+            message.error_code = f"gateway_{state}"
+            await self.db.flush()
+            return message
+        await self.send_through(gateway, adapter, message, to=phone, body=body)
+        return message
+
+    async def refresh_status(self, *, tenant_id: UUID, message_id: UUID) -> SmsMessage:
+        message = (
+            await self.db.execute(
+                select(SmsMessage).where(
+                    SmsMessage.id == message_id, SmsMessage.tenant_id == tenant_id
+                )
+            )
+        ).scalar_one_or_none()
+        if message is None:
+            raise NotFoundError("Message not found")
+        if message.gateway_id is None or not message.provider_reference:
+            return message
+        gateway = (
+            await self.db.execute(
+                select(TenantSmsGateway).where(
+                    TenantSmsGateway.id == message.gateway_id,
+                    TenantSmsGateway.tenant_id == tenant_id,
+                )
+            )
+        ).scalar_one_or_none()
+        adapter = adapter_for(gateway.provider) if gateway is not None else None
+        if gateway is None or adapter is None:
+            return message
+        try:
+            report = await adapter.get_delivery_status(
+                open_gateway_credentials(gateway), provider_reference=message.provider_reference
+            )
+        except Exception:  # noqa: BLE001
+            report = None
+        if report is not None:
+            apply_status(message, report.status, report.provider_status, report.done_at)
+            await self.db.flush()
         return message
 
     async def send_manual(
@@ -316,8 +431,12 @@ class SmsService:
         row = await self._settings(tenant_id)
         if row is None or not row.enabled:
             raise ConflictError("Turn on SMS for your account first")
-        if active_provider() is None:
-            raise ConflictError("SMS sending is not available yet: no SMS provider is configured")
+        state, _ = await self.sending_state(tenant_id)
+        if state != "ready":
+            raise ConflictError(
+                "SMS sending is not available yet: connect an SMS provider and send a "
+                "successful test message first"
+            )
         try:
             message_text = validate_template("network_notice", payload.message)
         except TemplateError as exc:
@@ -376,10 +495,11 @@ class SmsService:
             target_type="sms_message",
             metadata={"event": payload.event, "recipients": len(phones)},
         )
+        delivered = [m for m in results if m is not None]
         return SmsSendResult(
-            queued=len(results),
-            sent=sum(1 for m in results if m.status == "sent"),
-            failed=sum(1 for m in results if m.status == "failed"),
+            queued=len(delivered),
+            sent=sum(1 for m in delivered if m.status in ("sent", "delivered")),
+            failed=sum(1 for m in delivered if m.status in ("failed", "rejected", "unknown")),
         )
 
     async def notify(
@@ -390,20 +510,33 @@ class SmsService:
         phone: str,
         values: dict[str, object],
         language: str | None = None,
+        idempotency_key: str | None = None,
+        explicit: bool = False,
     ) -> SmsMessage | None:
-        """Automatic event notification. Returns None (and logs nothing)
-        when the tenant has SMS off or this event off — the default."""
+        """Event notification. Returns None (and logs nothing) when the
+        tenant has SMS off or this event off — the default — or when this
+        idempotency key was already used. `explicit` = staff ticked "send
+        SMS" for this one action, so the per-event automatic switch is not
+        required (SMS must still be on for the tenant)."""
         if event not in EVENTS or not get_settings().sms_enabled:
             return None
         row = await self._settings(tenant_id)
-        if row is None or not row.enabled or not bool(row.events.get(event, False)):
+        if row is None or not row.enabled:
+            return None
+        if not explicit and not bool(row.events.get(event, False)):
             return None
         lang = language if language in LANGUAGES else row.default_language
         tenant = (await self.db.execute(select(Tenant).where(Tenant.id == tenant_id))).scalar_one()
         template = await self._template_for(tenant_id, event, lang)
         body = render(template, {"business": tenant.name, **values})
         return await self._deliver(
-            tenant_id=tenant_id, event=event, language=lang, phone=phone, body=body, actor_id=None
+            tenant_id=tenant_id,
+            event=event,
+            language=lang,
+            phone=phone,
+            body=body,
+            actor_id=None,
+            idempotency_key=f"{event}:{idempotency_key}" if idempotency_key else None,
         )
 
     async def messages(

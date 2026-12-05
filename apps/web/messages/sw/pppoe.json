@@ -1,0 +1,123 @@
+{
+  "title": "Watumiaji wa PPPoE",
+  "description": "Wateja wa nyumbani na biashara wanaounganishwa kwa jina la mtumiaji na nenosiri la PPPoE kupitia MikroTik yako.",
+  "loadError": "Imeshindikana kupakia watumiaji wa PPPoE",
+  "genericError": "Hitilafu imetokea. Tafadhali jaribu tena.",
+  "create": "Mtumiaji mpya wa PPPoE",
+  "export": "Pakua CSV",
+  "exportFailed": "Imeshindikana kupakua. Tafadhali jaribu tena.",
+  "search": "Tafuta jina la mtumiaji, jina au simu",
+  "all": "Wote",
+  "status": {
+    "ACTIVE": "Inatumika",
+    "PENDING": "Inasubiri",
+    "SUSPENDED": "Imesimamishwa",
+    "EXPIRED": "Imeisha",
+    "DISABLED": "Imezimwa"
+  },
+  "sync": {
+    "pending": "RADIUS: inasubiri",
+    "synced": "RADIUS: imesawazishwa",
+    "failed": "RADIUS: usawazishaji umeshindwa",
+    "setup_required": "RADIUS: inahitaji kusanidiwa"
+  },
+  "columns": {
+    "username": "Jina la Mtumiaji",
+    "customer": "Mteja",
+    "package": "Kifurushi",
+    "router": "Router",
+    "status": "Hali",
+    "expires": "Mwisho wa Huduma",
+    "actions": "Vitendo"
+  },
+  "actionsFor": "Vitendo kwa {username}",
+  "noExpiry": "Hakuna tarehe ya mwisho",
+  "online": "Yuko mtandaoni",
+  "offline": "Hajaunganishwa",
+  "emptyTitle": "Bado Hakuna Watumiaji wa PPPoE",
+  "emptyBody": "Unda mtumiaji wa PPPoE kwa mteja, chagua kifurushi na router, kisha mpe jina la mtumiaji na nenosiri.",
+  "unreachable": "{count, plural, one {Router #} other {Router #}} hazikupatikana, kwa hiyo hali yao ya moja kwa moja haionyeshwi.",
+  "setup": {
+    "title": "Inahitaji kusanidiwa",
+    "body": "Network Agent wala hifadhidata ya RADIUS haijasanidiwa kwenye mfumo huu. Unaweza kuunda akaunti, lakini zitabaki Inasubiri na hazitaweza kuunganishwa hadi RADIUS isanidiwe na zisawazishwe upya.",
+    "noAgent": "RADIUS inafikika, lakini Network Agent haifikiki: vikao vya moja kwa moja na kukata muunganisho havipatikani."
+  },
+  "actions": {
+    "suspend": "Simamisha",
+    "reactivate": "Washa tena",
+    "renew": "Ongeza kipindi kimoja",
+    "disable": "Zima kabisa",
+    "resync": "Jaribu tena RADIUS",
+    "disconnect": "Kata Muunganisho",
+    "reset-password": "Badili Nenosiri"
+  },
+  "done": {
+    "suspend": "{username} amesimamishwa. Hawezi kuingia tena.",
+    "reactivate": "{username} anatumika tena.",
+    "renew": "{username} ameongezewa muda.",
+    "disable": "{username} amezimwa.",
+    "resync": "{username} amesawazishwa na RADIUS."
+  },
+  "syncProblem": "Imehifadhiwa, lakini RADIUS haijasasishwa ({state}). Mabadiliko yatafanya kazi RADIUS ikifikika na akaunti ikisawazishwa upya.",
+  "disconnected": "Muunganisho wa {username} umekatwa.",
+  "notConnected": "Hakuna muunganisho hai wa mtumiaji huyu.",
+  "created": "{username} ameundwa na kusawazishwa na RADIUS.",
+  "createdNotSynced": "Akaunti imeundwa lakini bado haitumiki ({state}).",
+  "confirm": {
+    "suspend": {
+      "title": "Simamisha {username}?",
+      "body": "Ataondolewa kwenye RADIUS na hataweza kuingia hadi awashwe tena. Muunganisho uliopo utaendelea hadi ukatwe."
+    },
+    "reactivate": {
+      "title": "Washa tena {username}?",
+      "body": "Ufikiaji wake wa RADIUS utarejeshwa kwa nenosiri lile lile."
+    },
+    "renew": {
+      "title": "Ongeza muda kwa {username}?",
+      "body": "Mwisho wa huduma utasogezwa mbele kwa kipindi kimoja cha kifurushi chake."
+    },
+    "disable": {
+      "title": "Zima {username}?",
+      "body": "Ataondolewa kwenye RADIUS. Akaunti zilizozimwa haziwezi kuongezewa muda."
+    },
+    "resync": {
+      "title": "Jaribu tena RADIUS kwa {username}?",
+      "body": "Inaandika hali ya sasa ya akaunti hii kwenye RADIUS tena."
+    },
+    "disconnect": {
+      "title": "Kata Muunganisho wa {username}?",
+      "body": "Muunganisho wake wa sasa kwenye router utakatwa sasa hivi. Anaweza kuunganisha tena kama akaunti bado inatumika."
+    },
+    "reset-password": {
+      "title": "Badili Nenosiri la {username}?",
+      "body": "Nenosiri jipya litatengenezwa na kuonyeshwa mara moja tu. Nenosiri la zamani litaacha kufanya kazi."
+    }
+  },
+  "reveal": {
+    "title": "Taarifa za kuingia PPPoE",
+    "once": "Nenosiri hili linaonyeshwa sasa tu. Linakili na umpe mteja ana kwa ana. Halitumwi kwa SMS na haliwezi kuonekana tena.",
+    "username": "Jina la Mtumiaji",
+    "password": "Nenosiri",
+    "copy": "Nakili nenosiri",
+    "copied": "Imenakiliwa",
+    "done": "Nimemaliza",
+    "close": "Funga"
+  },
+  "form": {
+    "title": "Mtumiaji mpya wa PPPoE",
+    "customer": "Mteja",
+    "customerSearch": "Tafuta wateja…",
+    "choose": "Chagua…",
+    "username": "Jina la Mtumiaji",
+    "usernameHint": "Herufi ndogo, namba, nukta, vistari au mistari 3–32, ikianza na herufi. Lazima liwe la kipekee.",
+    "package": "Kifurushi",
+    "router": "Router",
+    "password": "Nenosiri (si lazima)",
+    "passwordHint": "Acha wazi kutengeneza nenosiri imara. Herufi 8–64, bila nafasi.",
+    "sendSms": "Mtumie mteja SMS kwamba akaunti yake iko tayari",
+    "sendSmsHint": "Inajumuisha jina la mtumiaji na kifurushi, kamwe si nenosiri. Inatumia mtoa huduma wako wa SMS.",
+    "submit": "Unda",
+    "cancel": "Ghairi",
+    "error": "Imeshindikana kuunda mtumiaji."
+  }
+}

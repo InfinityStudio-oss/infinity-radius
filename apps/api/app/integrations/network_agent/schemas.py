@@ -34,6 +34,15 @@ class HotspotActiveSession(BaseModel):
     bytes_out: int | None = None
 
 
+class PppActiveSession(BaseModel):
+    session_id: str
+    user: str
+    service: str | None = None
+    address: str | None = None
+    caller_id: str | None = None
+    uptime: str | None = None
+
+
 class DisconnectResult(BaseModel):
     disconnected: bool
     detail: str | None = None

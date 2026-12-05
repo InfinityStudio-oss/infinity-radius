@@ -124,7 +124,9 @@ async def send_sms(
 async def list_sms_messages(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=100),
-    status: str | None = Query(default=None, pattern="^(sent|delivered|failed|not_sent)$"),
+    status: str | None = Query(
+        default=None, pattern="^(queued|sent|delivered|failed|rejected|unknown|not_sent)$"
+    ),
     event: str | None = Query(default=None, pattern="^[a-z_]{3,40}$"),
     ctx: TenantContext = Depends(require_tenant_role(*_VIEW_ROLES)),
     db: AsyncSession = Depends(get_db),

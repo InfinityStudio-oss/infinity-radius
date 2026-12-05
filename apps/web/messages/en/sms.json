@@ -9,19 +9,20 @@
     "send": "Send",
     "templates": "Templates",
     "notifications": "Notifications",
-    "log": "Delivery log"
+    "log": "Delivery log",
+    "providers": "Providers"
   },
   "provider": {
     "title": "SMS provider",
     "ready": "Ready",
     "disabled": "Disabled",
     "not_configured": "Not configured",
-    "coming_soon": "Coming soon",
-    "readyBody": "Messages are sent through {provider} with sender ID {sender}.",
-    "disabledBody": "SMS sending is switched off on the platform. Templates and settings can still be prepared.",
-    "notConfiguredBody": "No SMS provider is configured on the platform yet. Nothing will be sent until one is connected.",
-    "comingSoonBody": "{provider} is being integrated. Until it is live, no SMS is sent and every attempt is logged as Not sent.",
-    "noSender": "not set"
+    "readyBody": "Messages are sent through your {provider} account with sender ID {sender}.",
+    "disabledBody": "SMS sending is switched off on the platform. You can still connect a provider and prepare templates.",
+    "notConfiguredBody": "No SMS provider is connected yet. Connect your own provider account under Providers; nothing is sent until one is connected and tested.",
+    "noSender": "not set",
+    "pending_test": "Test needed",
+    "pendingTestBody": "{provider} is connected but has not passed a test SMS yet. Send a test message under Providers before anything is sent."
   },
   "usage": {
     "title": "This month",
@@ -48,14 +49,19 @@
     "voucher_created": "Voucher issued",
     "withdrawal_update": "Withdrawal update",
     "network_notice": "Network notice",
-    "support_update": "Support update"
+    "support_update": "Support update",
+    "pppoe_account_created": "PPPoE account created",
+    "test_message": "Test message"
   },
   "trigger": {
     "automatic": "Automatic",
     "manual": "Manual",
     "planned": "Coming soon"
   },
-  "recipient": { "customer": "Customer", "tenant": "Your team" },
+  "recipient": {
+    "customer": "Customer",
+    "tenant": "Your team"
+  },
   "notifications": {
     "intro": "Choose which events send an SMS automatically. Events marked Coming soon have no sender yet and are never sent.",
     "plannedNote": "Not sent yet"
@@ -95,7 +101,10 @@
       "sent": "Sent",
       "delivered": "Delivered",
       "failed": "Failed",
-      "not_sent": "Not sent"
+      "not_sent": "Not sent",
+      "queued": "Queued",
+      "rejected": "Rejected",
+      "unknown": "Unknown"
     },
     "columns": {
       "event": "Event",
@@ -106,6 +115,123 @@
       "created": "Created",
       "error": "Reason"
     },
-    "all": "All"
+    "all": "All",
+    "attempts": "{count} attempts"
+  },
+  "gateways": {
+    "loadError": "Could not load SMS providers",
+    "genericError": "Something went wrong. Please try again.",
+    "platformOffTitle": "SMS is switched off on the platform",
+    "platformOff": "You can connect and prepare a provider now, but nothing is sent (including test messages) until the platform switch is turned on.",
+    "storageOffTitle": "Secure credential storage is not configured",
+    "storageOff": "Providers cannot be connected until the platform's credential encryption key is configured.",
+    "connectedTitle": "Your SMS providers",
+    "noneConnected": "No provider connected yet. Choose one below to connect your own account.",
+    "catalogTitle": "Available providers",
+    "status": {
+      "active": "Active",
+      "pending_test": "Test needed",
+      "disabled": "Disabled",
+      "failed": "Failed"
+    },
+    "availability": {
+      "available": "Available",
+      "beta": "Beta",
+      "coming_soon": "Coming soon"
+    },
+    "providerNotes": {
+      "nextsms": "Built from NextSMS's official API reference. Beta until proven on live accounts.",
+      "africastalking": "Coming soon: waiting for a review of the official delivery-status documentation.",
+      "swalasms": "Coming soon: waiting for a readable copy of the official API reference.",
+      "blessedtexts": "Coming soon: no public API documentation found yet.",
+      "kilakona": "Coming soon: no public API documentation found yet."
+    },
+    "default": "Default",
+    "testMode": "Test mode",
+    "senderId": "Sender ID",
+    "senderIdHint": "3–11 letters or digits, exactly as registered with your provider.",
+    "credentials": "Credentials",
+    "notSet": "not set",
+    "lastVerified": "Verified",
+    "lastTest": "Last test",
+    "lastError": "Last error",
+    "balance": "Balance",
+    "balanceUnavailable": "Not available",
+    "webhookUrl": "Delivery report URL",
+    "needsTest": "Send a test SMS to activate this provider. Nothing else is sent until it passes.",
+    "actions": {
+      "test": "Send test SMS",
+      "setDefault": "Set as default",
+      "replace": "Replace credentials",
+      "balance": "Check balance",
+      "disable": "Disable",
+      "disconnect": "Disconnect"
+    },
+    "connect": "Connect",
+    "viewOnly": "Only owners and admins can connect providers.",
+    "connectAria": "Connect {name}",
+    "connectTitle": "Connect {name}",
+    "replaceTitle": "Replace credentials for {name}",
+    "betaNote": "Beta: built from the provider's official documentation, not yet proven on many live accounts. Check the test message arrives.",
+    "secretsNote": "Credentials are encrypted and can never be viewed again, by you, your team or Infinity Billing staff. Only the last characters are shown.",
+    "displayName": "Name (optional)",
+    "optional": "optional",
+    "fields": {
+      "api_token": "API token",
+      "callback_token": "Delivery report verify token"
+    },
+    "fieldHints": {
+      "nextsms": {
+        "api_token": "NextSMS dashboard → Customer Profile → Customization → API Keys.",
+        "callback_token": "Optional. The Verify Token you set under Customization → Webhooks, for delivery reports."
+      }
+    },
+    "environment": "Mode",
+    "environmentHint": "Test mode is accepted by the provider but nothing is delivered or charged.",
+    "environments": {
+      "live": "Live",
+      "test": "Test (nothing delivered)"
+    },
+    "docs": "Provider API documentation",
+    "cancel": "Cancel",
+    "close": "Close",
+    "connectSubmit": "Connect and verify",
+    "saveCredentials": "Save and verify",
+    "connectedNeedsTest": "{name} connected and verified. Send a test SMS to activate it.",
+    "connectedButFailed": "Connected, but the provider rejected the credentials ({error}). Replace them and try again.",
+    "replaced": "Credentials for {name} replaced. Send a test SMS to activate it again.",
+    "defaultSet": "Default provider updated.",
+    "disabledDone": "Provider disabled. Nothing is sent through it.",
+    "disconnected": "{name} disconnected.",
+    "disconnectTitle": "Disconnect {name}?",
+    "disconnectBody": "Its stored credentials are deleted. Past delivery logs are kept.",
+    "testTitle": "Send a test SMS through {name}",
+    "testBody": "One real SMS is sent to this number and may be charged by your provider.",
+    "testBodyTestMode": "Test mode: the provider accepts the message but does not deliver or charge it.",
+    "testPhone": "Phone number",
+    "sendTest": "Send test",
+    "testSent": "Test accepted by the provider. The provider is now active.",
+    "testFailed": "Test not accepted: {status} {error}"
+  },
+  "admin": {
+    "title": "SMS Providers",
+    "description": "Which SMS provider each workspace connected, its health and the last 30 days of volume.",
+    "privacy": "Workspaces connect their own provider accounts. Their credentials are encrypted and are never shown here, not even masked.",
+    "loadError": "Could not load SMS providers",
+    "emptyTitle": "No SMS Activity Yet",
+    "emptyBody": "Workspaces appear here once they connect a provider or send a message.",
+    "none": "None connected",
+    "more": "{count} connected",
+    "columns": {
+      "tenant": "Workspace",
+      "provider": "Provider",
+      "status": "Status",
+      "sender": "Sender ID",
+      "verified": "Verified",
+      "sent": "Sent (30d)",
+      "delivered": "Delivered",
+      "failed": "Failed",
+      "notSent": "Not sent"
+    }
   }
 }

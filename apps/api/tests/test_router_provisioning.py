@@ -66,6 +66,12 @@ def test_full_wizard_flow_end_to_end() -> None:
         radius_data = radius_response.json()["data"]
         assert "/radius add" in radius_data["router_config_script"]
         assert radius_data["secret"] in radius_data["nas_client_block"]
+        # Hotspot AND PPPoE use RADIUS, sourced from the tunnel IP that
+        # FreeRADIUS (and PPPoE's Packet-Src-IP-Address pin) knows it by.
+        script = radius_data["router_config_script"]
+        assert "service=hotspot,ppp" in script
+        assert f"src-address={wg_data['tunnel_ip']}" in script
+        assert "/ppp/aaa set use-radius=yes" in script
 
         # Step 6: hotspot
         hotspot_response = client.post(

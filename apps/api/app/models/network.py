@@ -295,3 +295,49 @@ class OfflineVoucher(UUIDPrimaryKeyMixin, Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()"), nullable=False
     )
+
+
+class PppoeAccount(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """A PPPoE subscriber. Authenticates at the tenant's MikroTik (PPPoE
+    server) against FreeRADIUS via the Network Agent. The username is
+    GLOBALLY unique because FreeRADIUS's radcheck has no tenant column;
+    each account is also pinned in RADIUS to its own router's WireGuard
+    source address, so it cannot authenticate through another NAS.
+
+    The password is encrypted (app.core.crypto) only so RADIUS can be
+    re-synced; it is returned to staff once, on create or reset.
+    """
+
+    __tablename__ = "pppoe_accounts"
+
+    tenant_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False
+    )
+    customer_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("customers.id"), nullable=False
+    )
+    package_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("packages.id"), nullable=False
+    )
+    router_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("routers.id"), nullable=False
+    )
+    username: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    password_encrypted: Mapped[str] = mapped_column(Text, nullable=False)
+    # PENDING | ACTIVE | SUSPENDED | EXPIRED | DISABLED
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="PENDING")
+    # pending | synced | failed | setup_required
+    radius_sync_status: Mapped[str] = mapped_column(Text, nullable=False, server_default="pending")
+    radius_sync_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    radius_synced_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    suspended_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    password_changed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("profiles.id", ondelete="SET NULL"), nullable=True
+    )

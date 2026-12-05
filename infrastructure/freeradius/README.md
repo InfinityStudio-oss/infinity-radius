@@ -32,9 +32,21 @@ infrastructure/freeradius/
 - **One RADIUS group per package** (`pkg_<package-uuid>`) — see
   `schema/mikrotik_attributes.md` for exactly how `Mikrotik-Rate-Limit`,
   `Session-Timeout`, and `Simultaneous-Use` map from a `packages` row.
-- **PAP only, no EAP** — MikroTik hotspot authenticates customers via the
-  walled-garden login page (username/password), not 802.1X, so
-  `sites-available/default` has no inner-tunnel/EAP config.
+- **PAP, CHAP and MS-CHAP; no EAP** — MikroTik hotspot logins use PAP;
+  MikroTik's PPPoE server defaults to MS-CHAPv2/CHAP, which work from the
+  same `Cleartext-Password`. No inner-tunnel/EAP config.
+- **PPPoE accounts are pinned** (apps/api/app/services/pppoe.py, written
+  through the Network Agent's `/radius/pppoe-user`). radcheck has no tenant
+  column, so each PPPoE username gets, besides its password:
+  `Packet-Src-IP-Address == <its router's WireGuard IP>` (only its own NAS
+  can authenticate it), `Framed-Protocol == PPP` (never usable as a hotspot
+  login) and `Expiration := <unix seconds>` (enforced by the stock
+  `expiration` module in `authorize`, even if the backend's expiry sweep has
+  not run). PPPoE usernames must start with a letter, so they can never
+  collide with hotspot usernames (`255XXXXXXXXX`). The router's RADIUS
+  client is added with `service=hotspot,ppp src-address=<tunnel IP>` and
+  `/ppp aaa set use-radius=yes accounting=yes` (see the backend's router
+  provisioning script).
 - **Binds only to the WireGuard interface** — never `0.0.0.0` in
   production (`RADIUS_LISTEN_ADDR` in `.env`/`radius_db.env` on the VPS).
   The local `docker-compose.yml` overrides this to `0.0.0.0` only because

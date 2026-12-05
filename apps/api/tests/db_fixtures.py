@@ -112,6 +112,9 @@ class SeededContext:
 
     tenant_id: UUID | None = None
     _user_ids: list[UUID] = field(default_factory=list)
+    # Every tenant seeded here, not only the latest (tenant_id), so tests
+    # that create several tenants leave none behind.
+    _tenant_ids: list[UUID] = field(default_factory=list)
     _conn: psycopg.Connection | None = None
 
     def __enter__(self) -> "SeededContext":
@@ -121,6 +124,7 @@ class SeededContext:
     def new_tenant(self, name: str = "Test Tenant", status: str = "ACTIVE") -> UUID:
         assert self._conn is not None
         self.tenant_id = seed_tenant(self._conn, name=name, status=status)
+        self._tenant_ids.append(self.tenant_id)
         return self.tenant_id
 
     def new_user(
@@ -212,6 +216,9 @@ class SeededContext:
         assert self._conn is not None
         for user_id in self._user_ids:
             delete_user(self._conn, user_id)
-        if self.tenant_id is not None:
-            delete_tenant(self._conn, self.tenant_id)
+        tenants = list(self._tenant_ids)
+        if self.tenant_id is not None and self.tenant_id not in tenants:
+            tenants.append(self.tenant_id)
+        for tenant_id in reversed(tenants):
+            delete_tenant(self._conn, tenant_id)
         self._conn.close()

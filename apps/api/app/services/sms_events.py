@@ -45,6 +45,7 @@ async def notify_payment_activated(*, transaction_id: UUID) -> None:
                 event="payment_successful",
                 phone=customer.phone,
                 language=lang,
+                idempotency_key=str(transaction_id),
                 values={
                     "amount": format_amount(tx.amount),
                     "package": package.name,
@@ -82,8 +83,53 @@ async def notify_subscription_activated(*, tenant_id: UUID, subscription_id: UUI
                 event="subscription_activated",
                 phone=customer.phone,
                 language=lang,
+                idempotency_key=str(subscription_id),
                 values={"package": package.name, "expiry": format_expiry(sub.expires_at, lang)},
             )
             await db.commit()
     except Exception:  # noqa: BLE001
         logger.warning("sms_events.subscription_activated_failed", exc_info=True)
+
+
+async def notify_pppoe_account_created(*, tenant_id: UUID, account_id: UUID) -> None:
+    """Tells a new PPPoE subscriber their username and package. NEVER the
+    password: that is handed over in person (or by the tenant's own
+    channel) from the one-time reveal on the dashboard."""
+    if not get_settings().sms_enabled:
+        return
+    from app.models.network import PppoeAccount
+
+    try:
+        async with AsyncSessionLocal() as db:
+            account = (
+                await db.execute(
+                    select(PppoeAccount).where(
+                        PppoeAccount.id == account_id, PppoeAccount.tenant_id == tenant_id
+                    )
+                )
+            ).scalar_one()
+            customer = (
+                await db.execute(select(Customer).where(Customer.id == account.customer_id))
+            ).scalar_one()
+            package = (
+                await db.execute(select(Package).where(Package.id == account.package_id))
+            ).scalar_one()
+            service = SmsService(db)
+            settings_row = await service._settings(tenant_id)
+            lang = settings_row.default_language if settings_row else "sw"
+            await service.notify(
+                tenant_id=tenant_id,
+                event="pppoe_account_created",
+                phone=customer.phone,
+                language=lang,
+                values={
+                    "username": account.username,
+                    "package": package.name,
+                    "expiry": format_expiry(account.expires_at, lang),
+                },
+                idempotency_key=str(account_id),
+                explicit=True,
+            )
+            await db.commit()
+    except Exception:  # noqa: BLE001
+        logger.warning("sms_events.pppoe_account_created_failed", exc_info=True)

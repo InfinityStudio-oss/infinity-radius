@@ -5,6 +5,7 @@ import {
   Banknote,
   BookOpenCheck,
   Building2,
+  Cable,
   CreditCard,
   FileSpreadsheet,
   HandCoins,
@@ -96,6 +97,7 @@ export const TENANT_NAV: NavSection[] = [
       { key: "accessPoints", href: "/dashboard/network/access-points", icon: <Wifi /> },
       { key: "tpLink", href: "/dashboard/network/tp-link", icon: <RadioTower /> },
       { key: "hotspotSites", href: "/dashboard/network/hotspot-sites", icon: <Radio /> },
+      { key: "pppoeUsers", href: "/dashboard/network/pppoe", icon: <Cable />, roles: [...NETWORK, "CUSTOMER_CARE"] },
       { key: "radiusUsers", href: "/dashboard/network/radius-users", icon: <WifiCog /> },
       { key: "liveSessions", href: "/dashboard/network/sessions", icon: <Activity /> },
       { key: "diagnostics", href: "/dashboard/network/diagnostics", icon: <Stethoscope /> },
@@ -175,6 +177,7 @@ export const ADMIN_NAV: NavSection[] = [
     items: [
       { key: "support", href: "/super-admin/operations/support", icon: <LifeBuoy /> },
       { key: "auditLogs", href: "/super-admin/operations/audit-logs", icon: <History /> },
+      { key: "smsProviders", href: "/super-admin/operations/sms", icon: <MessageSquare /> },
       { key: "systemHealth", href: "/super-admin/operations/system-health", icon: <HeartPulse /> },
       { key: "settings", href: "/super-admin/operations/settings", icon: <Settings /> },
     ],
