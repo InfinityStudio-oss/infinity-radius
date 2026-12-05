@@ -78,7 +78,6 @@ describe("WorkspaceShell", { timeout: 60_000 }, () => {
     expect(screen.getByText("Mmiliki")).toBeInTheDocument(); // role, localized
     // White-label: the sidebar carries the ISP's own name, not the platform logo.
     expect(screen.getByRole("link", { name: "ABC Internet Ltd" })).toHaveAttribute("href", "/dashboard");
-    expect(screen.getByText("AI")).toBeInTheDocument();
     expect(screen.queryByRole("img", { name: /Infinity Billing/i })).not.toBeInTheDocument();
   });
 

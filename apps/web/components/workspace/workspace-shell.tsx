@@ -153,14 +153,8 @@ export function WorkspaceShell({ variant, children }: { variant: Variant; childr
       <Link
         href={config.home}
         title={brandName ?? undefined}
-        className="flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="flex min-w-0 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <span
-          aria-hidden="true"
-          className="bg-primary text-on-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold"
-        >
-          {brandName ? initials(brandName) : ""}
-        </span>
         {brandName ? (
           <span className={cn("text-on-surface truncate text-base font-semibold", compact && "lg:sr-only")}>{brandName}</span>
         ) : (
@@ -303,12 +297,6 @@ export function WorkspaceShell({ variant, children }: { variant: Variant; childr
       />
     </div>
   );
-}
-
-function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const letters = words.length > 1 ? words[0]![0]! + words[1]![0]! : (words[0] ?? "").slice(0, 2);
-  return letters.toUpperCase();
 }
 
 function MoreLink({ item }: { item: NavItem }) {
