@@ -160,36 +160,10 @@
       "email": "Barua pepe",
       "phone": "Simu"
     },
-    "contact": {
-      "title": "Mwakilishi Aliyeidhinishwa",
-      "none": "Hakuna mmiliki aliyeunganishwa"
-    },
-    "location": {
-      "title": "Mahali",
-      "region": "Mkoa",
-      "district": "Wilaya",
-      "ward": "Kata",
-      "street": "Mtaa / Eneo",
-      "address": "Anwani"
-    },
-    "licence": {
-      "title": "TIN na Leseni ya Biashara",
-      "tin": "TIN",
-      "number": "Namba ya Leseni ya Biashara"
-    },
     "emailStatus": {
       "title": "Hali ya Uthibitisho wa Barua Pepe",
       "verified": "Barua Pepe Imethibitishwa",
       "signup": "Tarehe ya Kujisajili"
-    },
-    "timeline": {
-      "title": "Mfuatano wa Uthibitisho",
-      "submitted": "Imewasilishwa",
-      "reviewed": "Imekaguliwa",
-      "approved": "Imeidhinishwa",
-      "rejected": "Imekataliwa",
-      "reason": "Sababu ya Kukataliwa",
-      "moreInfo": "Taarifa Zaidi Zimeombwa"
     },
     "audit": {
       "title": "Shughuli za Ukaguzi",

@@ -160,36 +160,10 @@
       "email": "Email",
       "phone": "Phone"
     },
-    "contact": {
-      "title": "Authorized Contact",
-      "none": "No tenant owner linked"
-    },
-    "location": {
-      "title": "Location",
-      "region": "Region",
-      "district": "District",
-      "ward": "Ward",
-      "street": "Street / Area",
-      "address": "Address"
-    },
-    "licence": {
-      "title": "TIN & Business Licence",
-      "tin": "TIN",
-      "number": "Business Licence Number"
-    },
     "emailStatus": {
       "title": "Email Verification Status",
       "verified": "Email Verified",
       "signup": "Signup Date"
-    },
-    "timeline": {
-      "title": "Verification Timeline",
-      "submitted": "Submitted",
-      "reviewed": "Reviewed",
-      "approved": "Approved",
-      "rejected": "Rejected",
-      "reason": "Rejection Reason",
-      "moreInfo": "More Info Requested"
     },
     "audit": {
       "title": "Audit Activity",

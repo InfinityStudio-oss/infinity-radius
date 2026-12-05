@@ -162,7 +162,7 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
     );
   }
 
-  const { tenant, verification } = data.data;
+  const { tenant } = data.data;
   const canReview = tenant.status === "PENDING_VERIFICATION" || tenant.status === "MORE_INFORMATION_REQUIRED";
 
   return (
@@ -193,43 +193,9 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
           )}
         </Section>
 
-        <Section title={t("contact.title")}>
-          {data.data.owner_missing && !data.data.authorized_contact_name ? (
-            <p className="text-warning text-sm font-medium">{t("contact.none")}</p>
-          ) : (
-            <Row label={t("owner.name")} value={data.data.authorized_contact_name} />
-          )}
-        </Section>
-
-        <Section title={t("location.title")}>
-          <Row label={t("location.region")} value={tenant.region} />
-          <Row label={t("location.district")} value={tenant.district} />
-          <Row label={t("location.ward")} value={tenant.ward} />
-          <Row label={t("location.street")} value={tenant.street_area} />
-          <Row label={t("location.address")} value={tenant.address} />
-        </Section>
-
-        <Section title={t("licence.title")}>
-          <Row label={t("licence.tin")} value={tenant.tin} />
-          <Row label={t("licence.number")} value={tenant.business_license_number} />
-        </Section>
-
         <Section title={t("emailStatus.title")}>
           <Row label={t("emailStatus.verified")} value={data.data.email_verified ? t("yes") : t("no")} />
           <Row label={t("emailStatus.signup")} value={new Date(tenant.created_at).toLocaleString()} />
-        </Section>
-
-        <Section title={t("timeline.title")}>
-          <Row label={t("timeline.submitted")} value={verification?.submitted_at ? new Date(verification.submitted_at).toLocaleString() : null} />
-          <Row label={t("timeline.reviewed")} value={verification?.reviewed_at ? new Date(verification.reviewed_at).toLocaleString() : null} />
-          <Row label={t("timeline.approved")} value={verification?.approved_at ? new Date(verification.approved_at).toLocaleString() : null} />
-          <Row label={t("timeline.rejected")} value={verification?.rejected_at ? new Date(verification.rejected_at).toLocaleString() : null} />
-          {verification?.rejection_reason && (
-            <Row label={t("timeline.reason")} value={verification.rejection_reason} />
-          )}
-          {verification?.more_information_message && (
-            <Row label={t("timeline.moreInfo")} value={verification.more_information_message} />
-          )}
         </Section>
 
         <Section title={t("audit.title")}>
