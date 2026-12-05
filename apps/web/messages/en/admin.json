@@ -215,7 +215,33 @@
       "payoutDescription": "Allows this tenant to request payouts from their wallet."
     },
     "suspend": "Suspend Tenant",
-    "reactivate": "Reactivate Tenant"
+    "reactivate": "Reactivate Tenant",
+    "settlement": {
+      "title": "Settlement mode",
+      "body": "Who holds this tenant's money. Every change is versioned and written to the audit log.",
+      "loading": "Loading settlement mode…",
+      "loadError": "Couldn't load the settlement mode.",
+      "retry": "Retry",
+      "error": "Couldn't change the settlement mode. Please try again.",
+      "current": "Current",
+      "currentTag": "current",
+      "since": "since {date}",
+      "default": "default — never changed",
+      "describe": {
+        "direct_merchant_settlement": "Selcom settles straight to the tenant's own merchant account. Infinity Billing holds no funds; withdrawals don't apply.",
+        "platform_managed_wallet": "Payments are credited to the tenant's Infinity Billing wallet and paid out through withdrawals (Selcom disbursement)."
+      },
+      "confirmTitle": "Switch from {from} to {to}?",
+      "consequence": {
+        "platform_managed_wallet": "Infinity Billing will hold this tenant's money until it is withdrawn. Make sure this is commercially and legally agreed with the tenant. Withdrawals also need this tenant's Payout switch and the platform's Selcom payout settings.",
+        "direct_merchant_settlement": "Infinity Billing will stop holding this tenant's money. This is refused while the wallet still holds funds or a withdrawal is in progress."
+      },
+      "payoutOff": "This tenant's Payout switch (below) is off, so withdrawals will stay unavailable until you turn it on.",
+      "noteLabel": "Reason (required, kept in the audit trail)",
+      "notePlaceholder": "e.g. Agreed with the tenant on 5 Dec 2026 to hold funds and pay out on request",
+      "confirm": "Switch to {mode}",
+      "cancel": "Cancel"
+    }
   },
   "disbursements": {
     "title": "Disbursements",

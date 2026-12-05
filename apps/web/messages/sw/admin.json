@@ -215,7 +215,33 @@
       "payoutDescription": "Huruhusu mteja huyu kuomba malipo kutoka kwenye pochi yake."
     },
     "suspend": "Simamisha Mteja",
-    "reactivate": "Rejesha Mteja"
+    "reactivate": "Rejesha Mteja",
+    "settlement": {
+      "title": "Mfumo wa malipo kwa mteja",
+      "body": "Nani anashikilia fedha za mteja huyu. Kila mabadiliko yanahifadhiwa kwa toleo na kuandikwa kwenye kumbukumbu za ukaguzi.",
+      "loading": "Inapakia mfumo wa malipo…",
+      "loadError": "Imeshindwa kupakia mfumo wa malipo.",
+      "retry": "Jaribu tena",
+      "error": "Imeshindwa kubadilisha mfumo wa malipo. Tafadhali jaribu tena.",
+      "current": "Sasa",
+      "currentTag": "sasa",
+      "since": "tangu {date}",
+      "default": "chaguo-msingi — haijawahi kubadilishwa",
+      "describe": {
+        "direct_merchant_settlement": "Selcom inalipa moja kwa moja kwenye akaunti ya mfanyabiashara ya mteja. Infinity Billing haishikilii fedha; utoaji wa fedha hauhusiki.",
+        "platform_managed_wallet": "Malipo yanaingizwa kwenye pochi ya Infinity Billing ya mteja na kulipwa kupitia utoaji wa fedha (Selcom disbursement)."
+      },
+      "confirmTitle": "Badilisha kutoka {from} kwenda {to}?",
+      "consequence": {
+        "platform_managed_wallet": "Infinity Billing itashikilia fedha za mteja huyu hadi zitolewe. Hakikisha hili limekubaliwa kibiashara na kisheria na mteja. Utoaji wa fedha pia unahitaji swichi ya Payout ya mteja huyu na mipangilio ya Selcom payout ya jukwaa.",
+        "direct_merchant_settlement": "Infinity Billing itaacha kushikilia fedha za mteja huyu. Hili linakataliwa wakati pochi bado ina fedha au utoaji wa fedha unaendelea."
+      },
+      "payoutOff": "Swichi ya Payout ya mteja huyu (chini) imezimwa, kwa hiyo utoaji wa fedha hautapatikana hadi uiwashe.",
+      "noteLabel": "Sababu (lazima, inahifadhiwa kwenye kumbukumbu za ukaguzi)",
+      "notePlaceholder": "mf. Tumekubaliana na mteja tarehe 5 Des 2026 kushikilia fedha na kulipa akiomba",
+      "confirm": "Badilisha kwenda {mode}",
+      "cancel": "Ghairi"
+    }
   },
   "disbursements": {
     "title": "Malipo Yanayotolewa",

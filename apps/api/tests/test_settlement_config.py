@@ -4,11 +4,16 @@ DIRECT_MERCHANT_SETTLEMENT (see app.core.enums.SettlementMode), managed
 only by a super admin via `/api/v1/tenants/{tenant_id}/settlement-config`.
 """
 
-from uuid import uuid4
+import asyncio
+from decimal import Decimal
+from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
 
+from app.core.enums import LedgerDirection, WalletBucket
+from app.db.session import AsyncSessionLocal
 from app.main import app
+from app.services.wallet import WalletService
 from tests.auth_helpers import auth_header
 from tests.db_fixtures import SeededContext
 
@@ -62,9 +67,7 @@ def test_super_admin_switches_tenant_to_platform_managed_wallet() -> None:
         assert created["mode"] == "platform_managed_wallet"
         assert created["is_active"] is True
 
-        get_response = client.get(
-            f"/api/v1/tenants/{tenant_id}/settlement-config", headers=headers
-        )
+        get_response = client.get(f"/api/v1/tenants/{tenant_id}/settlement-config", headers=headers)
 
     assert get_response.status_code == 200
     assert get_response.json()["data"]["mode"] == "platform_managed_wallet"
@@ -134,3 +137,71 @@ def test_settlement_config_for_unknown_tenant_is_not_found() -> None:
         )
 
     assert response.status_code == 404
+
+
+async def _credit_available(tenant_id: UUID, actor_id: UUID, amount: str) -> None:
+    async with AsyncSessionLocal() as db:
+        await WalletService(db).create_adjustment(
+            tenant_id=tenant_id,
+            wallet_bucket=WalletBucket.AVAILABLE,
+            direction=LedgerDirection.CREDIT,
+            amount=Decimal(amount),
+            reason="test setup — seed available balance",
+            actor_id=actor_id,
+        )
+        await db.commit()
+
+
+def test_cannot_leave_managed_wallet_while_it_holds_funds() -> None:
+    with SeededContext() as ctx:
+        tenant_id = ctx.new_tenant()
+        admin_id = ctx.new_user(role_code="SUPER_ADMIN", tenant_id=None)
+        headers = auth_header(user_id=admin_id)
+        ctx.new_settlement_config(tenant_id=tenant_id)
+        asyncio.run(_credit_available(tenant_id, admin_id, "2500.00"))
+
+        response = client.post(
+            f"/api/v1/tenants/{tenant_id}/settlement-config",
+            headers=headers,
+            json={"mode": "direct_merchant_settlement"},
+        )
+        current = client.get(f"/api/v1/tenants/{tenant_id}/settlement-config", headers=headers)
+
+    assert response.status_code == 422
+    assert "still holds funds" in response.json()["error"]["message"]
+    assert current.json()["data"]["mode"] == "platform_managed_wallet"
+
+
+def test_cannot_leave_managed_wallet_while_a_withdrawal_is_open() -> None:
+    with SeededContext() as ctx:
+        tenant_id = ctx.new_tenant()
+        admin_id = ctx.new_user(role_code="SUPER_ADMIN", tenant_id=None)
+        headers = auth_header(user_id=admin_id)
+        ctx.new_settlement_config(tenant_id=tenant_id)
+        assert ctx._conn is not None
+        wallet_id, destination_id = uuid4(), uuid4()
+        with ctx._conn.cursor() as cur:
+            # Empty wallet, so only the open withdrawal can block the switch.
+            cur.execute(
+                "INSERT INTO tenant_wallets (id, tenant_id) VALUES (%s, %s)",
+                (wallet_id, tenant_id),
+            )
+            cur.execute(
+                "INSERT INTO withdrawal_destinations (id, tenant_id, label, channel) "
+                "VALUES (%s, %s, 'Test', 'mobile_money')",
+                (destination_id, tenant_id),
+            )
+            cur.execute(
+                "INSERT INTO withdrawals (tenant_id, wallet_id, destination_id, amount, status) "
+                "VALUES (%s, %s, %s, 1000, 'PROCESSING')",
+                (tenant_id, wallet_id, destination_id),
+            )
+
+        response = client.post(
+            f"/api/v1/tenants/{tenant_id}/settlement-config",
+            headers=headers,
+            json={"mode": "direct_merchant_settlement"},
+        )
+
+    assert response.status_code == 422
+    assert "still in progress" in response.json()["error"]["message"]

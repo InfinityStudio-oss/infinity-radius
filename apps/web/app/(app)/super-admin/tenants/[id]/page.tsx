@@ -8,6 +8,7 @@ import { useStatusLabel } from "@/lib/use-status-label";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
 import { useAccessToken } from "@/lib/hooks/use-access-token";
 import { apiMutate, ApiClientError } from "@/lib/api-client";
+import { SettlementModeSection } from "@/components/super-admin/settlement-mode-section";
 
 interface TenantDetail {
   tenant: {
@@ -326,6 +327,8 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
           </div>
         </div>
       )}
+
+      <SettlementModeSection tenantId={id} payoutEnabled={data.data.payout_enabled} onChanged={refetch} />
 
       <div className="border-outline-variant/40 bg-surface-container-low rounded-lg border p-4">
         <h2 className="text-on-surface text-sm font-semibold">{t("access.title")}</h2>

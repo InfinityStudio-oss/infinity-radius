@@ -8,15 +8,28 @@ to PLATFORM_MANAGED_WALLET, where the full withdrawal/maker-checker flow
 in app/services/payouts.py applies.
 """
 
+from decimal import Decimal
 from uuid import UUID
 
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.enums import SettlementMode
+from app.core.enums import SettlementMode, WithdrawalStatus
 from app.core.errors import DomainValidationError
-from app.models.finance import TenantSettlementConfig
+from app.models.finance import TenantSettlementConfig, TenantWallet, Withdrawal
 from app.repositories.finance import TenantSettlementConfigRepository
 from app.services.audit import write_audit_log
+
+# A withdrawal in any of these states still has money reserved or in
+# flight with Selcom; leaving PLATFORM_MANAGED_WALLET then would strand it,
+# because withdrawals are refused outside that mode.
+_OPEN_WITHDRAWAL_STATUSES = (
+    WithdrawalStatus.DRAFT,
+    WithdrawalStatus.PENDING_APPROVAL,
+    WithdrawalStatus.APPROVED,
+    WithdrawalStatus.PROCESSING,
+    WithdrawalStatus.AMBIGUOUS,
+)
 
 
 class SettlementConfigService:
@@ -48,6 +61,12 @@ class SettlementConfigService:
         current = await self.get_active(tenant_id=tenant_id)
         if current is not None and SettlementMode(current.mode) is mode:
             raise DomainValidationError(f"Tenant is already in {mode.value} mode")
+        if (
+            current is not None
+            and SettlementMode(current.mode) is SettlementMode.PLATFORM_MANAGED_WALLET
+            and mode is not SettlementMode.PLATFORM_MANAGED_WALLET
+        ):
+            await self._ensure_nothing_held(tenant_id=tenant_id)
 
         if current is not None:
             await self.repo.update(current, is_active=False)
@@ -74,3 +93,37 @@ class SettlementConfigService:
         )
 
         return created
+
+    async def _ensure_nothing_held(self, *, tenant_id: UUID) -> None:
+        """Refuse to leave PLATFORM_MANAGED_WALLET while Infinity Billing still
+        holds, reserves or is paying out any of the tenant's money."""
+        wallet = (
+            await self.db.execute(select(TenantWallet).where(TenantWallet.tenant_id == tenant_id))
+        ).scalar_one_or_none()
+        if wallet is not None and any(
+            Decimal(str(value or 0)) != 0
+            for value in (
+                wallet.available_balance_tzs,
+                wallet.pending_balance_tzs,
+                wallet.reserved_balance_tzs,
+            )
+        ):
+            raise DomainValidationError(
+                "This tenant's Infinity Billing wallet still holds funds. Pay them out "
+                "(or resolve them) before switching to direct merchant settlement."
+            )
+        open_withdrawals = (
+            await self.db.execute(
+                select(func.count())
+                .select_from(Withdrawal)
+                .where(
+                    Withdrawal.tenant_id == tenant_id,
+                    Withdrawal.status.in_([s.value for s in _OPEN_WITHDRAWAL_STATUSES]),
+                )
+            )
+        ).scalar_one()
+        if open_withdrawals:
+            raise DomainValidationError(
+                "This tenant has withdrawals that are still in progress. Wait for them to "
+                "finish before switching to direct merchant settlement."
+            )
