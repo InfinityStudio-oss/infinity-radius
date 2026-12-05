@@ -18,6 +18,7 @@
 @source "../../../packages/ui/src";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant compact (&:where([data-density="compact"] *));
 
 @theme {
   --color-border: var(--color-outline-variant);

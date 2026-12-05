@@ -23,7 +23,8 @@ import {
   type InfinityBillingGateway,
   type TenantGateway,
 } from "@/lib/payment-gateways";
-import { AvailabilityBadge, ProviderMonogram } from "./provider-catalog";
+import { AvailabilityBadge } from "./provider-catalog";
+import { ProviderLogo } from "./provider-logo";
 
 const CARD = "bg-surface-container-low border-outline-variant/60 rounded-2xl border p-5";
 const ACTION =
@@ -159,12 +160,12 @@ export function TenantGatewayCard({
     <article aria-label={gateway.display_name} className={CARD}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <ProviderMonogram provider={{ name: gateway.provider_name, monogram: "" }} size="sm" />
+          <ProviderLogo provider={{ key: gateway.provider, name: gateway.provider_name }} size="sm" />
           <div>
-          <h3 className="text-on-surface font-semibold">{gateway.display_name}</h3>
-          <p className="text-on-surface-variant text-xs">
-            {gateway.provider_name} · {gateway.environment === "production" ? t("production") : t("sandbox")}
-          </p>
+            <h3 className="text-on-surface font-semibold">{gateway.display_name}</h3>
+            <p className="text-on-surface-variant text-xs">
+              {gateway.provider_name} · {gateway.environment === "production" ? t("production") : t("sandbox")}
+            </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">

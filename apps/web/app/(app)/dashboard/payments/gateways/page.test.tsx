@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
@@ -86,7 +86,34 @@ const AZAMPAY: ProviderDef = {
   status_note: "api note",
   credential_fields: [],
 };
-const CATALOG = [AZAMPAY, INFINITYPAY, CLICKPESA];
+const SELCOM: ProviderDef = {
+  ...BASE,
+  key: "SELCOM_BYO",
+  name: "Selcom",
+  monogram: "SC",
+  description: "api text",
+  availability: "beta",
+  capabilities: ["collections", "mobile_money", "status_check", "card", "bank"],
+  environments: ["production"],
+  webhook_support: "unverifiable",
+  sort_order: 10,
+  status_note: "api note",
+  website: "https://www.selcom.net",
+  credential_fields: [
+    { key: "api_key", label: "API key", secret: true, required: true, help_text: null, input_type: "password", max_length: 512 },
+  ],
+};
+const comingSoon = (key: string, name: string, monogram: string, sort_order: number): ProviderDef => ({
+  ...AZAMPAY,
+  key,
+  name,
+  monogram,
+  sort_order,
+});
+const DALIPAY = comingSoon("DALIPAY", "DaliPay", "DP", 40);
+const SONICPESA = comingSoon("SONICPESA", "SonicPesa", "SP", 50);
+const CATALOG = [SELCOM, AZAMPAY, INFINITYPAY, DALIPAY, SONICPESA, CLICKPESA];
+const SIX = ["Selcom", "AzamPay", "InfinityPay", "DaliPay", "SonicPesa", "ClickPesa"];
 
 const WEBHOOK = "https://api.example.test/api/v1/webhooks/payment-gateways/infinitypay/gw_abc";
 
@@ -171,20 +198,158 @@ describe("PaymentGatewaysPage", () => {
     expect(await screen.findByText("My own gateway — InfinityPay")).toBeInTheDocument();
   });
 
-  it("lists only the API's providers, localized, with Connect only where connectable", async () => {
+  it("shows exactly the six catalog providers as compact cards without copy, buttons or links", async () => {
     serve(overview());
     renderWithProviders(<PaymentGatewaysPage />);
 
     const list = await screen.findByRole("list", { name: "Payment providers" });
-    const items = within(list).getAllByRole("listitem", { name: /pay|pesa/i });
-    expect(items.map((li) => li.getAttribute("aria-label"))).toEqual(["AzamPay", "InfinityPay", "ClickPesa"]);
-    expect(within(list).getAllByRole("button", { name: /^connect$/i })).toHaveLength(2);
-    const azampay = within(list).getByRole("listitem", { name: "AzamPay" });
-    expect(within(azampay).getByText("Coming soon")).toBeInTheDocument();
-    expect(within(azampay).queryByRole("button", { name: /^connect$/i })).not.toBeInTheDocument();
-    // Localized copy, not the API's fallback text.
-    expect(within(azampay).queryByText("api text")).not.toBeInTheDocument();
+    const items = within(list).getAllByRole("listitem");
+    expect(items.map((li) => li.getAttribute("aria-label"))).toEqual(SIX);
+    // No description paragraphs, notes, Connect/Docs/Website controls on the cards.
+    expect(within(list).queryByText(/merchant account/i)).not.toBeInTheDocument();
+    expect(within(list).queryByText("api text")).not.toBeInTheDocument();
+    expect(within(list).queryByText("api note")).not.toBeInTheDocument();
+    expect(within(list).queryAllByRole("link")).toHaveLength(0);
+    expect(within(list).queryByRole("button", { name: /^connect$/i })).not.toBeInTheDocument();
+    expect(within(list).queryByText(/^(docs|documentation|website)$/i)).not.toBeInTheDocument();
+    // Meta line and badge.
+    const clickpesa = within(list).getByRole("listitem", { name: "ClickPesa" });
+    expect(within(clickpesa).getByText("TZ · TZS · Production")).toBeInTheDocument();
+    expect(within(clickpesa).getByText("Beta")).toBeInTheDocument();
+    expect(within(within(list).getByRole("listitem", { name: "AzamPay" })).getByText("Coming soon")).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/flutterwave|pesapal|paystack|dpo|pawapay|zenopay/i);
+  });
+
+  it("caps capability chips at three and summarises the rest", async () => {
+    serve(overview());
+    renderWithProviders(<PaymentGatewaysPage />);
+    const selcom = within(await screen.findByRole("list", { name: "Payment providers" })).getByRole("listitem", {
+      name: "Selcom",
+    });
+    expect(within(selcom).getByText("Collections")).toBeInTheDocument();
+    expect(within(selcom).getByText("Mobile money")).toBeInTheDocument();
+    expect(within(selcom).getByText("Payment status")).toBeInTheDocument();
+    expect(within(selcom).queryByText("Cards")).not.toBeInTheDocument();
+    expect(within(selcom).getByText("+2")).toBeInTheDocument();
+  });
+
+  it("renders official logos from local assets and falls back to initials", async () => {
+    serve(overview());
+    renderWithProviders(<PaymentGatewaysPage />);
+    const list = await screen.findByRole("list", { name: "Payment providers" });
+    const logo = (name: string) => within(list).getByRole("listitem", { name }).querySelector("img");
+    expect(logo("Selcom")).toHaveAttribute("src", "/providers/selcom.png");
+    expect(logo("InfinityPay")).toHaveAttribute("src", "/providers/infinitypay.png");
+    expect(logo("ClickPesa")).toHaveAttribute("src", "/providers/clickpesa.png");
+    expect(logo("DaliPay")).toHaveAttribute("src", "/providers/dalipay.png");
+    expect(logo("SonicPesa")).toHaveAttribute("src", "/providers/sonicpesa.png");
+    for (const name of SIX) expect(logo(name)?.getAttribute("src") ?? "").not.toMatch(/^https?:/);
+    // AzamPay has no safe official asset: initials badge.
+    const azampay = within(list).getByRole("listitem", { name: "AzamPay" });
+    expect(logo("AzamPay")).toBeNull();
+    expect(within(azampay).getByTestId("provider-logo-fallback")).toHaveTextContent("AZ");
+    // A broken image also falls back.
+    fireEvent.error(logo("Selcom") as HTMLImageElement);
+    expect(within(within(list).getByRole("listitem", { name: "Selcom" })).getByTestId("provider-logo-fallback")).toHaveTextContent("SC");
+  });
+
+  it("opens Connect from the whole card, and Manage from a connected card", async () => {
+    serve(overview({ gateways: [gateway()] }));
+    const user = userEvent.setup();
+    renderWithProviders(<PaymentGatewaysPage />);
+    const list = await screen.findByRole("list", { name: "Payment providers" });
+
+    await user.click(within(list).getByRole("button", { name: "Connect ClickPesa payment gateway" }));
+    const connect = screen.getByRole("dialog", { name: "Connect ClickPesa" });
+    // Detail lives in the drawer.
+    expect(within(connect).getByRole("link", { name: /documentation/i })).toHaveAttribute("href", "https://docs.clickpesa.com");
+    expect(within(connect).getByText(/Client ID and API key/)).toBeInTheDocument();
+    expect(within(connect).getByText("Status confirmed through the provider's API")).toBeInTheDocument();
+    await user.click(within(connect).getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    expect(within(list).queryByRole("button", { name: "Connect InfinityPay payment gateway" })).not.toBeInTheDocument();
+    await user.click(within(list).getByRole("button", { name: "Manage InfinityPay payment gateway" }));
+    const manage = screen.getByRole("dialog", { name: "Manage InfinityPay" });
+    const integration = within(manage).getByRole("article", { name: "My InfinityPay" });
+    expect(within(integration).getByText("••••7Y3K")).toBeInTheDocument();
+    expect(within(integration).getByText(WEBHOOK)).toBeInTheDocument();
+    for (const action of [/test connection/i, /replace credentials/i, /disable/i, /disconnect/i]) {
+      expect(within(integration).getByRole("button", { name: action })).toBeInTheDocument();
+    }
+    expect(within(manage).getByRole("link", { name: /view payments/i })).toHaveAttribute("href", "/dashboard/finance/payments");
+  });
+
+  it("shows Test connection results inside the Manage drawer", async () => {
+    serve(overview({ gateways: [gateway()] }));
+    mutateMock.mockResolvedValue({
+      success: true,
+      data: { outcome: "connected", message: "InfinityPay accepted your secret key.", gateway: gateway() },
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<PaymentGatewaysPage />);
+    await user.click(await screen.findByRole("button", { name: "Manage InfinityPay payment gateway" }));
+    const manage = screen.getByRole("dialog", { name: "Manage InfinityPay" });
+    await user.click(within(manage).getByRole("button", { name: /test connection/i }));
+    expect(await within(manage).findByRole("status")).toHaveTextContent("My InfinityPay: InfinityPay accepted your secret key.");
+  });
+
+  it("closes the drawer before asking to disconnect", async () => {
+    serve(overview({ gateways: [gateway()] }));
+    const user = userEvent.setup();
+    renderWithProviders(<PaymentGatewaysPage />);
+    await user.click(await screen.findByRole("button", { name: "Manage InfinityPay payment gateway" }));
+    const manage = screen.getByRole("dialog", { name: "Manage InfinityPay" });
+    await user.click(within(manage).getByRole("button", { name: /disconnect/i }));
+    expect(screen.queryByRole("dialog", { name: "Manage InfinityPay" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
+  });
+
+  it("never opens setup from a Coming soon card", async () => {
+    serve(overview());
+    const user = userEvent.setup();
+    renderWithProviders(<PaymentGatewaysPage />);
+    const list = await screen.findByRole("list", { name: "Payment providers" });
+    const azampay = within(list).getByRole("listitem", { name: "AzamPay" });
+    expect(within(azampay).queryByRole("button")).not.toBeInTheDocument();
+    const card = within(azampay).getByRole("group", { name: "AzamPay payment gateway, coming soon" });
+    expect(card).toHaveAttribute("aria-disabled", "true");
+    expect(card.className).toContain("cursor-not-allowed");
+    await user.click(card);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens a card from the keyboard with Enter and Space and shows a focus ring", async () => {
+    serve(overview({ gateways: [gateway()] }));
+    const user = userEvent.setup();
+    renderWithProviders(<PaymentGatewaysPage />);
+    const list = await screen.findByRole("list", { name: "Payment providers" });
+
+    const selcom = within(list).getByRole("button", { name: "Connect Selcom payment gateway" });
+    expect(selcom.className).toContain("focus-visible:ring-2");
+    selcom.focus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("dialog", { name: "Connect Selcom" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    within(list).getByRole("button", { name: "Manage InfinityPay payment gateway" }).focus();
+    await user.keyboard(" ");
+    expect(screen.getByRole("dialog", { name: "Manage InfinityPay" })).toBeInTheDocument();
+  });
+
+  it("lays the cards out 1 / 2 / 3 columns with consistent heights for both densities", async () => {
+    serve(overview());
+    renderWithProviders(<PaymentGatewaysPage />);
+    const list = await screen.findByRole("list", { name: "Payment providers" });
+    expect(list.className).toContain("grid-cols-1");
+    expect(list.className).toContain("md:grid-cols-2");
+    expect(list.className).toContain("lg:grid-cols-3");
+    expect(list.className).not.toMatch(/grid-cols-[4-9]/);
+    const card = within(list).getByRole("button", { name: "Connect ClickPesa payment gateway" });
+    expect(card.className).toContain("min-h-[148px]");
+    expect(card.className).toContain("compact:min-h-[116px]");
+    expect(card.className).toContain("h-full");
   });
 
   it("filters and searches the catalog", async () => {
@@ -194,15 +359,15 @@ describe("PaymentGatewaysPage", () => {
     const list = await screen.findByRole("list", { name: "Payment providers" });
     const names = () =>
       within(screen.getByRole("list", { name: "Payment providers" }))
-        .getAllByRole("listitem", { name: /pay|pesa/i })
+        .getAllByRole("listitem")
         .map((li) => li.getAttribute("aria-label"));
 
     await user.click(screen.getByRole("radio", { name: "Coming soon" }));
-    expect(names()).toEqual(["AzamPay"]);
+    expect(names()).toEqual(["AzamPay", "DaliPay", "SonicPesa"]);
     await user.click(screen.getByRole("radio", { name: "Connected" }));
     expect(names()).toEqual(["InfinityPay"]);
     await user.click(screen.getByRole("radio", { name: "Available" }));
-    expect(names()).toEqual(["InfinityPay", "ClickPesa"]);
+    expect(names()).toEqual(["Selcom", "InfinityPay", "ClickPesa"]);
     await user.click(screen.getByRole("radio", { name: "All" }));
     await user.type(screen.getByRole("searchbox", { name: /search providers/i }), "click");
     expect(names()).toEqual(["ClickPesa"]);
@@ -225,7 +390,7 @@ describe("PaymentGatewaysPage", () => {
     renderWithProviders(<PaymentGatewaysPage />);
 
     const list = await screen.findByRole("list", { name: "Payment providers" });
-    await user.click(within(within(list).getByRole("listitem", { name: "InfinityPay" })).getByRole("button", { name: /^connect$/i }));
+    await user.click(within(list).getByRole("button", { name: "Connect InfinityPay payment gateway" }));
     const dialog = screen.getByRole("dialog", { name: /connect infinitypay/i });
 
     await user.click(within(dialog).getByRole("button", { name: "Continue" }));
@@ -274,7 +439,7 @@ describe("PaymentGatewaysPage", () => {
     renderWithProviders(<PaymentGatewaysPage />);
 
     const list = await screen.findByRole("list", { name: "Payment providers" });
-    await user.click(within(within(list).getByRole("listitem", { name: "InfinityPay" })).getByRole("button", { name: /^connect$/i }));
+    await user.click(within(list).getByRole("button", { name: "Connect InfinityPay payment gateway" }));
     const dialog = screen.getByRole("dialog", { name: /connect infinitypay/i });
     await user.click(within(dialog).getByRole("button", { name: "Continue" }));
     await user.click(within(dialog).getByRole("button", { name: "Continue" }));
@@ -338,7 +503,11 @@ describe("PaymentGatewaysPage", () => {
 
     const card = await screen.findByRole("article", { name: "My InfinityPay" });
     expect(within(card).queryByRole("button", { name: /test connection/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^connect$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^connect/i })).not.toBeInTheDocument();
+    // Unconnected providers are locked; the connected one opens read-only.
+    const list = screen.getByRole("list", { name: "Payment providers" });
+    expect(within(list).getByRole("group", { name: /ClickPesa payment gateway, not available/ })).toHaveAttribute("aria-disabled", "true");
+    expect(within(list).getByRole("button", { name: "View InfinityPay payment gateway" })).toBeInTheDocument();
   });
 
   it("reports the verification result from Test connection", async () => {
@@ -360,7 +529,7 @@ describe("PaymentGatewaysPage", () => {
     expect(await screen.findByText("Hakuna Payment Gateway iliyounganishwa")).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Wanakuja hivi karibuni" })).toBeInTheDocument();
     expect(screen.getAllByText("Inakuja hivi karibuni").length).toBeGreaterThan(0);
-    expect(screen.getByText(/Production pekee/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Unganisha Payment Gateway ya ClickPesa" })).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/gateways\.(catalog|wizard|card|mode)\./);
   });
 });

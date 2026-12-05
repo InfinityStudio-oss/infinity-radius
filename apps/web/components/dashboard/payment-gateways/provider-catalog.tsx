@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { BookOpen, CheckCircle2, ExternalLink, FlaskConical, Hourglass, Plug, Search, Webhook } from "lucide-react";
+import { CheckCircle2, ChevronRight, FlaskConical, Hourglass, Plug, Search } from "lucide-react";
 import { cn } from "@infinity-radius/ui";
 import { isConnectable, type ProviderDef, type TenantGateway } from "@/lib/payment-gateways";
+import { ProviderLogo } from "./provider-logo";
 
 /** Localized description/note for a catalog provider, falling back to the
  * API's English text for any provider without a translation. */
@@ -23,22 +24,16 @@ export function useProviderText() {
 export type CatalogFilter = "all" | "available" | "connected" | "coming_soon";
 const FILTERS: CatalogFilter[] = ["all", "available", "connected", "coming_soon"];
 
-export function ProviderMonogram({ provider, size = "md" }: { provider: Pick<ProviderDef, "monogram" | "name">; size?: "sm" | "md" }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "bg-primary/10 text-primary flex shrink-0 items-center justify-center rounded-xl font-bold tracking-tight",
-        size === "md" ? "h-10 w-10 text-sm" : "h-8 w-8 text-xs",
-      )}
-    >
-      {provider.monogram || provider.name.slice(0, 2).toUpperCase()}
-    </span>
-  );
-}
-
-export function AvailabilityBadge({ availability }: { availability: ProviderDef["availability"] }) {
+export function AvailabilityBadge({ availability }: { availability: ProviderDef["availability"] | "connected" }) {
   const t = useTranslations("gateways.catalog");
+  if (availability === "connected") {
+    return (
+      <span className="bg-primary/10 text-primary inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold">
+        <Plug size={12} aria-hidden="true" />
+        {t("connectedTag")}
+      </span>
+    );
+  }
   const style =
     availability === "available"
       ? "bg-success/10 text-success"
@@ -47,11 +42,26 @@ export function AvailabilityBadge({ availability }: { availability: ProviderDef[
         : "bg-surface-container-high text-on-surface-variant";
   const Icon = availability === "available" ? CheckCircle2 : availability === "beta" ? FlaskConical : Hourglass;
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", style)}>
+    <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", style)}>
       <Icon size={12} aria-hidden="true" />
       {t(`availability.${availability}`)}
     </span>
   );
+}
+
+export const MAX_CARD_CHIPS = 3;
+
+/** "TZ · TZS · Sandbox / Production" — one compact line. */
+export function useProviderMeta() {
+  const t = useTranslations("gateways.catalog");
+  return (provider: Pick<ProviderDef, "countries" | "currencies" | "environments">) =>
+    [
+      provider.countries.join(", "),
+      provider.currencies.join(", "),
+      provider.environments.map((e) => (t.has(`env.${e}`) ? t(`env.${e}`) : e)).join(" / "),
+    ]
+      .filter(Boolean)
+      .join(" · ");
 }
 
 interface ProviderCatalogProps {
@@ -60,17 +70,30 @@ interface ProviderCatalogProps {
   canManage: boolean;
   storageAvailable: boolean;
   onConnect: (provider: ProviderDef) => void;
+  onManage: (provider: ProviderDef) => void;
+}
+
+type CardMode = "connect" | "manage" | "view" | "coming_soon" | "locked";
+
+function cardMode(provider: ProviderDef, connected: boolean, canManage: boolean, storageAvailable: boolean): CardMode {
+  if (connected) return canManage ? "manage" : "view";
+  if (!isConnectable(provider)) return "coming_soon";
+  return canManage && storageAvailable ? "connect" : "locked";
 }
 
 /**
  * The closed provider catalog from GET /payment-gateways/providers — no
- * provider is invented client-side. Search matches name and description;
- * "Available" means connectable (available or beta).
+ * provider is invented client-side. Cards are deliberately small: logo,
+ * name, one badge, one meta line and at most three capability chips. The
+ * whole card is the control — Connect opens the connect drawer, a
+ * connected provider opens Manage, and Coming soon opens nothing. All
+ * detail (description, webhooks, docs, website) lives in the drawer.
  */
-export function ProviderCatalog({ providers, gateways, canManage, storageAvailable, onConnect }: ProviderCatalogProps) {
+export function ProviderCatalog({ providers, gateways, canManage, storageAvailable, onConnect, onManage }: ProviderCatalogProps) {
   const t = useTranslations("gateways.catalog");
   const tc = useTranslations("gateways.card.capabilities");
   const text = useProviderText();
+  const meta = useProviderMeta();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<CatalogFilter>("all");
   const connected = useMemo(() => new Set(gateways.map((g) => g.provider)), [gateways]);
@@ -124,98 +147,83 @@ export function ProviderCatalog({ providers, gateways, canManage, storageAvailab
           {query ? t("noMatch", { query }) : t("emptyFilter")}
         </p>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3" aria-label={t("listLabel")}>
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3" aria-label={t("listLabel")}>
           {visible.map((provider) => {
             const isConnected = connected.has(provider.key);
-            const connectable = isConnectable(provider);
-            return (
-              <li
-                key={provider.key}
-                className="bg-surface-container-low border-outline-variant/60 flex flex-col rounded-2xl border p-4"
-                aria-label={provider.name}
-              >
-                <div className="flex items-start gap-3">
-                  <ProviderMonogram provider={provider} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-on-surface font-semibold">{provider.name}</h3>
-                      <AvailabilityBadge availability={provider.availability} />
-                      {isConnected && (
-                        <span className="text-primary inline-flex items-center gap-1 text-[11px] font-semibold">
-                          <Plug size={12} aria-hidden="true" /> {t("connectedTag")}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-on-surface-variant mt-1 text-xs">
-                      {provider.countries.join(", ")} · {provider.currencies.join(", ")}
-                      {provider.environments.length > 0 && (
-                        <>
-                          {" · "}
-                          {provider.environments.map((e) => t(`env.${e}`)).join(" / ")}
-                        </>
-                      )}
-                    </p>
-                  </div>
-                </div>
+            const mode = cardMode(provider, isConnected, canManage, storageAvailable);
+            const interactive = mode === "connect" || mode === "manage" || mode === "view";
+            const chips = provider.capabilities.slice(0, MAX_CARD_CHIPS);
+            const extra = provider.capabilities.length - chips.length;
+            const label = {
+              connect: t("cardConnect", { name: provider.name }),
+              manage: t("cardManage", { name: provider.name }),
+              view: t("cardView", { name: provider.name }),
+              coming_soon: t("cardComingSoon", { name: provider.name }),
+              locked: t("cardLocked", { name: provider.name }),
+            }[mode];
 
-                <p className="text-on-surface-variant mt-3 text-sm leading-relaxed">{text(provider).description}</p>
-
-                {provider.capabilities.length > 0 && (
-                  <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={t("capabilitiesLabel")}>
-                    {provider.capabilities.map((c) => (
-                      <li key={c} className="bg-surface-container-high text-on-surface-variant rounded-full px-2 py-0.5 text-[11px]">
+            const content = (
+              <>
+                <span className="flex items-center gap-3">
+                  <ProviderLogo provider={provider} />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="text-on-surface truncate font-semibold">{provider.name}</span>
+                      <AvailabilityBadge availability={isConnected ? "connected" : provider.availability} />
+                    </span>
+                    <span className="text-on-surface-variant mt-0.5 block truncate text-xs">{meta(provider)}</span>
+                  </span>
+                </span>
+                {chips.length > 0 && (
+                  <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-3" aria-hidden="true">
+                    {chips.map((c) => (
+                      <span key={c} className="bg-surface-container-high text-on-surface-variant rounded-full px-2 py-0.5 text-[11px]">
                         {tc.has(c) ? tc(c) : c}
-                      </li>
+                      </span>
                     ))}
-                  </ul>
+                    {extra > 0 && (
+                      <span className="text-on-surface-variant rounded-full px-1 text-[11px] font-semibold" title={t("moreCapabilitiesLabel", { count: extra })}>
+                        {t("moreCapabilities", { count: extra })}
+                      </span>
+                    )}
+                  </span>
                 )}
-
-                {connectable && (
-                  <p className="text-on-surface-variant mt-2 flex items-center gap-1.5 text-xs">
-                    <Webhook size={13} aria-hidden="true" /> {t(`webhook.${provider.webhook_support}`)}
-                  </p>
+                {interactive && (
+                  <ChevronRight
+                    size={16}
+                    aria-hidden="true"
+                    className="text-on-surface-variant absolute bottom-3 right-3 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                  />
                 )}
+              </>
+            );
 
-                {text(provider).note && (
-                  <p className="bg-surface-container text-on-surface-variant mt-3 rounded-lg px-3 py-2 text-xs leading-relaxed">
-                    {text(provider).note}
-                  </p>
+            const base =
+              "group relative flex h-full min-h-[148px] w-full flex-col rounded-2xl border p-4 text-left compact:min-h-[116px] compact:p-3";
+            return (
+              <li key={provider.key} aria-label={provider.name} data-mode={mode} className="h-full">
+                {interactive ? (
+                  <button
+                    type="button"
+                    aria-label={label}
+                    onClick={() => (mode === "connect" ? onConnect(provider) : onManage(provider))}
+                    className={cn(
+                      base,
+                      "bg-surface-container-low border-outline-variant/60 hover:border-primary/50 hover:bg-surface-container focus-visible:ring-primary cursor-pointer outline-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2",
+                    )}
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <div
+                    role="group"
+                    aria-label={label}
+                    aria-disabled="true"
+                    className={cn(base, "bg-surface-container-low/60 border-outline-variant/40 cursor-not-allowed opacity-80")}
+                  >
+                    {content}
+                  </div>
                 )}
-
-                <div className="mt-auto flex flex-wrap items-center gap-3 pt-4">
-                  {connectable && canManage && !isConnected && (
-                    <button
-                      type="button"
-                      disabled={!storageAvailable}
-                      onClick={() => onConnect(provider)}
-                      className="bg-primary text-on-primary focus-visible:ring-primary inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50"
-                    >
-                      <Plug size={14} aria-hidden="true" /> {t("connect")}
-                    </button>
-                  )}
-                  {provider.documentation_url && (
-                    <a
-                      href={provider.documentation_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary inline-flex items-center gap-1 text-xs font-semibold hover:underline"
-                    >
-                      <BookOpen size={13} aria-hidden="true" /> {t("docs")}
-                      <ExternalLink size={11} aria-hidden="true" />
-                    </a>
-                  )}
-                  {provider.website && (
-                    <a
-                      href={provider.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-on-surface-variant hover:text-on-surface inline-flex items-center gap-1 text-xs font-semibold"
-                    >
-                      {t("website")}
-                      <ExternalLink size={11} aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
               </li>
             );
           })}

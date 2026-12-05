@@ -192,7 +192,16 @@
         "description": "Receive mobile money payments into your own ClickPesa account using a ClickPesa application's Client ID and API key.",
         "note": "Production only — ClickPesa has no sandbox. Connect and verify now; collecting through ClickPesa isn't live in Infinity Billing yet. ClickPesa webhooks can't be authenticated from its documentation, so payment status is always confirmed through ClickPesa's API."
       }
-    }
+    },
+    "cardConnect": "Connect {name} payment gateway",
+    "cardManage": "Manage {name} payment gateway",
+    "cardView": "View {name} payment gateway",
+    "cardComingSoon": "{name} payment gateway, coming soon",
+    "cardLocked": "{name} payment gateway, not available to connect right now",
+    "moreCapabilities": "+{count}",
+    "moreCapabilitiesLabel": "{count} more capabilities",
+    "environmentsLabel": "Environments",
+    "webhookLabel": "Webhooks"
   },
   "wizard": {
     "title": "Connect {name}",
@@ -249,5 +258,12 @@
     "defaultError": "Couldn't change the default. Please try again.",
     "defaultNeedsVerify": "Verify the connection first. Only a verified gateway can become your default.",
     "defaultNotCollecting": "This gateway can't take payments in Infinity Billing yet, so it can't be your default. Infinity Billing Gateway stays your default."
+  },
+  "manage": {
+    "title": "Manage {name}",
+    "viewTitle": "{name}",
+    "transactions": "Transactions",
+    "transactionsBody": "Payments taken through this gateway appear on the Payments page with the provider shown.",
+    "viewPayments": "View payments"
   }
 }

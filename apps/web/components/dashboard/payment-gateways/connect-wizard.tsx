@@ -2,14 +2,15 @@
 
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Copy, Loader2, Lock, PlugZap, ShieldCheck, Star } from "lucide-react";
+import { BookOpen, Check, Copy, ExternalLink, Loader2, Lock, PlugZap, ShieldCheck, Star, Webhook } from "lucide-react";
 import { cn } from "@infinity-radius/ui";
 import { ApiClientError, apiMutate } from "@/lib/api-client";
 import { useAccessToken } from "@/lib/hooks/use-access-token";
 import type { ProviderDef, TenantGateway, VerificationResult } from "@/lib/payment-gateways";
 import { SecureCredentialField } from "./credentials-dialog";
 import { GatewayModal } from "./gateway-modal";
-import { AvailabilityBadge, ProviderMonogram, useProviderText } from "./provider-catalog";
+import { AvailabilityBadge, useProviderMeta, useProviderText } from "./provider-catalog";
+import { ProviderLogo } from "./provider-logo";
 
 const STEPS = ["provider", "environment", "credentials", "webhook", "verify", "default"] as const;
 type Step = (typeof STEPS)[number];
@@ -41,7 +42,10 @@ interface ConnectWizardProps {
 export function ConnectWizard({ provider, onClose, onChanged }: ConnectWizardProps) {
   const t = useTranslations("gateways.wizard");
   const { token } = useAccessToken();
+  const tc = useTranslations("gateways.card.capabilities");
+  const tcat = useTranslations("gateways.catalog");
   const providerText = useProviderText();
+  const providerMeta = useProviderMeta();
   const [step, setStep] = useState<Step>("provider");
   const [environment, setEnvironment] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState("");
@@ -140,7 +144,13 @@ export function ConnectWizard({ provider, onClose, onChanged }: ConnectWizardPro
   }
 
   return (
-    <GatewayModal open title={t("title", { name: provider.name })} onClose={close}>
+    <GatewayModal
+      open
+      variant="drawer"
+      title={t("title", { name: provider.name })}
+      icon={<ProviderLogo provider={provider} size="lg" />}
+      onClose={close}
+    >
       <ol className="mb-5 grid grid-cols-6 gap-1" aria-label={t("progressLabel")}>
         {STEPS.map((s, i) => (
           <li key={s} className="flex flex-col items-center gap-1 text-center" aria-current={s === step ? "step" : undefined}>
@@ -163,20 +173,70 @@ export function ConnectWizard({ provider, onClose, onChanged }: ConnectWizardPro
 
       {step === "provider" && (
         <div className="flex flex-col gap-4">
-          <div className="flex items-start gap-3">
-            <ProviderMonogram provider={provider} />
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-on-surface font-semibold">{provider.name}</p>
-                <AvailabilityBadge availability={provider.availability} />
-              </div>
-              <p className="text-on-surface-variant mt-1 text-sm">{providerText(provider).description}</p>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-on-surface font-semibold">{provider.name}</p>
+              <AvailabilityBadge availability={provider.availability} />
             </div>
+            <p className="text-on-surface-variant mt-0.5 text-xs">{providerMeta(provider)}</p>
+            <p className="text-on-surface-variant mt-2 text-sm leading-relaxed">{providerText(provider).description}</p>
           </div>
+          {provider.capabilities.length > 0 && (
+            <div>
+              <p className="text-on-surface-variant text-xs font-semibold uppercase tracking-wider">{tcat("capabilitiesLabel")}</p>
+              <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label={tcat("capabilitiesLabel")}>
+                {provider.capabilities.map((c) => (
+                  <li key={c} className="bg-surface-container-high text-on-surface-variant rounded-full px-2 py-0.5 text-[11px]">
+                    {tc.has(c) ? tc(c) : c}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <dl className="grid grid-cols-1 gap-2 text-sm">
+            <div className="flex items-start justify-between gap-3">
+              <dt className="text-on-surface-variant">{tcat("environmentsLabel")}</dt>
+              <dd className="text-on-surface text-right font-medium">
+                {provider.environments.map((e) => tcat(`env.${e}`)).join(" / ")}
+              </dd>
+            </div>
+            <div className="flex items-start justify-between gap-3">
+              <dt className="text-on-surface-variant flex items-center gap-1.5">
+                <Webhook size={14} aria-hidden="true" /> {tcat("webhookLabel")}
+              </dt>
+              <dd className="text-on-surface text-right font-medium">{tcat(`webhook.${provider.webhook_support}`)}</dd>
+            </div>
+          </dl>
           {providerText(provider).note && (
             <p className="bg-surface-container text-on-surface-variant rounded-lg px-3 py-2 text-xs leading-relaxed">
               {providerText(provider).note}
             </p>
+          )}
+          {(provider.documentation_url || provider.website) && (
+            <div className="flex flex-wrap gap-4">
+              {provider.documentation_url && (
+                <a
+                  href={provider.documentation_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary inline-flex items-center gap-1 text-xs font-semibold hover:underline"
+                >
+                  <BookOpen size={13} aria-hidden="true" /> {tcat("docs")}
+                  <ExternalLink size={11} aria-hidden="true" />
+                </a>
+              )}
+              {provider.website && (
+                <a
+                  href={provider.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-on-surface-variant hover:text-on-surface inline-flex items-center gap-1 text-xs font-semibold"
+                >
+                  {tcat("website")}
+                  <ExternalLink size={11} aria-hidden="true" />
+                </a>
+              )}
+            </div>
           )}
           <div className="flex justify-end gap-2">
             <button type="button" className={SECONDARY} onClick={close}>

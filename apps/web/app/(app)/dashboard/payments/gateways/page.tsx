@@ -14,8 +14,13 @@ import {
   type VerificationResult,
 } from "@/lib/payment-gateways";
 import { CredentialsDialog } from "@/components/dashboard/payment-gateways/credentials-dialog";
-import { InfinityBillingGatewayCard, TenantGatewayCard } from "@/components/dashboard/payment-gateways/gateway-cards";
+import {
+  InfinityBillingGatewayCard,
+  TenantGatewayCard,
+  type GatewayCardActions,
+} from "@/components/dashboard/payment-gateways/gateway-cards";
 import { ConnectWizard } from "@/components/dashboard/payment-gateways/connect-wizard";
+import { ManageDrawer } from "@/components/dashboard/payment-gateways/manage-drawer";
 import { ProviderCatalog } from "@/components/dashboard/payment-gateways/provider-catalog";
 
 interface Envelope<T> {
@@ -39,6 +44,9 @@ export default function PaymentGatewaysPage() {
 
   const [dialog, setDialog] = useState<{ kind: "rotate"; gateway: TenantGateway } | null>(null);
   const [connecting, setConnecting] = useState<ProviderDef | null>(null);
+  // Provider key, not a snapshot: the drawer always shows the latest
+  // overview, so Test/Default/Disable results appear in place.
+  const [managing, setManaging] = useState<string | null>(null);
   const [busy, setBusy] = useState<{ id: string; action: string } | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const [removing, setRemoving] = useState<TenantGateway | null>(null);
@@ -122,6 +130,39 @@ export default function PaymentGatewaysPage() {
     data.choice.collection_gateway === "tenant_gateway"
       ? data.gateways.find((g) => g.id === data.choice.gateway_id) ?? null
       : null;
+  const busyActionFor = (gateway: TenantGateway) => (busy?.id === gateway.id ? busy.action : busy ? "other" : null);
+  const actionsFor = (gateway: TenantGateway): GatewayCardActions => ({
+    onTest: () => testConnection(gateway),
+    onSetDefault: () =>
+      setDefault({ collection_gateway: "tenant_gateway", gateway_id: gateway.id }, gateway.display_name),
+    // Credentials and Disconnect open their own dialogs: close the drawer
+    // first so only one modal layer (and one Escape handler) is active.
+    onRotate: () => {
+      setManaging(null);
+      setDialog({ kind: "rotate", gateway });
+    },
+    onToggleEnabled: () =>
+      run(
+        gateway.id,
+        "toggle",
+        () =>
+          apiMutate(`/api/v1/payment-gateways/${gateway.id}/${gateway.is_enabled ? "disable" : "enable"}`, {
+            accessToken: token,
+          }),
+        t(gateway.is_enabled ? "notices.disabled" : "notices.enabled", { name: gateway.display_name }),
+      ),
+    onRemove: () => {
+      setManaging(null);
+      setRemoving(gateway);
+    },
+  });
+  const managedProvider = managing
+    ? catalog.find((p) => p.key === managing) ??
+      (() => {
+        const g = data.gateways.find((x) => x.provider === managing);
+        return g ? { key: g.provider, name: g.provider_name, monogram: "" } : null;
+      })()
+    : null;
   const scrollToCatalog = () =>
     document.getElementById("gateway-catalog")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -219,24 +260,8 @@ export default function PaymentGatewaysPage() {
                 key={gateway.id}
                 gateway={gateway}
                 canManage={canManage}
-                busyAction={busy?.id === gateway.id ? busy.action : busy ? "other" : null}
-                actions={{
-                  onTest: () => testConnection(gateway),
-                  onSetDefault: () =>
-                    setDefault({ collection_gateway: "tenant_gateway", gateway_id: gateway.id }, gateway.display_name),
-                  onRotate: () => setDialog({ kind: "rotate", gateway }),
-                  onToggleEnabled: () =>
-                    run(
-                      gateway.id,
-                      "toggle",
-                      () =>
-                        apiMutate(`/api/v1/payment-gateways/${gateway.id}/${gateway.is_enabled ? "disable" : "enable"}`, {
-                          accessToken: token,
-                        }),
-                      t(gateway.is_enabled ? "notices.disabled" : "notices.enabled", { name: gateway.display_name }),
-                    ),
-                  onRemove: () => setRemoving(gateway),
-                }}
+                busyAction={busyActionFor(gateway)}
+                actions={actionsFor(gateway)}
               />
             ))}
           </div>
@@ -267,6 +292,10 @@ export default function PaymentGatewaysPage() {
             canManage={canManage}
             storageAvailable={data.credential_storage_available}
             onConnect={(provider) => setConnecting(provider)}
+            onManage={(provider) => {
+              setNotice(null);
+              setManaging(provider.key);
+            }}
           />
         )}
       </section>
@@ -275,6 +304,16 @@ export default function PaymentGatewaysPage() {
         provider={connecting}
         onClose={() => setConnecting(null)}
         onChanged={() => overview.refetch()}
+      />
+
+      <ManageDrawer
+        provider={managedProvider}
+        gateways={managing ? data.gateways.filter((g) => g.provider === managing) : []}
+        canManage={canManage}
+        busyActionFor={busyActionFor}
+        actionsFor={actionsFor}
+        notice={notice}
+        onClose={() => setManaging(null)}
       />
 
       <CredentialsDialog
