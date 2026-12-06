@@ -69,7 +69,15 @@ def test_catalog_marks_only_documented_providers_connectable(fake_sms: FakeSms) 
             "api_token",
             "callback_token",
         ]
-        for code in ("africastalking", "swalasms", "blessedtexts", "kilakona"):
+        assert catalog["swalasms"]["availability"] == "beta"
+        assert catalog["swalasms"]["connectable"] is True
+        assert [f["key"] for f in catalog["swalasms"]["credential_fields"]] == [
+            "api_key",
+            "webhook_secret",
+        ]
+        assert catalog["swalasms"]["docs_url"] == "https://swalasms.com/developers"
+        assert "signed_webhooks" in catalog["swalasms"]["capabilities"]
+        for code in ("africastalking", "blessedtexts", "kilakona"):
             assert catalog[code]["availability"] == "coming_soon"
             assert catalog[code]["connectable"] is False
             assert catalog[code]["credential_fields"] == []

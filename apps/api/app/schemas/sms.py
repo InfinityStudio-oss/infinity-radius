@@ -96,6 +96,9 @@ class SmsSendRequest(BaseModel):
     language: Language
     message: str = Field(min_length=1, max_length=300)
     recipients: list[str] = Field(min_length=1, max_length=50)
+    # Staff confirm these people agreed to receive SMS from the business
+    # (SwalaSMS and other providers require recipient consent).
+    consent_confirmed: bool = False
 
 
 class SmsSendResult(BaseModel):
@@ -123,6 +126,7 @@ class SmsMessageRead(BaseModel):
     provider_status: str | None = None
     attempts: int = 1
     last_status_at: datetime | None = None
+    sender_id: str | None = None
 
 
 # --- tenant SMS gateways ------------------------------------------------------
@@ -142,10 +146,19 @@ class SmsProviderCatalogItem(BaseModel):
     website: str | None
     docs_url: str | None
     note: str
+    country: str | None = None
+    capabilities: list[str] = []
     connectable: bool
     supports_test_environment: bool
     supports_delivery_webhook: bool
     credential_fields: list[SmsCredentialFieldRead]
+
+
+class SmsGatewayStats(BaseModel):
+    sent_30d: int
+    delivered_30d: int
+    failed_30d: int
+    last_message_at: datetime | None
 
 
 class SmsGatewayRead(BaseModel):
@@ -168,6 +181,14 @@ class SmsGatewayRead(BaseModel):
     created_at: datetime
     # Where the provider should POST delivery reports (if it supports them).
     webhook_url: str | None = None
+    # Last 30 days through this gateway; counts only, never content.
+    stats: SmsGatewayStats | None = None
+
+
+class SmsGatewaySenderChange(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    sender_id: str = Field(min_length=3, max_length=11)
 
 
 class SmsGatewayConnect(BaseModel):
@@ -191,6 +212,7 @@ class SmsGatewayTestRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     phone: str = Field(min_length=9, max_length=20)
+    language: Language = "en"
 
 
 class SmsGatewayTestResult(BaseModel):

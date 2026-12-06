@@ -36,7 +36,9 @@ from app.schemas.sms import (
     SmsGatewayConnect,
     SmsGatewayCredentialsReplace,
     SmsGatewayRead,
+    SmsGatewaySenderChange,
     SmsGatewaysOverview,
+    SmsGatewayStats,
     SmsGatewayTestRequest,
     SmsGatewayTestResult,
     SmsMessageRead,
@@ -61,10 +63,44 @@ def _webhook_url(gateway: TenantSmsGateway) -> str | None:
     )
 
 
-def _read(gateway: TenantSmsGateway) -> SmsGatewayRead:
+def _read(
+    gateway: TenantSmsGateway, stats: dict[UUID, SmsGatewayStats] | None = None
+) -> SmsGatewayRead:
     data = SmsGatewayRead.model_validate(gateway)
     data.webhook_url = _webhook_url(gateway)
+    if stats is not None:
+        data.stats = stats.get(
+            gateway.id,
+            SmsGatewayStats(sent_30d=0, delivered_30d=0, failed_30d=0, last_message_at=None),
+        )
     return data
+
+
+async def _gateway_stats(db: AsyncSession, tenant_id: UUID) -> dict[UUID, SmsGatewayStats]:
+    since = datetime.now(UTC) - timedelta(days=30)
+    rows = (
+        await db.execute(
+            select(
+                SmsMessage.gateway_id,
+                func.count(case((SmsMessage.status.in_(("sent", "delivered")), 1))),
+                func.count(case((SmsMessage.status == "delivered", 1))),
+                func.count(case((SmsMessage.status.in_(("failed", "rejected", "unknown")), 1))),
+                func.max(SmsMessage.created_at),
+            )
+            .where(
+                SmsMessage.tenant_id == tenant_id,
+                SmsMessage.gateway_id.is_not(None),
+                SmsMessage.created_at >= since,
+            )
+            .group_by(SmsMessage.gateway_id)
+        )
+    ).all()
+    return {
+        r[0]: SmsGatewayStats(
+            sent_30d=r[1], delivered_30d=r[2], failed_30d=r[3], last_message_at=r[4]
+        )
+        for r in rows
+    }
 
 
 @router.get("", response_model=ApiResponse[SmsGatewaysOverview])
@@ -73,10 +109,11 @@ async def get_sms_gateways(
     db: AsyncSession = Depends(get_db),
 ) -> ApiResponse[SmsGatewaysOverview]:
     service = SmsGatewayService(db)
+    stats = await _gateway_stats(db, ctx.tenant_id)
     return ApiResponse(
         data=SmsGatewaysOverview(
             catalog=[SmsProviderCatalogItem(**item) for item in service.catalog()],
-            gateways=[_read(g) for g in await service.list(tenant_id=ctx.tenant_id)],
+            gateways=[_read(g, stats) for g in await service.list(tenant_id=ctx.tenant_id)],
             credential_storage_available=credential_storage_available(),
             sms_enabled=get_settings().sms_enabled,
             can_manage=ctx.user.has_role(*SMS_CONFIGURE_ROLES),
@@ -112,7 +149,11 @@ async def send_sms_gateway_test(
 ) -> ApiResponse[SmsGatewayTestResult]:
     service = SmsGatewayService(db)
     message = await service.send_test(
-        tenant_id=ctx.tenant_id, actor_id=ctx.user.id, gateway_id=gateway_id, phone=payload.phone
+        tenant_id=ctx.tenant_id,
+        actor_id=ctx.user.id,
+        gateway_id=gateway_id,
+        phone=payload.phone,
+        language=payload.language,
     )
     await db.commit()
     gateway = await service.get(tenant_id=ctx.tenant_id, gateway_id=gateway_id)
@@ -136,6 +177,37 @@ async def replace_sms_gateway_credentials(
         gateway_id=gateway_id,
         credentials=payload.credentials,
         sender_id=payload.sender_id,
+    )
+    await db.commit()
+    return ApiResponse(data=_read(row))
+
+
+@router.put("/{gateway_id}/sender", response_model=ApiResponse[SmsGatewayRead])
+async def change_sms_gateway_sender(
+    gateway_id: UUID,
+    payload: SmsGatewaySenderChange,
+    ctx: TenantContext = Depends(require_tenant_role(*SMS_CONFIGURE_ROLES)),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[SmsGatewayRead]:
+    row = await SmsGatewayService(db).change_sender(
+        tenant_id=ctx.tenant_id,
+        actor_id=ctx.user.id,
+        gateway_id=gateway_id,
+        sender_id=payload.sender_id,
+    )
+    await db.commit()
+    return ApiResponse(data=_read(row))
+
+
+@router.post("/{gateway_id}/verify", response_model=ApiResponse[SmsGatewayRead])
+async def verify_sms_gateway(
+    gateway_id: UUID,
+    ctx: TenantContext = Depends(require_tenant_role(*SMS_CONFIGURE_ROLES)),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[SmsGatewayRead]:
+    """Checks the stored credentials again. Sends nothing."""
+    row = await SmsGatewayService(db).reverify(
+        tenant_id=ctx.tenant_id, actor_id=ctx.user.id, gateway_id=gateway_id
     )
     await db.commit()
     return ApiResponse(data=_read(row))
@@ -227,6 +299,34 @@ async def nextsms_delivery_callback(
         token=token,
         provider_reference=str(message_id),
         raw_status=raw_status,
+    )
+    if not ok:
+        return JSONResponse({"ok": False}, status_code=401)
+    await db.commit()
+    return JSONResponse({"ok": True})
+
+
+_MAX_WEBHOOK_BODY = 64 * 1024
+
+
+@webhook_router.post("/swalasms/{gateway_id}")
+async def swalasms_delivery_webhook(
+    gateway_id: UUID, request: Request, db: AsyncSession = Depends(get_db)
+) -> JSONResponse:
+    """SwalaSMS signs the exact JSON body with HMAC SHA-256 using the
+    endpoint's signing secret and sends the hex digest in
+    X-SwalaSMS-Signature. The secret is the tenant's own, stored sealed
+    with its credentials; an unsigned or wrongly signed call gets 401 and
+    changes nothing. The id in the path is the gateway's, never the
+    tenant's."""
+    body = await request.body()
+    if len(body) > _MAX_WEBHOOK_BODY:
+        return JSONResponse({"ok": False}, status_code=413)
+    ok = await SmsGatewayService(db).apply_signed_callback(
+        provider="swalasms",
+        gateway_id=gateway_id,
+        body=body,
+        signature=request.headers.get("X-SwalaSMS-Signature"),
     )
     if not ok:
         return JSONResponse({"ok": False}, status_code=401)

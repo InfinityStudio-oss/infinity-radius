@@ -316,6 +316,7 @@ class SmsService:
             message.error_code = "credentials_unreadable"
             await self.db.flush()
             return
+        message.sender_id = gateway.sender_id
         attempt = 0
         while True:
             attempt += 1
@@ -436,6 +437,10 @@ class SmsService:
             raise ConflictError(
                 "SMS sending is not available yet: connect an SMS provider and send a "
                 "successful test message first"
+            )
+        if not payload.consent_confirmed:
+            raise DomainValidationError(
+                "Confirm that these recipients agreed to receive SMS from your business"
             )
         try:
             message_text = validate_template("network_notice", payload.message)

@@ -16,10 +16,13 @@ Review (2026-12-05):
                  confirms the request format but not the response schema
                  or status codes, so statuses cannot be normalized from
                  docs.
-  swalasms       COMING SOON. The public site shows one request example;
-                 its API reference (docs.swalasms.com) is client-rendered
-                 and the response, status and webhook formats could not
-                 be read.
+  swalasms       BETA (2026-12-06). The reference at docs.swalasms.com is
+                 client-rendered, but the OpenAPI document it renders
+                 (docs.swalasms.com/openapi.json) and its plain-text copy
+                 (/llms-full.txt) are public: send, idempotency, status,
+                 balance, sender IDs, errors and HMAC-signed webhooks are
+                 all specified. Adapter built; beta until a real tenant
+                 test SMS and its delivery report are confirmed.
   blessedtexts   COMING SOON. No public API documentation found.
   kilakona       COMING SOON. Website unreachable (404); no documentation.
 """
@@ -28,6 +31,7 @@ from dataclasses import dataclass
 
 from app.integrations.sms.base import SmsCredentialField, SmsProviderAdapter
 from app.integrations.sms.nextsms import NextSmsAdapter
+from app.integrations.sms.swalasms import SwalaSmsAdapter
 
 AVAILABLE = "available"
 BETA = "beta"
@@ -43,6 +47,11 @@ class SmsProviderInfo:
     docs_url: str | None
     # Always the reason, for coming-soon providers.
     note: str
+    country: str | None = None
+    # What Infinity Billing actually uses from this provider, from its docs:
+    # send, delivery_status, webhooks (shared token), signed_webhooks,
+    # sender_id_check, balance, test_mode.
+    capabilities: tuple[str, ...] = ()
 
 
 KNOWN_PROVIDERS: dict[str, SmsProviderInfo] = {
@@ -55,6 +64,8 @@ KNOWN_PROVIDERS: dict[str, SmsProviderInfo] = {
             "https://nextsms.co.tz",
             "https://nextsms.co.tz/api-docs",
             "Built from NextSMS's official API v2 reference.",
+            "TZ",
+            ("send", "delivery_status", "webhooks", "balance", "test_mode"),
         ),
         SmsProviderInfo(
             "africastalking",
@@ -67,10 +78,19 @@ KNOWN_PROVIDERS: dict[str, SmsProviderInfo] = {
         SmsProviderInfo(
             "swalasms",
             "SwalaSMS",
-            COMING_SOON,
+            BETA,
             "https://swalasms.com",
-            "https://docs.swalasms.com",
-            "Awaiting a readable copy of the official API reference.",
+            "https://swalasms.com/developers",
+            "Built from SwalaSMS's official API reference (docs.swalasms.com).",
+            "TZ",
+            (
+                "send",
+                "delivery_status",
+                "signed_webhooks",
+                "sender_id_check",
+                "balance",
+                "test_mode",
+            ),
         ),
         SmsProviderInfo(
             "blessedtexts",
@@ -93,7 +113,11 @@ KNOWN_PROVIDERS: dict[str, SmsProviderInfo] = {
 
 # code -> adapter. Only providers whose official docs were reviewed.
 # Tests register an in-memory fake through register_adapter().
-_ADAPTERS: dict[str, SmsProviderAdapter] = {"nextsms": NextSmsAdapter()}
+def _builtin() -> dict[str, SmsProviderAdapter]:
+    return {"nextsms": NextSmsAdapter(), "swalasms": SwalaSmsAdapter()}
+
+
+_ADAPTERS: dict[str, SmsProviderAdapter] = _builtin()
 _TEST_PROVIDERS: dict[str, SmsProviderInfo] = {}
 
 
@@ -108,8 +132,9 @@ def register_adapter(adapter: SmsProviderAdapter, *, availability: str = AVAILAB
 def unregister_adapter(code: str) -> None:
     _ADAPTERS.pop(code, None)
     _TEST_PROVIDERS.pop(code, None)
-    if code == "nextsms":
-        _ADAPTERS["nextsms"] = NextSmsAdapter()
+    builtin = _builtin()
+    if code in builtin:
+        _ADAPTERS[code] = builtin[code]
 
 
 def all_providers() -> list[SmsProviderInfo]:

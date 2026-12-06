@@ -21,7 +21,7 @@ import { useApiQuery } from "@/lib/hooks/use-api-query";
 import { formatDateTime } from "@/lib/payment-gateways";
 import { queryString } from "@/lib/network";
 import { normalizeTzPhone } from "@/lib/captive-portal/plans";
-import { smsSegments } from "@/lib/sms";
+import { smsProviderName, smsSegments } from "@/lib/sms";
 import { FormField, InfoBanner, KpiTile, NoticeBar, fieldClass } from "@/components/network/network-ui";
 import { SmsGatewaysPanel } from "@/components/sms/sms-gateways-panel";
 
@@ -58,6 +58,9 @@ interface SmsMessage {
   segments: number;
   attempts: number;
   created_at: string;
+  sent_at: string | null;
+  delivered_at: string | null;
+  sender_id?: string | null;
 }
 
 const TABS = ["overview", "providers", "send", "templates", "notifications", "log"] as const;
@@ -196,6 +199,7 @@ function SendPanel({
   const [message, setMessage] = useState("");
   const [recipientsText, setRecipientsText] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [sending, setSending] = useState(false);
 
   const recipients = recipientsText
@@ -216,7 +220,7 @@ function SendPanel({
     try {
       const result = await apiMutate<ApiEnvelope<{ queued: number; sent: number; failed: number }>>("/api/v1/sms/send", {
         accessToken: token,
-        body: { event, language, message: message.trim(), recipients },
+        body: { event, language, message: message.trim(), recipients, consent_confirmed: consent },
       });
       onNotice({ tone: "success", text: t("send.result", result.data) });
       setMessage("");
@@ -270,11 +274,21 @@ function SendPanel({
         <span>{t("send.count", { count: recipients.length })}</span>
         {invalid.length > 0 && <span className="text-red-600">{invalid.slice(0, 3).join(", ")}</span>}
       </div>
+      <label className="text-on-surface flex items-start gap-2 text-sm">
+        <input type="checkbox" className="mt-0.5" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <span>{t("send.consent")}</span>
+      </label>
       <div>
         <button
           type="button"
           disabled={
-            Boolean(blocked) || sending || !message.trim() || recipients.length === 0 || recipients.length > 50 || invalid.length > 0
+            Boolean(blocked) ||
+            sending ||
+            !consent ||
+            !message.trim() ||
+            recipients.length === 0 ||
+            recipients.length > 50 ||
+            invalid.length > 0
           }
           onClick={() => setConfirm(true)}
           className="bg-primary text-on-primary rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50"
@@ -573,14 +587,36 @@ function DeliveryLog() {
             header: t("log.columns.error"),
             render: (m) => (
               <span className="text-on-surface-variant text-xs">
-                {m.error_code ?? "—"}
+                {m.error_code ? (t.has(`gateways.errors.${m.error_code}`) ? t(`gateways.errors.${m.error_code}`) : m.error_code) : "—"}
                 {m.attempts > 1 && ` · ${t("log.attempts", { count: m.attempts })}`}
               </span>
             ),
           },
           { key: "segments", header: t("log.columns.segments"), align: "right", render: (m) => m.segments },
-          { key: "provider", header: t("log.columns.provider"), render: (m) => m.provider },
-          { key: "created", header: t("log.columns.created"), render: (m) => formatDateTime(m.created_at) },
+          { key: "provider", header: t("log.columns.provider"), render: (m) => smsProviderName(m.provider) },
+          {
+            key: "sender",
+            header: t("log.columns.sender"),
+            render: (m) => <span className="font-mono text-xs">{m.sender_id ?? "—"}</span>,
+          },
+          {
+            key: "reference",
+            header: t("log.columns.reference"),
+            render: (m) =>
+              m.provider_reference ? (
+                <span className="font-mono text-[11px] break-all" title={m.provider_reference}>
+                  {m.provider_reference.length > 14 ? `${m.provider_reference.slice(0, 8)}…${m.provider_reference.slice(-4)}` : m.provider_reference}
+                </span>
+              ) : (
+                "—"
+              ),
+          },
+          { key: "created", header: t("log.columns.created"), render: (m) => formatDateTime(m.sent_at ?? m.created_at) },
+          {
+            key: "delivered",
+            header: t("log.columns.delivered"),
+            render: (m) => (m.delivered_at ? formatDateTime(m.delivered_at) : "—"),
+          },
         ]}
       />
     </div>

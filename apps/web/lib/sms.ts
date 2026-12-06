@@ -20,3 +20,23 @@ export function smsSegments(body: string): number {
   // UCS-2 counts UTF-16 code units: JS string length is exactly that.
   return body.length <= 70 ? 1 : Math.ceil(body.length / 67);
 }
+
+/** Display names for provider codes stored on delivery-log rows. */
+const PROVIDER_NAMES: Record<string, string> = {
+  nextsms: "NextSMS",
+  swalasms: "SwalaSMS",
+  africastalking: "Africa's Talking",
+  none: "—",
+};
+
+export function smsProviderName(code: string): string {
+  return PROVIDER_NAMES[code] ?? code;
+}
+
+/** "Not configured" / "Configured" / "Connected" for a provider card. */
+export type SmsProviderState = "not_configured" | "configured" | "connected";
+
+export function smsProviderState(statuses: string[]): SmsProviderState {
+  if (statuses.includes("active")) return "connected";
+  return statuses.length > 0 ? "configured" : "not_configured";
+}

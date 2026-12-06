@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ExternalLink, Info, KeyRound, Loader2, MessageSquareText, Send, Star } from "lucide-react";
+import { ExternalLink, Info, KeyRound, Loader2, MessageSquareText, Send, ShieldCheck, Star } from "lucide-react";
 import { ConfirmationDialog, ErrorState, LoadingSkeleton, StatusBadge, cn } from "@infinity-radius/ui";
 import { ApiClientError, apiFetch, apiMutate } from "@/lib/api-client";
 import type { ApiEnvelope } from "@/lib/api-types";
@@ -10,6 +10,7 @@ import { useAccessToken } from "@/lib/hooks/use-access-token";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
 import { formatDateTime } from "@/lib/payment-gateways";
 import { normalizeTzPhone } from "@/lib/captive-portal/plans";
+import { smsProviderState } from "@/lib/sms";
 import { FormField, InfoBanner, Modal, NoticeBar, fieldClass } from "@/components/network/network-ui";
 
 export type SmsAvailability = "available" | "beta" | "coming_soon";
@@ -21,6 +22,8 @@ export interface SmsCatalogItem {
   website: string | null;
   docs_url: string | null;
   note: string;
+  country?: string | null;
+  capabilities?: string[];
   connectable: boolean;
   supports_test_environment: boolean;
   supports_delivery_webhook: boolean;
@@ -42,6 +45,14 @@ export interface SmsGateway {
   last_error: string | null;
   created_at: string;
   webhook_url: string | null;
+  stats?: { sent_30d: number; delivered_30d: number; failed_30d: number; last_message_at: string | null } | null;
+}
+
+/** The test SMS text, mirroring TEST_MESSAGES in app/services/sms_gateways.py. */
+export function testMessagePreview(providerName: string, language: "en" | "sw"): string {
+  return language === "sw"
+    ? `Jaribio la SMS la Infinity Billing. Muunganisho wa ${providerName} unafanya kazi.`
+    : `Infinity Billing SMS test. Your ${providerName} integration is working.`;
 }
 
 interface GatewaysOverview {
@@ -77,6 +88,7 @@ export function SmsGatewaysPanel({ onChanged }: { onChanged?: () => void }) {
   const [connecting, setConnecting] = useState<SmsCatalogItem | null>(null);
   const [replacing, setReplacing] = useState<SmsGateway | null>(null);
   const [testing, setTesting] = useState<SmsGateway | null>(null);
+  const [changingSender, setChangingSender] = useState<SmsGateway | null>(null);
   const [disconnecting, setDisconnecting] = useState<SmsGateway | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
@@ -98,7 +110,11 @@ export function SmsGatewaysPanel({ onChanged }: { onChanged?: () => void }) {
     onChanged?.();
   }
 
-  async function act(gateway: SmsGateway, action: "default" | "disable" | "disconnect" | "balance") {
+  function errorText(code: string): string {
+    return t.has(`errors.${code}`) ? t(`errors.${code}`) : code;
+  }
+
+  async function act(gateway: SmsGateway, action: "default" | "disable" | "disconnect" | "balance" | "verify") {
     setBusy(`${gateway.id}:${action}`);
     setNotice(null);
     try {
@@ -110,6 +126,10 @@ export function SmsGatewaysPanel({ onChanged }: { onChanged?: () => void }) {
       if (action === "disconnect") {
         await apiMutate(`/api/v1/sms/gateways/${gateway.id}`, { accessToken: token, method: "DELETE" });
         setNotice({ tone: "success", text: t("disconnected", { name: gateway.display_name }) });
+      } else if (action === "verify") {
+        const result = await apiMutate<ApiEnvelope<SmsGateway>>(`/api/v1/sms/gateways/${gateway.id}/verify`, { accessToken: token });
+        const error = result.data.last_error;
+        setNotice(error ? { tone: "error", text: t("verifyFailed", { error: errorText(error) }) } : { tone: "success", text: t("verifyOk") });
       } else {
         await apiMutate(`/api/v1/sms/gateways/${gateway.id}/${action}`, { accessToken: token });
         setNotice({ tone: "success", text: t(action === "default" ? "defaultSet" : "disabledDone") });
@@ -178,9 +198,9 @@ export function SmsGatewaysPanel({ onChanged }: { onChanged?: () => void }) {
                   </div>
                   <div>
                     <dt className="inline">{t("credentials")}: </dt>
-                    <dd className="inline font-mono">
+                    <dd className="inline">
                       {Object.entries(g.credential_hints)
-                        .map(([k, v]) => `${t.has(`fields.${k}`) ? t(`fields.${k}`) : k} ${v ?? t("notSet")}`)
+                        .map(([k, v]) => `${t.has(`fields.${k}`) ? t(`fields.${k}`) : k}: ${v ? `${t("configured")} ${v}` : t("notSet")}`)
                         .join(" · ")}
                     </dd>
                   </div>
@@ -195,7 +215,17 @@ export function SmsGatewaysPanel({ onChanged }: { onChanged?: () => void }) {
                   {g.last_error && (
                     <div className="text-red-600 sm:col-span-2">
                       <dt className="inline">{t("lastError")}: </dt>
-                      <dd className="inline font-mono">{g.last_error}</dd>
+                      <dd className="inline">{errorText(g.last_error)}</dd>
+                    </div>
+                  )}
+                  {g.stats && (
+                    <div className="sm:col-span-2" data-testid="sms-gateway-stats">
+                      <dt className="inline">{t("stats.label")}: </dt>
+                      <dd className="text-on-surface inline">
+                        {t("stats.summary", { sent: g.stats.sent_30d, delivered: g.stats.delivered_30d, failed: g.stats.failed_30d })}
+                        {g.stats.sent_30d > 0 &&
+                          ` · ${t("stats.rate", { rate: Math.round((g.stats.delivered_30d / g.stats.sent_30d) * 100) })}`}
+                      </dd>
                     </div>
                   )}
                   {balances[g.id] && (
@@ -210,8 +240,29 @@ export function SmsGatewaysPanel({ onChanged }: { onChanged?: () => void }) {
                       <dd className="inline break-all font-mono">{g.webhook_url}</dd>
                     </div>
                   )}
+                  {"webhook_secret" in g.credential_hints && (
+                    <div className="sm:col-span-2">
+                      <dt className="inline">{t("webhookStatus")}: </dt>
+                      <dd className="inline">{g.credential_hints.webhook_secret ? t("webhookSigned") : t("webhookNotSet")}</dd>
+                    </div>
+                  )}
                 </dl>
-                {g.status === "pending_test" && <p className="text-xs text-amber-700 dark:text-amber-300">{t("needsTest")}</p>}
+                {t.has(`webhookHelp.${g.provider}`) && g.webhook_url && !g.credential_hints.webhook_secret && (
+                  <p className="text-on-surface-variant text-xs">{t(`webhookHelp.${g.provider}`)}</p>
+                )}
+                {g.status === "pending_test" && (
+                  <p className="text-xs text-amber-700 dark:text-amber-300">{g.last_verified_at ? t("verifiedNeedsTest") : t("needsTest")}</p>
+                )}
+                {byCode[g.provider]?.docs_url && (
+                  <a
+                    href={byCode[g.provider]!.docs_url!}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="text-primary inline-flex w-fit items-center gap-1 text-xs font-semibold hover:underline"
+                  >
+                    {t("docs")} <ExternalLink size={12} aria-hidden="true" />
+                  </a>
+                )}
                 {data.can_manage && (
                   <div className="flex flex-wrap gap-2">
                     <ActionButton icon={<Send size={14} />} onClick={() => setTesting(g)}>
@@ -222,6 +273,10 @@ export function SmsGatewaysPanel({ onChanged }: { onChanged?: () => void }) {
                         {t("actions.setDefault")}
                       </ActionButton>
                     )}
+                    <ActionButton icon={<ShieldCheck size={14} />} busy={busy === `${g.id}:verify`} onClick={() => void act(g, "verify")}>
+                      {t("actions.verify")}
+                    </ActionButton>
+                    <ActionButton onClick={() => setChangingSender(g)}>{t("actions.changeSender")}</ActionButton>
                     <ActionButton onClick={() => setReplacing(g)}>{t("actions.replace")}</ActionButton>
                     <ActionButton busy={busy === `${g.id}:balance`} onClick={() => void act(g, "balance")}>
                       {t("actions.balance")}
@@ -249,6 +304,7 @@ export function SmsGatewaysPanel({ onChanged }: { onChanged?: () => void }) {
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           {data.catalog.map((p) => {
             const canConnect = data.can_manage && p.connectable && data.credential_storage_available;
+            const state = smsProviderState(data.gateways.filter((g) => g.provider === p.code).map((g) => g.status));
             return (
               <li key={p.code} data-testid="sms-provider" data-availability={p.availability}>
                 <button
@@ -274,6 +330,25 @@ export function SmsGatewaysPanel({ onChanged }: { onChanged?: () => void }) {
                   <span className="text-on-surface-variant text-xs">
                     {t.has(`providerNotes.${p.code}`) ? t(`providerNotes.${p.code}`) : p.note}
                   </span>
+                  {(p.country || (p.capabilities ?? []).length > 0) && (
+                    <span className="flex flex-wrap gap-1" data-testid="sms-capabilities">
+                      {p.country && (
+                        <span className="bg-surface-container text-on-surface-variant rounded-full px-2 py-0.5 text-[11px]">
+                          {t.has(`countries.${p.country}`) ? t(`countries.${p.country}`) : p.country}
+                        </span>
+                      )}
+                      {(p.capabilities ?? []).map((c) => (
+                        <span key={c} className="bg-primary/5 text-primary rounded-full px-2 py-0.5 text-[11px]">
+                          {t.has(`capabilities.${c}`) ? t(`capabilities.${c}`) : c}
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                  {p.connectable && (
+                    <span className="text-on-surface-variant text-xs" data-testid="sms-provider-state">
+                      {t(`providerState.${state}`)}
+                    </span>
+                  )}
                   {p.connectable && (
                     <span className="text-primary text-xs font-semibold">{data.can_manage ? t("connect") : t("viewOnly")}</span>
                   )}
@@ -314,9 +389,26 @@ export function SmsGatewaysPanel({ onChanged }: { onChanged?: () => void }) {
           }}
         />
       )}
+      {changingSender && (
+        <SenderModal
+          gateway={changingSender}
+          token={token}
+          onClose={() => setChangingSender(null)}
+          onDone={(gateway) => {
+            setChangingSender(null);
+            setNotice(
+              gateway.last_error
+                ? { tone: "error", text: t("verifyFailed", { error: errorText(gateway.last_error) }) }
+                : { tone: "success", text: t("senderChanged", { sender: gateway.sender_id }) },
+            );
+            refresh();
+          }}
+        />
+      )}
       {testing && (
         <TestModal
           gateway={testing}
+          providerName={byCode[testing.provider]?.name ?? testing.display_name}
           token={token}
           onClose={() => setTesting(null)}
           onDone={(ok, text) => {
@@ -392,7 +484,8 @@ function ConnectModal({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const missing = provider.credential_fields.some((f) => f.required && !(values[f.key] ?? "").trim());
+  // When replacing, a blank field keeps its stored value.
+  const missing = !replace && provider.credential_fields.some((f) => f.required && !(values[f.key] ?? "").trim());
   const senderOk = SENDER_ID.test(sender.trim());
 
   async function submit() {
@@ -447,6 +540,7 @@ function ConnectModal({
           </InfoBanner>
         )}
         <p className="text-on-surface-variant text-xs">{t("secretsNote")}</p>
+        {replace && <p className="text-on-surface-variant text-xs">{t("replaceKeepNote")}</p>}
         {!replace && (
           <FormField label={t("displayName")}>
             <input className={fieldClass} value={name} maxLength={60} placeholder={provider.name} onChange={(e) => setName(e.target.value)} />
@@ -472,7 +566,10 @@ function ConnectModal({
           </FormField>
         ))}
         {!replace && provider.supports_test_environment && (
-          <FormField label={t("environment")} hint={t("environmentHint")}>
+          <FormField
+            label={t("environment")}
+            hint={t.has(`environmentHints.${provider.code}`) ? t(`environmentHints.${provider.code}`) : t("environmentHint")}
+          >
             <select className={fieldClass} value={environment} onChange={(e) => setEnvironment(e.target.value as "live" | "test")}>
               <option value="live">{t("environments.live")}</option>
               <option value="test">{t("environments.test")}</option>
@@ -512,7 +609,7 @@ function ConnectModal({
   );
 }
 
-function TestModal({
+function SenderModal({
   gateway,
   token,
   onClose,
@@ -521,44 +618,37 @@ function TestModal({
   gateway: SmsGateway;
   token: string | null;
   onClose: () => void;
-  onDone: (ok: boolean, text: string) => void;
+  onDone: (gateway: SmsGateway) => void;
 }) {
   const t = useTranslations("sms.gateways");
-  const tLog = useTranslations("sms.log.status");
-  const [phone, setPhone] = useState("");
-  const [sending, setSending] = useState(false);
+  const [sender, setSender] = useState(gateway.sender_id);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const valid = Boolean(normalizeTzPhone(phone));
+  const ok = SENDER_ID.test(sender.trim()) && sender.trim() !== gateway.sender_id;
 
-  async function send() {
-    setSending(true);
+  async function save() {
+    setSaving(true);
     setError(null);
     try {
-      const result = await apiMutate<ApiEnvelope<{ gateway: SmsGateway; message: { status: string; error_code: string | null } }>>(
-        `/api/v1/sms/gateways/${gateway.id}/test`,
-        { accessToken: token, body: { phone } },
-      );
-      const { message } = result.data;
-      const ok = message.status === "sent" || message.status === "delivered";
-      onDone(
-        ok,
-        ok
-          ? t("testSent")
-          : t("testFailed", { status: tLog.has(message.status) ? tLog(message.status) : message.status, error: message.error_code ?? "" }),
-      );
+      const result = await apiMutate<ApiEnvelope<SmsGateway>>(`/api/v1/sms/gateways/${gateway.id}/sender`, {
+        accessToken: token,
+        method: "PUT",
+        body: { sender_id: sender.trim() },
+      });
+      onDone(result.data);
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : t("genericError"));
     } finally {
-      setSending(false);
+      setSaving(false);
     }
   }
 
   return (
-    <Modal open title={t("testTitle", { name: gateway.display_name })} onClose={onClose} closeLabel={t("close")}>
+    <Modal open title={t("senderTitle", { name: gateway.display_name })} onClose={onClose} closeLabel={t("close")}>
       <div className="flex flex-col gap-4">
-        <p className="text-on-surface-variant text-sm">{gateway.environment === "test" ? t("testBodyTestMode") : t("testBody")}</p>
-        <FormField label={t("testPhone")}>
-          <input className={fieldClass} inputMode="tel" value={phone} placeholder="0712 345 678" onChange={(e) => setPhone(e.target.value)} />
+        <p className="text-on-surface-variant text-sm">{t("senderBody")}</p>
+        <FormField label={t("senderId")} hint={t("senderIdHint")}>
+          <input className={cn(fieldClass, "font-mono")} value={sender} maxLength={11} onChange={(e) => setSender(e.target.value)} />
         </FormField>
         {error && (
           <p role="alert" className="text-sm text-red-600">
@@ -571,7 +661,102 @@ function TestModal({
           </button>
           <button
             type="button"
-            disabled={!valid || sending}
+            disabled={!ok || saving}
+            onClick={() => void save()}
+            className="bg-primary text-on-primary inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50"
+          >
+            {saving && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+            {t("senderSave")}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+function TestModal({
+  gateway,
+  providerName,
+  token,
+  onClose,
+  onDone,
+}: {
+  gateway: SmsGateway;
+  providerName: string;
+  token: string | null;
+  onClose: () => void;
+  onDone: (ok: boolean, text: string) => void;
+}) {
+  const t = useTranslations("sms.gateways");
+  const tLog = useTranslations("sms.log.status");
+  const [phone, setPhone] = useState("");
+  const [language, setLanguage] = useState<"en" | "sw">("en");
+  const [owned, setOwned] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const valid = Boolean(normalizeTzPhone(phone));
+
+  async function send() {
+    setSending(true);
+    setError(null);
+    try {
+      const result = await apiMutate<ApiEnvelope<{ gateway: SmsGateway; message: { status: string; error_code: string | null } }>>(
+        `/api/v1/sms/gateways/${gateway.id}/test`,
+        { accessToken: token, body: { phone, language } },
+      );
+      const { message } = result.data;
+      const ok = message.status === "sent" || message.status === "delivered";
+      onDone(
+        ok,
+        ok
+          ? t("testSent")
+          : t("testFailed", {
+              status: tLog.has(message.status) ? tLog(message.status) : message.status,
+              error: message.error_code ? (t.has(`errors.${message.error_code}`) ? t(`errors.${message.error_code}`) : message.error_code) : "",
+            }),
+      );
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : t("genericError"));
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <Modal open title={t("testTitle", { name: gateway.display_name })} onClose={onClose} closeLabel={t("close")}>
+      <div className="flex flex-col gap-4">
+        <p className="text-on-surface-variant text-sm">{gateway.environment === "test" ? t("testBodyTestMode") : t("testBody")}</p>
+        <FormField label={t("testPhone")} hint={t("testPhoneHint")}>
+          <input className={fieldClass} inputMode="tel" value={phone} placeholder="0712 345 678" onChange={(e) => setPhone(e.target.value)} />
+        </FormField>
+        <FormField label={t("testLanguage")}>
+          <select className={fieldClass} value={language} onChange={(e) => setLanguage(e.target.value as "en" | "sw")}>
+            <option value="en">English</option>
+            <option value="sw">Kiswahili</option>
+          </select>
+        </FormField>
+        <div className="bg-surface-container-low rounded-xl px-4 py-3 text-sm" data-testid="sms-test-preview">
+          <p className="text-on-surface-variant text-xs">
+            {t("testFrom")}: <span className="text-on-surface font-mono">{gateway.sender_id}</span>
+          </p>
+          <p className="text-on-surface mt-1">{testMessagePreview(providerName, language)}</p>
+        </div>
+        <label className="text-on-surface flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-0.5" checked={owned} onChange={(e) => setOwned(e.target.checked)} />
+          <span>{t("testConsent")}</span>
+        </label>
+        {error && (
+          <p role="alert" className="text-sm text-red-600">
+            {error}
+          </p>
+        )}
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="text-on-surface-variant rounded-lg px-4 py-2 text-sm font-semibold">
+            {t("cancel")}
+          </button>
+          <button
+            type="button"
+            disabled={!valid || !owned || sending}
             onClick={() => void send()}
             className="bg-primary text-on-primary inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50"
           >

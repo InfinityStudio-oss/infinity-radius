@@ -131,7 +131,7 @@ describe("SmsGatewaysPanel", () => {
     const card = await screen.findByTestId("sms-gateway");
     expect(within(card).getByText(/••••1234/)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/secret-token/);
-    for (const name of ["Send test SMS", "Replace credentials", "Check balance", "Disable", "Disconnect"]) {
+    for (const name of ["Send test SMS", "Verify again", "Change sender ID", "Replace API key", "Check balance", "Disable", "Disconnect"]) {
       expect(within(card).getByRole("button", { name })).toBeInTheDocument();
     }
     expect(within(card).queryByRole("button", { name: "Set as default" })).not.toBeInTheDocument();
@@ -150,12 +150,15 @@ describe("SmsGatewaysPanel", () => {
     const dialog = screen.getByRole("dialog");
     const send = within(dialog).getByRole("button", { name: "Send test" });
     expect(send).toBeDisabled();
-    await user.type(within(dialog).getByLabelText("Phone number"), "0712345678");
+    await user.type(within(dialog).getByLabelText(/Phone number/), "0712345678");
+    // The sender must confirm the number is their own.
+    expect(send).toBeDisabled();
+    await user.click(within(dialog).getByLabelText(/my own phone number/));
     await user.click(send);
     await waitFor(() =>
       expect(mutateMock).toHaveBeenCalledWith("/api/v1/sms/gateways/g1/test", {
         accessToken: "tok",
-        body: { phone: "0712345678" },
+        body: { phone: "0712345678", language: "en" },
       }),
     );
     expect(await screen.findByText(/Test accepted by the provider/)).toBeInTheDocument();

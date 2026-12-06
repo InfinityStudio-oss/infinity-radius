@@ -80,7 +80,8 @@
     "confirmTitle": "Send this SMS to {count} recipients?",
     "confirmBody": "Messages cannot be recalled once sent.",
     "result": "Queued {queued}: {sent} sent, {failed} failed.",
-    "rateLimited": "Daily sending limit reached. Try again later."
+    "rateLimited": "Daily sending limit reached. Try again later.",
+    "consent": "These recipients are my customers and agreed to receive SMS from my business."
   },
   "templates": {
     "intro": "Edit the text for each event and language. Only the listed placeholders are allowed; anything else is rejected.",
@@ -112,8 +113,11 @@
       "status": "Status",
       "segments": "Segments",
       "provider": "Provider",
-      "created": "Created",
-      "error": "Reason"
+      "created": "Sent at",
+      "error": "Reason",
+      "sender": "Sender ID",
+      "reference": "Provider reference",
+      "delivered": "Delivered"
     },
     "all": "All",
     "attempts": "{count} attempts"
@@ -142,7 +146,7 @@
     "providerNotes": {
       "nextsms": "Built from NextSMS's official API reference. Beta until proven on live accounts.",
       "africastalking": "Coming soon: waiting for a review of the official delivery-status documentation.",
-      "swalasms": "Coming soon: waiting for a readable copy of the official API reference.",
+      "swalasms": "Built from SwalaSMS's official API reference. Beta until a live test SMS and its delivery report are confirmed.",
       "blessedtexts": "Coming soon: no public API documentation found yet.",
       "kilakona": "Coming soon: no public API documentation found yet."
     },
@@ -162,28 +166,36 @@
     "actions": {
       "test": "Send test SMS",
       "setDefault": "Set as default",
-      "replace": "Replace credentials",
+      "replace": "Replace API key",
       "balance": "Check balance",
       "disable": "Disable",
-      "disconnect": "Disconnect"
+      "disconnect": "Disconnect",
+      "verify": "Verify again",
+      "changeSender": "Change sender ID"
     },
     "connect": "Connect",
     "viewOnly": "Only owners and admins can connect providers.",
     "connectAria": "Connect {name}",
     "connectTitle": "Connect {name}",
-    "replaceTitle": "Replace credentials for {name}",
+    "replaceTitle": "Update credentials for {name}",
     "betaNote": "Beta: built from the provider's official documentation, not yet proven on many live accounts. Check the test message arrives.",
     "secretsNote": "Credentials are encrypted and can never be viewed again, by you, your team or Infinity Billing staff. Only the last characters are shown.",
     "displayName": "Name (optional)",
     "optional": "optional",
     "fields": {
       "api_token": "API token",
-      "callback_token": "Delivery report verify token"
+      "callback_token": "Delivery report verify token",
+      "api_key": "API key",
+      "webhook_secret": "Webhook signing secret"
     },
     "fieldHints": {
       "nextsms": {
         "api_token": "NextSMS dashboard → Customer Profile → Customization → API Keys.",
         "callback_token": "Optional. The Verify Token you set under Customization → Webhooks, for delivery reports."
+      },
+      "swalasms": {
+        "api_key": "SwalaSMS dashboard → API keys. Give the key the sms:send and sms:read permissions (sender-ids:read lets us check your sender ID). Live keys start swl_live_.",
+        "webhook_secret": "Optional. Shown once when you add a webhook under SMS Webhooks in SwalaSMS. You can add it later."
       }
     },
     "environment": "Mode",
@@ -211,7 +223,79 @@
     "testPhone": "Phone number",
     "sendTest": "Send test",
     "testSent": "Test accepted by the provider. The provider is now active.",
-    "testFailed": "Test not accepted: {status} {error}"
+    "testFailed": "Test not accepted: {status} {error}",
+    "configured": "Configured",
+    "environmentHints": {
+      "swalasms": "Live needs a swl_live_ key. Test needs a swl_test_ sandbox key: nothing is sent or charged."
+    },
+    "replaceKeepNote": "Leave a field blank to keep what is stored.",
+    "verifyOk": "Credentials checked with the provider. Nothing was sent.",
+    "verifyFailed": "Verification failed: {error}",
+    "verifiedNeedsTest": "Configured and verified. Send a test SMS to activate it.",
+    "senderTitle": "Change sender ID for {name}",
+    "senderBody": "Use a sender ID approved on your own provider account. The provider is checked again and needs a new test SMS before anything else is sent.",
+    "senderSave": "Save sender ID",
+    "senderChanged": "Sender ID changed to {sender}. Send a test SMS to activate it again.",
+    "webhookStatus": "Delivery reports",
+    "webhookSigned": "Signed webhook configured",
+    "webhookNotSet": "Signing secret not set: delivery is checked on request only",
+    "webhookHelp": {
+      "swalasms": "In SwalaSMS, open SMS Webhooks, attach this URL to the API key you entered, then add the signing secret it shows here with \"Replace API key\" (leave the key blank to keep it)."
+    },
+    "stats": {
+      "label": "Last 30 days",
+      "summary": "{sent} sent · {delivered} delivered · {failed} failed",
+      "rate": "{rate}% delivered"
+    },
+    "countries": {
+      "TZ": "Tanzania"
+    },
+    "capabilities": {
+      "send": "Send",
+      "delivery_status": "Delivery status",
+      "webhooks": "Webhooks",
+      "signed_webhooks": "Signed webhooks",
+      "sender_id_check": "Sender ID check",
+      "balance": "Balance",
+      "test_mode": "Sandbox"
+    },
+    "providerState": {
+      "not_configured": "Not configured",
+      "configured": "Configured",
+      "connected": "Connected"
+    },
+    "testPhoneHint": "Use a phone you control.",
+    "testLanguage": "Message language",
+    "testFrom": "From",
+    "testConsent": "This is my own phone number and I want to receive this test SMS.",
+    "errors": {
+      "auth_failed": "Invalid API key, or the key lacks the permission needed",
+      "invalid_sender": "Invalid sender ID: not approved on this provider account",
+      "sender_id_not_on_account": "This sender ID is not on your provider account",
+      "sender_id_pending": "This sender ID is still waiting for approval",
+      "sender_id_rejected": "This sender ID was rejected by the provider",
+      "sender_id_suspended": "This sender ID is suspended",
+      "sender_id_not_approved": "This sender ID is not approved yet",
+      "insufficient_balance": "Insufficient SMS credits",
+      "invalid_recipient": "Invalid phone number",
+      "invalid_request": "The provider could not read the request",
+      "policy_blocked": "Message rejected by the provider's policy (or a test sender used for an unregistered number)",
+      "daily_limit_reached": "The API key's daily message limit was reached",
+      "rate_limited": "Too many requests: the provider asked us to slow down",
+      "provider_unavailable": "Provider temporarily unavailable",
+      "timeout": "The provider did not answer in time",
+      "network_error": "Could not reach the provider",
+      "idempotency_conflict": "The provider saw a conflicting duplicate request",
+      "key_environment_mismatch": "Key does not match the mode: live needs a swl_live_ key, test a swl_test_ key",
+      "rejected": "Message rejected by the provider",
+      "unreadable_response": "The provider's answer could not be read",
+      "verification_error": "Verification could not be completed",
+      "credentials_unreadable": "Stored credentials could not be opened",
+      "sms_disabled": "SMS is switched off on the platform",
+      "gateway_not_configured": "No SMS provider connected",
+      "gateway_pending_test": "The SMS provider has not passed its test yet",
+      "gateway_disabled": "SMS is switched off on the platform"
+    }
   },
   "admin": {
     "title": "SMS Providers",

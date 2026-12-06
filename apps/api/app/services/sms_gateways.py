@@ -15,6 +15,7 @@ masked hints ("••••1a2b") are returned.
 """
 
 import hmac
+import json
 import re
 from datetime import UTC, datetime
 from typing import Any
@@ -34,7 +35,6 @@ from app.integrations.sms.registry import (
     provider_info,
 )
 from app.models.experience import SmsMessage, TenantSmsGateway
-from app.models.tenancy import Tenant
 from app.payment_gateways.credentials import (
     CredentialIntegrityError,
     CredentialStorageNotConfiguredError,
@@ -122,6 +122,8 @@ class SmsGatewayService:
                     "website": info.website,
                     "docs_url": info.docs_url,
                     "note": info.note,
+                    "country": info.country,
+                    "capabilities": list(info.capabilities),
                     "connectable": adapter is not None,
                     "supports_test_environment": bool(
                         adapter and adapter.supports_test_environment
@@ -264,20 +266,38 @@ class SmsGatewayService:
             raise ConflictError(
                 "Secure credential storage is not configured on this deployment yet"
             )
-        values = _clean_credentials(adapter, credentials)
+        # Fields left blank keep their stored value, so a tenant can add a
+        # webhook secret without re-typing the API key.
+        try:
+            current = dict(open_gateway_credentials(row))
+        except (CredentialIntegrityError, CredentialStorageNotConfiguredError):
+            current = {}
+        provided = {k: v for k, v in credentials.items() if (v or "").strip()}
+        merged = {
+            k: v for k, v in current.items() if k in {f.key for f in adapter.credential_fields}
+        }
+        merged.update(provided)
+        values = _clean_credentials(adapter, merged)
+        required = {f.key for f in adapter.credential_fields if f.required}
+        new_sender = _sender(sender_id) if sender_id is not None else row.sender_id
+        changed = sorted(k for k in values if values.get(k) != current.get(k))
+        # A new sending credential or sender must be proven again before
+        # anything is sent; an added webhook secret changes neither.
+        must_retest = bool(required & set(changed)) or new_sender != row.sender_id
         row.credentials_encrypted = seal_credentials(
             tenant_id=tenant_id, gateway_id=row.id, provider=_binding(row.provider), values=values
         )
         row.credential_hints = _hints(adapter, values)
         row.credentials_updated_at = datetime.now(UTC)
-        if sender_id is not None:
-            row.sender_id = _sender(sender_id)
-        # New credentials must be proven again before anything is sent.
-        row.status = "pending_test"
-        row.last_verified_at = None
-        row.last_error = None
+        sender_changed = new_sender != row.sender_id
+        row.sender_id = new_sender
+        if must_retest:
+            row.status = "pending_test"
+            row.last_verified_at = None
+            row.last_error = None
+            await self.db.flush()
+            await self._verify(row, adapter)
         await self.db.flush()
-        await self._verify(row, adapter)
         await write_audit_log(
             self.db,
             tenant_id=tenant_id,
@@ -285,15 +305,78 @@ class SmsGatewayService:
             action="sms.gateway_credentials_replaced",
             target_type="tenant_sms_gateway",
             target_id=row.id,
-            metadata={"provider": row.provider},
+            # Field names only, never values.
+            metadata={"provider": row.provider, "fields": changed},
+        )
+        if sender_changed:
+            await self._audit_sender(row, actor_id)
+        return row
+
+    async def change_sender(
+        self, *, tenant_id: UUID, actor_id: UUID, gateway_id: UUID, sender_id: str
+    ) -> TenantSmsGateway:
+        row = await self.get(tenant_id=tenant_id, gateway_id=gateway_id)
+        adapter = adapter_for(row.provider)
+        if adapter is None:
+            raise ConflictError("This provider is no longer connectable")
+        sender = _sender(sender_id)
+        if sender == row.sender_id:
+            return row
+        row.sender_id = sender
+        # A different sender must be proven by a new test SMS.
+        row.status = "pending_test"
+        row.last_verified_at = None
+        row.last_error = None
+        await self.db.flush()
+        await self._verify(row, adapter)
+        await self._audit_sender(row, actor_id)
+        return row
+
+    async def _audit_sender(self, row: TenantSmsGateway, actor_id: UUID) -> None:
+        await write_audit_log(
+            self.db,
+            tenant_id=row.tenant_id,
+            actor_id=actor_id,
+            action="sms.gateway_sender_changed",
+            target_type="tenant_sms_gateway",
+            target_id=row.id,
+            metadata={"provider": row.provider, "sender_id": row.sender_id},
+        )
+
+    async def reverify(
+        self, *, tenant_id: UUID, actor_id: UUID, gateway_id: UUID
+    ) -> TenantSmsGateway:
+        """Checks the stored credentials again WITHOUT sending anything. A
+        gateway that already passed its test SMS stays active when the
+        check passes; one that fails is marked failed."""
+        row = await self.get(tenant_id=tenant_id, gateway_id=gateway_id)
+        adapter = adapter_for(row.provider)
+        if adapter is None:
+            raise ConflictError("This provider is no longer connectable")
+        previous = row.status
+        await self._verify(row, adapter)
+        if row.last_error is None and previous == "failed":
+            row.status = "pending_test" if row.last_test_at is None else "active"
+            await self.db.flush()
+        await write_audit_log(
+            self.db,
+            tenant_id=tenant_id,
+            actor_id=actor_id,
+            action="sms.gateway_verified",
+            target_type="tenant_sms_gateway",
+            target_id=row.id,
+            metadata={"provider": row.provider, "ok": row.last_error is None},
         )
         return row
 
     async def _verify(self, row: TenantSmsGateway, adapter: SmsProviderAdapter) -> None:
         try:
-            result = await adapter.verify_configuration(
-                open_gateway_credentials(row), environment=row.environment
-            )
+            credentials = open_gateway_credentials(row)
+            result = await adapter.verify_configuration(credentials, environment=row.environment)
+            sender_error: str | None = None
+            check_sender = getattr(adapter, "verify_sender_id", None)
+            if result.ok and check_sender is not None:
+                sender_error = await check_sender(credentials, row.sender_id)
         except Exception as exc:  # noqa: BLE001 — recorded, never raised to the tenant raw
             logger.warning(
                 "sms_gateways.verify_error", provider=row.provider, error=type(exc).__name__
@@ -301,18 +384,24 @@ class SmsGatewayService:
             row.status = "failed"
             row.last_error = "verification_error"
         else:
-            if result.ok:
+            if result.ok and sender_error is None:
                 row.last_verified_at = datetime.now(UTC)
                 row.last_error = None
             else:
                 row.status = "failed"
-                row.last_error = result.error_code or "verification_failed"
+                row.last_error = sender_error or result.error_code or "verification_failed"
         await self.db.flush()
 
     # --- explicit test SMS ----------------------------------------------------
 
     async def send_test(
-        self, *, tenant_id: UUID, actor_id: UUID, gateway_id: UUID, phone: str
+        self,
+        *,
+        tenant_id: UUID,
+        actor_id: UUID,
+        gateway_id: UUID,
+        phone: str,
+        language: str = "en",
     ) -> SmsMessage:
         # Late import: SmsService depends on this module.
         from app.services.sms import SmsService, hash_phone, mask_phone
@@ -325,13 +414,13 @@ class SmsGatewayService:
             to = normalize_tz_phone(phone)
         except ValueError as exc:
             raise DomainValidationError("Enter a valid Tanzanian phone number") from exc
-        tenant = (await self.db.execute(select(Tenant).where(Tenant.id == tenant_id))).scalar_one()
-        body = f"{tenant.name}: Infinity Billing SMS test via {adapter.name}."
+        lang = language if language in ("en", "sw") else "en"
+        body = build_test_message(adapter.name, lang)
 
         message = SmsMessage(
             tenant_id=tenant_id,
             event="test_message",
-            language="en",
+            language=lang,
             recipient_masked=mask_phone(to),
             recipient_hash=hash_phone(to),
             provider=row.provider,
@@ -364,7 +453,11 @@ class SmsGatewayService:
             action="sms.gateway_test_sent",
             target_type="tenant_sms_gateway",
             target_id=row.id,
-            metadata={"provider": row.provider, "result": message.status},
+            metadata={
+                "provider": row.provider,
+                "result": message.status,
+                "recipient": message.recipient_masked,
+            },
         )
         return message
 
@@ -480,6 +573,67 @@ class SmsGatewayService:
         return True
 
 
+    async def apply_signed_callback(
+        self, *, provider: str, gateway_id: UUID, body: bytes, signature: str | None
+    ) -> bool:
+        """Applies a delivery webhook signed with the gateway's own webhook
+        secret (SwalaSMS: HMAC-SHA256 of the exact body). Returns False
+        (caller answers 401) unless the signature is valid. Idempotent: a
+        repeated event leaves the message exactly as the first one did."""
+        from app.integrations.sms.swalasms import parse_webhook
+
+        row = (
+            await self.db.execute(
+                select(TenantSmsGateway).where(
+                    TenantSmsGateway.id == gateway_id, TenantSmsGateway.provider == provider
+                )
+            )
+        ).scalar_one_or_none()
+        if row is None or not signature:
+            return False
+        adapter = adapter_for(row.provider)
+        verify = getattr(adapter, "verify_signature", None)
+        if adapter is None or verify is None:
+            return False
+        try:
+            credentials = open_gateway_credentials(row)
+        except (CredentialIntegrityError, CredentialStorageNotConfiguredError):
+            return False
+        if not verify(credentials, body, signature):
+            return False
+        try:
+            payload = json.loads(body)
+        except ValueError:
+            return True  # authentic but unreadable: acknowledge, change nothing
+        parsed = parse_webhook(payload)
+        if parsed is None:
+            return True  # e.g. wallet.topup.* events: not ours to act on
+        provider_reference, raw_status, done_at = parsed
+        message = (
+            await self.db.execute(
+                select(SmsMessage).where(
+                    SmsMessage.tenant_id == row.tenant_id,
+                    SmsMessage.gateway_id == row.id,
+                    SmsMessage.provider_reference == provider_reference,
+                )
+            )
+        ).scalar_one_or_none()
+        if message is not None:
+            apply_status(message, adapter.normalize_status(raw_status), raw_status, done_at)
+            await self.db.flush()
+        return True
+
+
+TEST_MESSAGES = {
+    "en": "Infinity Billing SMS test. Your {provider} integration is working.",
+    "sw": "Jaribio la SMS la Infinity Billing. Muunganisho wa {provider} unafanya kazi.",
+}
+
+
+def build_test_message(provider_name: str, language: str) -> str:
+    return TEST_MESSAGES.get(language, TEST_MESSAGES["en"]).format(provider=provider_name)
+
+
 # A later report must never move a message backwards (e.g. a late "sent"
 # arriving after "delivered").
 _FINAL = {SmsStatus.DELIVERED.value, SmsStatus.FAILED.value, SmsStatus.REJECTED.value}
@@ -489,6 +643,11 @@ def apply_status(
     message: SmsMessage, status: SmsStatus, provider_status: str | None, at: datetime | None = None
 ) -> None:
     if message.status in _FINAL and status.value not in _FINAL:
+        return
+    # Delivered is terminal, and a repeated report changes nothing.
+    if message.status == SmsStatus.DELIVERED.value or (
+        message.status == status.value and message.provider_status == (provider_status or None)
+    ):
         return
     now = at or datetime.now(UTC)
     message.status = status.value

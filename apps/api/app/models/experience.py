@@ -216,6 +216,9 @@ class SmsMessage(UUIDPrimaryKeyMixin, Base):
     last_status_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+    # The sender ID the message actually went out under (a gateway's
+    # sender can change later).
+    sender_id: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class TenantSmsGateway(UUIDPrimaryKeyMixin, TimestampMixin, Base):

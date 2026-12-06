@@ -80,7 +80,8 @@
     "confirmTitle": "Tuma SMS hii kwa wapokeaji {count}?",
     "confirmBody": "Ujumbe hauwezi kurudishwa ukishatumwa.",
     "result": "Zimepangwa {queued}: {sent} zimetumwa, {failed} zimeshindwa.",
-    "rateLimited": "Kikomo cha utumaji cha siku kimefikiwa. Jaribu tena baadaye."
+    "rateLimited": "Kikomo cha utumaji cha siku kimefikiwa. Jaribu tena baadaye.",
+    "consent": "Wapokeaji hawa ni wateja wangu na wamekubali kupokea SMS kutoka kwa biashara yangu."
   },
   "templates": {
     "intro": "Hariri maandishi ya kila tukio na lugha. Vishika-nafasi vilivyoorodheshwa pekee ndivyo vinaruhusiwa; vingine vinakataliwa.",
@@ -112,8 +113,11 @@
       "status": "Hali",
       "segments": "Sehemu",
       "provider": "Mtoa huduma",
-      "created": "Iliundwa",
-      "error": "Sababu"
+      "created": "Ilitumwa",
+      "error": "Sababu",
+      "sender": "Kitambulisho cha mtumaji",
+      "reference": "Kumbukumbu ya mtoa huduma",
+      "delivered": "Imefika"
     },
     "all": "Zote",
     "attempts": "majaribio {count}"
@@ -142,7 +146,7 @@
     "providerNotes": {
       "nextsms": "Imejengwa kutoka nyaraka rasmi za API ya NextSMS. Iko Beta hadi ithibitishwe kwenye akaunti halisi.",
       "africastalking": "Inakuja: tunasubiri kukagua nyaraka rasmi za hali ya uwasilishaji.",
-      "swalasms": "Inakuja: tunasubiri nakala inayosomeka ya nyaraka rasmi za API.",
+      "swalasms": "Imejengwa kutoka nyaraka rasmi za API ya SwalaSMS. Iko Beta hadi SMS ya majaribio na ripoti yake ya uwasilishaji vithibitishwe.",
       "blessedtexts": "Inakuja: hakuna nyaraka za API zilizochapishwa bado.",
       "kilakona": "Inakuja: hakuna nyaraka za API zilizochapishwa bado."
     },
@@ -162,28 +166,36 @@
     "actions": {
       "test": "Tuma SMS ya majaribio",
       "setDefault": "Weka kuwa chaguo-msingi",
-      "replace": "Badilisha vitambulisho",
+      "replace": "Badilisha ufunguo wa API",
       "balance": "Angalia salio",
       "disable": "Zima",
-      "disconnect": "Tenganisha"
+      "disconnect": "Tenganisha",
+      "verify": "Thibitisha tena",
+      "changeSender": "Badilisha kitambulisho cha mtumaji"
     },
     "connect": "Unganisha",
     "viewOnly": "Ni wamiliki na wasimamizi pekee wanaoweza kuunganisha watoa huduma.",
     "connectAria": "Unganisha {name}",
     "connectTitle": "Unganisha {name}",
-    "replaceTitle": "Badilisha vitambulisho vya {name}",
+    "replaceTitle": "Sasisha vitambulisho vya {name}",
     "betaNote": "Beta: imejengwa kutoka nyaraka rasmi za mtoa huduma, bado haijathibitishwa kwenye akaunti nyingi halisi. Hakikisha ujumbe wa majaribio unafika.",
     "secretsNote": "Vitambulisho husimbwa na haviwezi kuonekana tena, na wewe, timu yako wala wafanyakazi wa Infinity Billing. Herufi za mwisho pekee ndizo huonyeshwa.",
     "displayName": "Jina (si lazima)",
     "optional": "si lazima",
     "fields": {
       "api_token": "Tokeni ya API",
-      "callback_token": "Tokeni ya uthibitisho wa ripoti"
+      "callback_token": "Tokeni ya uthibitisho wa ripoti",
+      "api_key": "Ufunguo wa API",
+      "webhook_secret": "Siri ya kusaini webhook"
     },
     "fieldHints": {
       "nextsms": {
         "api_token": "Dashibodi ya NextSMS → Customer Profile → Customization → API Keys.",
         "callback_token": "Si lazima. Verify Token uliyoweka chini ya Customization → Webhooks, kwa ripoti za uwasilishaji."
+      },
+      "swalasms": {
+        "api_key": "Dashibodi ya SwalaSMS → API keys. Upe ufunguo ruhusa za sms:send na sms:read (sender-ids:read inaturuhusu kukagua kitambulisho chako cha mtumaji). Funguo halisi huanza na swl_live_.",
+        "webhook_secret": "Si lazima. Huonyeshwa mara moja unapoongeza webhook chini ya SMS Webhooks kwenye SwalaSMS. Unaweza kuiongeza baadaye."
       }
     },
     "environment": "Hali",
@@ -211,7 +223,79 @@
     "testPhone": "Namba ya simu",
     "sendTest": "Tuma jaribio",
     "testSent": "Jaribio limekubaliwa na mtoa huduma. Mtoa huduma sasa anatumika.",
-    "testFailed": "Jaribio halikukubaliwa: {status} {error}"
+    "testFailed": "Jaribio halikukubaliwa: {status} {error}",
+    "configured": "Imewekwa",
+    "environmentHints": {
+      "swalasms": "Hali halisi inahitaji ufunguo wa swl_live_. Majaribio yanahitaji ufunguo wa swl_test_: hakuna kinachotumwa wala kutozwa."
+    },
+    "replaceKeepNote": "Acha sehemu wazi ili kubaki na kilichohifadhiwa.",
+    "verifyOk": "Vitambulisho vimekaguliwa na mtoa huduma. Hakuna kilichotumwa.",
+    "verifyFailed": "Uthibitisho umeshindwa: {error}",
+    "verifiedNeedsTest": "Imewekwa na kuthibitishwa. Tuma SMS ya majaribio ili kuiwasha.",
+    "senderTitle": "Badilisha kitambulisho cha mtumaji cha {name}",
+    "senderBody": "Tumia kitambulisho cha mtumaji kilichoidhinishwa kwenye akaunti yako ya mtoa huduma. Mtoa huduma atakaguliwa tena na anahitaji SMS mpya ya majaribio kabla ya kutuma kitu kingine.",
+    "senderSave": "Hifadhi kitambulisho cha mtumaji",
+    "senderChanged": "Kitambulisho cha mtumaji kimebadilishwa kuwa {sender}. Tuma SMS ya majaribio ili kuiwasha tena.",
+    "webhookStatus": "Ripoti za uwasilishaji",
+    "webhookSigned": "Webhook iliyosainiwa imewekwa",
+    "webhookNotSet": "Siri ya kusaini haijawekwa: uwasilishaji hukaguliwa ukiomba tu",
+    "webhookHelp": {
+      "swalasms": "Kwenye SwalaSMS, fungua SMS Webhooks, unganisha URL hii na ufunguo wa API uliouweka, kisha ongeza siri ya kusaini inayoonyeshwa hapa kupitia \"Badilisha ufunguo wa API\" (acha ufunguo wazi ili kuubakiza)."
+    },
+    "stats": {
+      "label": "Siku 30 zilizopita",
+      "summary": "{sent} zimetumwa · {delivered} zimefika · {failed} zimeshindwa",
+      "rate": "{rate}% zimefika"
+    },
+    "countries": {
+      "TZ": "Tanzania"
+    },
+    "capabilities": {
+      "send": "Kutuma",
+      "delivery_status": "Hali ya uwasilishaji",
+      "webhooks": "Webhooks",
+      "signed_webhooks": "Webhooks zilizosainiwa",
+      "sender_id_check": "Ukaguzi wa mtumaji",
+      "balance": "Salio",
+      "test_mode": "Majaribio"
+    },
+    "providerState": {
+      "not_configured": "Haijawekwa",
+      "configured": "Imewekwa",
+      "connected": "Imeunganishwa"
+    },
+    "testPhoneHint": "Tumia simu unayoimiliki.",
+    "testLanguage": "Lugha ya ujumbe",
+    "testFrom": "Kutoka",
+    "testConsent": "Hii ni namba yangu mwenyewe na nataka kupokea SMS hii ya majaribio.",
+    "errors": {
+      "auth_failed": "Ufunguo wa API si sahihi, au hauna ruhusa inayohitajika",
+      "invalid_sender": "Kitambulisho cha mtumaji si sahihi: hakijaidhinishwa kwenye akaunti hii",
+      "sender_id_not_on_account": "Kitambulisho hiki cha mtumaji hakipo kwenye akaunti yako ya mtoa huduma",
+      "sender_id_pending": "Kitambulisho hiki cha mtumaji bado kinasubiri kuidhinishwa",
+      "sender_id_rejected": "Kitambulisho hiki cha mtumaji kimekataliwa na mtoa huduma",
+      "sender_id_suspended": "Kitambulisho hiki cha mtumaji kimesimamishwa",
+      "sender_id_not_approved": "Kitambulisho hiki cha mtumaji bado hakijaidhinishwa",
+      "insufficient_balance": "Salio la SMS halitoshi",
+      "invalid_recipient": "Namba ya simu si sahihi",
+      "invalid_request": "Mtoa huduma hakuweza kusoma ombi",
+      "policy_blocked": "Ujumbe umekataliwa na sera ya mtoa huduma (au mtumaji wa majaribio ametumika kwa namba isiyosajiliwa)",
+      "daily_limit_reached": "Kikomo cha ujumbe wa siku cha ufunguo wa API kimefikiwa",
+      "rate_limited": "Maombi mengi mno: mtoa huduma ameomba tupunguze kasi",
+      "provider_unavailable": "Mtoa huduma hapatikani kwa muda",
+      "timeout": "Mtoa huduma hakujibu kwa wakati",
+      "network_error": "Imeshindwa kumfikia mtoa huduma",
+      "idempotency_conflict": "Mtoa huduma ameona ombi rudufu linalokinzana",
+      "key_environment_mismatch": "Ufunguo haulingani na hali: halisi inahitaji swl_live_, majaribio swl_test_",
+      "rejected": "Ujumbe umekataliwa na mtoa huduma",
+      "unreadable_response": "Jibu la mtoa huduma halikuweza kusomwa",
+      "verification_error": "Uthibitisho haukuweza kukamilika",
+      "credentials_unreadable": "Vitambulisho vilivyohifadhiwa havikuweza kufunguliwa",
+      "sms_disabled": "SMS imezimwa kwenye jukwaa",
+      "gateway_not_configured": "Hakuna mtoa huduma wa SMS aliyeunganishwa",
+      "gateway_pending_test": "Mtoa huduma wa SMS bado hajapita majaribio",
+      "gateway_disabled": "SMS imezimwa kwenye jukwaa"
+    }
   },
   "admin": {
     "title": "Watoa Huduma wa SMS",

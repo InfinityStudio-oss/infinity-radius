@@ -228,7 +228,7 @@ def test_manual_send_is_refused_without_a_provider() -> None:
                 "event": "network_notice",
                 "language": "en",
                 "message": "Maintenance tonight",
-                "recipients": ["0712345678"],
+                "recipients": ["0712345678"], "consent_confirmed": True,
             },
         )
         assert response.status_code == 409
@@ -247,6 +247,7 @@ def test_manual_send_goes_through_the_adapter_and_logs_masked(fake_sms: FakeSms)
                 "language": "sw",
                 "message": "Matengenezo usiku wa leo saa 5.",
                 "recipients": ["0712345678", "+255712345678", "0654000111"],
+                "consent_confirmed": True,
             },
         )
         assert response.status_code == 200, response.text
@@ -275,7 +276,7 @@ def test_manual_send_daily_limit(fake_sms: FakeSms, monkeypatch: pytest.MonkeyPa
             "event": "support_update",
             "language": "en",
             "message": "Your ticket is resolved.",
-            "recipients": ["0712345678"],
+            "recipients": ["0712345678"], "consent_confirmed": True,
         }
         assert client.post("/api/v1/sms/send", headers=headers, json=body).status_code == 200
         assert client.post("/api/v1/sms/send", headers=headers, json=body).status_code == 429
@@ -355,7 +356,7 @@ def test_sms_data_is_tenant_isolated(fake_sms: FakeSms) -> None:
                 "event": "network_notice",
                 "language": "en",
                 "message": "Hello",
-                "recipients": ["0712345678"],
+                "recipients": ["0712345678"], "consent_confirmed": True,
             },
         )
         assert client.get("/api/v1/sms/messages", headers=mine).json()["data"] == []
