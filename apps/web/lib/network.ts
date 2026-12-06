@@ -147,3 +147,49 @@ export function queryString(params: Record<string, string | number | null | unde
   const text = search.toString();
   return text ? `?${text}` : "";
 }
+
+/** Mirrors apps/api/app/schemas/live_sessions.py. */
+export interface UnifiedSessionRow {
+  id: string;
+  access_type: "hotspot" | "pppoe";
+  router_id: string;
+  router_name: string;
+  site_name: string | null;
+  session_id: string;
+  username: string;
+  customer_id: string | null;
+  customer_name: string | null;
+  customer_phone: string | null;
+  package_name: string | null;
+  subscription_id: string | null;
+  subscription_status: string | null;
+  pppoe_account_id: string | null;
+  expires_at: string | null;
+  ip_address: string | null;
+  mac_address: string | null;
+  uptime: string | null;
+  started_at: string | null;
+  duration_seconds: number | null;
+  bytes_in: number | null;
+  bytes_out: number | null;
+}
+
+export interface UnifiedLiveSessions {
+  state: "ok" | "setup_required";
+  missing: ("network_agent" | "routers")[];
+  can_disconnect: boolean;
+  unreachable_routers: string[];
+  fetched_at: string;
+  summary: { total: number; hotspot: number; pppoe: number };
+  items: UnifiedSessionRow[];
+}
+
+/** Whether this row can be disconnected through an existing, owned endpoint. */
+export function disconnectTarget(
+  row: UnifiedSessionRow,
+): { path: string; body?: Record<string, string> } | null {
+  if (row.access_type === "pppoe") {
+    return row.pppoe_account_id ? { path: `/api/v1/pppoe/${row.pppoe_account_id}/disconnect` } : null;
+  }
+  return { path: "/api/v1/sessions/hotspot/disconnect", body: { router_id: row.router_id, session_id: row.session_id } };
+}

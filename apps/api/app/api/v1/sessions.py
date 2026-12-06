@@ -7,11 +7,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.context import TenantContext, require_tenant_role
 from app.core.pagination import ListParams, build_pagination_meta, list_params
-from app.core.roles import TENANT_STAFF_ROLES
+from app.core.roles import NETWORK_ROLES, TENANT_STAFF_ROLES
 from app.db.session import get_db
 from app.schemas.envelope import ApiListResponse, ApiResponse
+from app.schemas.live_sessions import (
+    DisconnectOutcome,
+    HotspotDisconnectRequest,
+    UnifiedLiveSessions,
+)
 from app.schemas.network_ops import LiveSessionPage
 from app.schemas.sessions import SessionRead
+from app.services.live_sessions import LiveSessionsService
 from app.services.network_ops import LiveSessionService
 from app.services.sessions import SessionService
 
@@ -60,6 +66,44 @@ async def list_live_sessions(
         page_size=page_size,
     )
     return ApiResponse(data=result)
+
+
+@router.get("/unified", response_model=ApiResponse[UnifiedLiveSessions])
+async def list_unified_live_sessions(
+    access_type: str | None = Query(default=None, pattern="^(hotspot|pppoe)$"),
+    router_id: UUID | None = Query(default=None),
+    search: str | None = Query(default=None, max_length=100),
+    ctx: TenantContext = Depends(require_tenant_role(*TENANT_STAFF_ROLES)),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[UnifiedLiveSessions]:
+    """Hotspot and PPPoE sessions the tenant's routers report right now,
+    via the Network Agent. `setup_required` (with what is missing) when
+    there is no agent or no reachable router; never an empty-looking list."""
+    result = await LiveSessionsService(db).live(
+        tenant_id=ctx.tenant_id,
+        can_manage=ctx.user.has_role(*NETWORK_ROLES),
+        access_type=access_type,
+        router_id=router_id,
+        search=search,
+    )
+    return ApiResponse(data=result)
+
+
+@router.post("/hotspot/disconnect", response_model=ApiResponse[DisconnectOutcome])
+async def disconnect_hotspot_session(
+    payload: HotspotDisconnectRequest,
+    ctx: TenantContext = Depends(require_tenant_role(*NETWORK_ROLES)),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[DisconnectOutcome]:
+    """PPPoE sessions disconnect through POST /pppoe/{account_id}/disconnect."""
+    outcome = await LiveSessionsService(db).disconnect_hotspot(
+        tenant_id=ctx.tenant_id,
+        actor_id=ctx.user.id,
+        router_id=payload.router_id,
+        session_id=payload.session_id,
+    )
+    await db.commit()
+    return ApiResponse(data=DisconnectOutcome.model_validate(outcome))
 
 
 @router.get("/{session_id}", response_model=ApiResponse[SessionRead])

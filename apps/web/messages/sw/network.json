@@ -436,5 +436,83 @@
       },
       "verify": "Jiunge na WiFi kwa simu: ukurasa wa hotspot unapaswa kufunguka. Usipofunguka, hakikisha waya umeunganishwa kwenye bridge ya hotspot."
     }
+  },
+  "unified": {
+    "description": "Walio mtandaoni sasa hivi kwenye hotspot na PPPoE, kama ruta zako zinavyoripoti.",
+    "tabs": {
+      "live": "Sasa hivi",
+      "history": "Historia ya uhasibu"
+    },
+    "setupTitle": "Vipindi vinavyoendelea: usanidi unahitajika",
+    "missing": {
+      "network_agent": "Network Agent haijaunganishwa, kwa hiyo ruta haziwezi kuulizwa nani yuko mtandaoni.",
+      "routers": "Bado hakuna ruta iliyokamilisha usanidi wa WireGuard."
+    },
+    "unreachable": "Haikufikiwa: {routers}. Vipindi vyake havijajumuishwa.",
+    "kpi": {
+      "total": "Waliounganishwa sasa",
+      "hotspot": "Hotspot",
+      "pppoe": "PPPoE"
+    },
+    "updated": "Imesasishwa {time}",
+    "refresh": "Onyesha upya",
+    "filterAll": "Zote",
+    "allRouters": "Ruta zote",
+    "search": "Tafuta jina, simu, jina la mtumiaji, IP au MAC",
+    "type": {
+      "hotspot": "Hotspot",
+      "pppoe": "PPPoE"
+    },
+    "col": {
+      "customer": "Mteja",
+      "username": "Jina la mtumiaji",
+      "type": "Huduma",
+      "package": "Kifurushi",
+      "router": "Ruta",
+      "ip": "IP",
+      "mac": "MAC",
+      "started": "Ilianza",
+      "duration": "Muda",
+      "traffic": "Data",
+      "state": "Hali",
+      "actions": "Vitendo"
+    },
+    "unknownCustomer": "Si mteja anayejulikana",
+    "active": "Inaendelea",
+    "notReported": "Haijaripotiwa",
+    "details": "Maelezo",
+    "disconnect": "Kata",
+    "controlUnavailable": "Udhibiti wa mtandao haupatikani",
+    "disconnectTitle": "Kata kipindi hiki?",
+    "disconnectBody": "{user} atatolewa kwenye {router} sasa. Anaweza kuingia tena kifurushi chake kikiwa bado halali.",
+    "disconnected": "Kipindi kimekatwa.",
+    "notConnected": "Ruta haina kipindi hicho; huenda kimeshaisha.",
+    "disconnectError": "Imeshindwa kukata kipindi hiki.",
+    "empty": "Hakuna aliyeunganishwa sasa hivi",
+    "emptyBody": "Vipindi vitaonekana hapa mteja akiingia kwenye mojawapo ya ruta zako.",
+    "noMatch": "Hakuna vipindi vinavyolingana na vichujio hivi.",
+    "detail": {
+      "title": "Maelezo ya kipindi",
+      "authSource": "Uthibitishaji",
+      "authSourceValue": "RADIUS, kupitia {router}",
+      "dataSource": "Imeripotiwa na",
+      "dataSourceValue": "{router}, moja kwa moja kupitia Network Agent",
+      "nas": "Ruta (NAS)",
+      "site": "Eneo",
+      "customer": "Mteja",
+      "phone": "Simu",
+      "package": "Kifurushi",
+      "subscription": "Usajili",
+      "account": "Akaunti ya PPPoE",
+      "expires": "Inaisha",
+      "ip": "Anwani ya IP",
+      "mac": "Anwani ya MAC",
+      "started": "Ilianza",
+      "uptime": "Muda kwa mujibu wa ruta",
+      "lastUpdate": "Imesasishwa mwisho",
+      "accounting": "Data (kupakua / kupakia)",
+      "pppoeTraffic": "Ruta haziripoti data ya vipindi vya PPPoE hapa.",
+      "none": "Haikupatikana"
+    }
   }
 }

@@ -436,5 +436,83 @@
       },
       "verify": "Join the WiFi from a phone: the captive portal should open. If it does not, check the cable goes to the hotspot bridge."
     }
+  },
+  "unified": {
+    "description": "Who is connected right now across hotspot and PPPoE, as your routers report it.",
+    "tabs": {
+      "live": "Live now",
+      "history": "Accounting history"
+    },
+    "setupTitle": "Live sessions: setup required",
+    "missing": {
+      "network_agent": "The Network Agent is not connected, so routers cannot be asked who is online.",
+      "routers": "No router has finished its WireGuard setup yet."
+    },
+    "unreachable": "Could not reach: {routers}. Their sessions are not included.",
+    "kpi": {
+      "total": "Connected now",
+      "hotspot": "Hotspot",
+      "pppoe": "PPPoE"
+    },
+    "updated": "Updated {time}",
+    "refresh": "Refresh",
+    "filterAll": "All",
+    "allRouters": "All routers",
+    "search": "Search name, phone, username, IP or MAC",
+    "type": {
+      "hotspot": "Hotspot",
+      "pppoe": "PPPoE"
+    },
+    "col": {
+      "customer": "Customer",
+      "username": "Username",
+      "type": "Access",
+      "package": "Package",
+      "router": "Router",
+      "ip": "IP",
+      "mac": "MAC",
+      "started": "Started",
+      "duration": "Duration",
+      "traffic": "Traffic",
+      "state": "State",
+      "actions": "Actions"
+    },
+    "unknownCustomer": "Not a known customer",
+    "active": "Active",
+    "notReported": "Not reported",
+    "details": "Details",
+    "disconnect": "Disconnect",
+    "controlUnavailable": "Network control unavailable",
+    "disconnectTitle": "Disconnect this session?",
+    "disconnectBody": "{user} will be logged out of {router} now. They can log in again while their package is valid.",
+    "disconnected": "Session disconnected.",
+    "notConnected": "The router reports no such session; it may have ended already.",
+    "disconnectError": "Could not disconnect this session.",
+    "empty": "Nobody is connected right now",
+    "emptyBody": "Sessions appear here as soon as a customer logs in on one of your routers.",
+    "noMatch": "No sessions match these filters.",
+    "detail": {
+      "title": "Session details",
+      "authSource": "Authentication",
+      "authSourceValue": "RADIUS, via {router}",
+      "dataSource": "Reported by",
+      "dataSourceValue": "{router}, live through the Network Agent",
+      "nas": "Router (NAS)",
+      "site": "Site",
+      "customer": "Customer",
+      "phone": "Phone",
+      "package": "Package",
+      "subscription": "Subscription",
+      "account": "PPPoE account",
+      "expires": "Expires",
+      "ip": "IP address",
+      "mac": "MAC address",
+      "started": "Started",
+      "uptime": "Router uptime value",
+      "lastUpdate": "Last update",
+      "accounting": "Traffic (down / up)",
+      "pppoeTraffic": "Routers don't report traffic for PPPoE sessions here.",
+      "none": "None found"
+    }
   }
 }
