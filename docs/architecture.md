@@ -333,13 +333,18 @@ official documentation; each module docstring cites its source.
 | `CLICKPESA` | Beta | Client ID, API key | `POST /third-parties/generate-token` | not accepted (checksum key source undocumented); status via payments API | production (no sandbox) |
 | `SNIPPE` | Beta | API key (`snp_`), optional webhook signing key | `GET /v1/payments/balance` (also shown to the tenant via `GET /payment-gateways/{id}/balance`, display only, never the wallet) | `X-Webhook-Signature` = HMAC-SHA256 hex of `"{X-Webhook-Timestamp}.{raw body}"`, older than 5 min refused; dedupe on event `id` | production (no sandbox) |
 
-Only `INFINITYPAY` declares `collections`, so only it can become the
-default (owned, enabled, credentials saved, verified, collections, and the
-platform switch on; `routing.gateway_can_collect`). Snippe's payment
-creation is implemented but not declared: Snippe requires the customer's
-first name, last name and email, which Infinity Billing does not capture,
-and placeholders would be invented personal data. Snippe payouts are not
-implemented.
+`INFINITYPAY` and `SNIPPE` declare `collections`, so only they can become
+the default (owned, enabled, credentials saved, verified, collections, and
+the platform switch on; `routing.gateway_can_collect`). Snippe sets
+`requires_customer_details`: it refuses a payment without the customer's
+first name, last name and email. The staff request-payment dialog (via
+`GET /collections/requirements`) and the hotspot portal (via the public
+config's `requires_customer_details`) ask for them; a linked customer
+record supplies missing values, typed values only fill that record's empty
+fields, and the values are stored on the attempt
+(`transactions.payer_first_name/last_name/email`) so every replay sends an
+identical body. They are never invented, never audited and never returned
+by read schemas. Snippe payouts are not implemented.
 SELCOM_BYO is separate from the Infinity Billing Gateway: it never reads
 the platform's Selcom settings; it shares only the signing function.
 
