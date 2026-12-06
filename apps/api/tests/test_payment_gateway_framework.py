@@ -82,10 +82,18 @@ def test_unknown_or_missing_provider_status_is_ambiguous_never_guessed(
 # ---------------------------------------------------------------- registry
 
 
-def test_production_catalog_is_exactly_the_six_supported_providers() -> None:
+def test_production_catalog_is_exactly_the_seven_supported_providers() -> None:
     registry = get_provider_registry()
     keys = {d.key for d in registry.list_definitions()}
-    assert keys == {"SELCOM_BYO", "AZAMPAY", "INFINITYPAY", "DALIPAY", "SONICPESA", "CLICKPESA"}
+    assert keys == {
+        "SELCOM_BYO",
+        "AZAMPAY",
+        "INFINITYPAY",
+        "DALIPAY",
+        "SONICPESA",
+        "CLICKPESA",
+        "SNIPPE",
+    }
     # Connectable entries have an adapter and fields; the rest claim nothing.
     for d in registry.list_definitions():
         if d.availability is ProviderAvailability.COMING_SOON:

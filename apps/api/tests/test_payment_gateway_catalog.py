@@ -1,4 +1,4 @@
-"""The real six-provider catalog and its adapters.
+"""The real seven-provider catalog and its adapters.
 
 Every outbound call goes to an httpx.MockTransport — no test reaches a
 real provider, and nothing here can move money.
@@ -19,9 +19,13 @@ from fastapi.testclient import TestClient
 from app.core.config import get_settings
 from app.core.enums import CollectionStatus
 from app.main import app
+from app.payment_gateways.adapters.azampay import AzamPayAdapter
 from app.payment_gateways.adapters.clickpesa import ClickPesaAdapter
+from app.payment_gateways.adapters.dalipay import DaliPayAdapter
 from app.payment_gateways.adapters.infinitypay import InfinityPayAdapter
 from app.payment_gateways.adapters.selcom_byo import SelcomByoAdapter, selcom_base_url_allowed
+from app.payment_gateways.adapters.snippe import SnippeAdapter
+from app.payment_gateways.adapters.sonicpesa import SonicPesaAdapter
 from app.payment_gateways.base import (
     GatewayEnvironment,
     ProviderAvailability,
@@ -81,7 +85,7 @@ def _mock(handler: Callable[[httpx.Request], httpx.Response]) -> httpx.MockTrans
 # --------------------------------------------------------------- catalog
 
 
-def test_catalog_lists_exactly_the_six_providers_in_order() -> None:
+def test_catalog_lists_exactly_the_seven_providers_in_order() -> None:
     definitions = get_provider_registry().list_definitions()
     assert [d.key for d in definitions] == [
         "SELCOM_BYO",
@@ -90,6 +94,16 @@ def test_catalog_lists_exactly_the_six_providers_in_order() -> None:
         "DALIPAY",
         "SONICPESA",
         "CLICKPESA",
+        "SNIPPE",
+    ]
+    assert [d.name for d in definitions] == [
+        "Selcom",
+        "AzamPay",
+        "InfinityPay",
+        "DaliPay",
+        "SonicPesa",
+        "ClickPesa",
+        "Snippe",
     ]
     assert {d.key for d in definitions} == SUPPORTED_PROVIDER_CODES
 
@@ -125,12 +139,10 @@ def test_statuses_reflect_what_could_be_verified() -> None:
     status = {d.key: d.availability for d in registry.list_definitions()}
     # Nothing is AVAILABLE: collections through tenant gateways aren't live yet.
     assert ProviderAvailability.AVAILABLE not in status.values()
-    for key in ("SELCOM_BYO", "INFINITYPAY", "CLICKPESA"):
+    assert ProviderAvailability.COMING_SOON not in status.values()
+    for key in SUPPORTED_PROVIDER_CODES:
         assert status[key] is ProviderAvailability.BETA
         assert registry.is_connectable(key)
-    for key in ("AZAMPAY", "DALIPAY", "SONICPESA"):
-        assert status[key] is ProviderAvailability.COMING_SOON
-        assert not registry.is_connectable(key)
         assert registry.get_definition(key).status_note  # type: ignore[union-attr]
 
 
@@ -139,8 +151,15 @@ def test_only_infinitypay_collects() -> None:
         return "collections" in {c.value for c in adapter.definition.capabilities}
 
     assert collects(InfinityPayAdapter)
-    assert not collects(ClickPesaAdapter)
-    assert not collects(SelcomByoAdapter)
+    for adapter in (
+        ClickPesaAdapter,
+        SelcomByoAdapter,
+        AzamPayAdapter,
+        DaliPayAdapter,
+        SonicPesaAdapter,
+        SnippeAdapter,
+    ):
+        assert not collects(adapter), adapter
 
 
 def test_provider_specific_credential_schemas() -> None:
@@ -158,8 +177,19 @@ def test_provider_specific_credential_schemas() -> None:
         ("api_secret", True, True),
         ("vendor", False, True),
     ]
-    assert ClickPesaAdapter.definition.environments == (GatewayEnvironment.PRODUCTION,)
-    assert SelcomByoAdapter.definition.environments == (GatewayEnvironment.PRODUCTION,)
+    assert fields(SnippeAdapter) == [("api_key", True, True), ("webhook_signing_key", True, False)]
+    assert fields(AzamPayAdapter) == [
+        ("app_name", False, True),
+        ("client_id", False, True),
+        ("client_secret", True, True),
+    ]
+    assert fields(DaliPayAdapter) == [("public_key", False, True), ("secret_key", True, True)]
+    assert fields(SonicPesaAdapter) == [("api_key", True, True), ("api_secret", True, True)]
+    production = (GatewayEnvironment.PRODUCTION,)
+    for adapter in (ClickPesaAdapter, SelcomByoAdapter, SnippeAdapter, SonicPesaAdapter):
+        assert adapter.definition.environments == production, adapter
+    # AzamPay publishes sandbox hosts only.
+    assert AzamPayAdapter.definition.environments == (GatewayEnvironment.SANDBOX,)
 
 
 # ------------------------------------------------------------ InfinityPay
@@ -532,7 +562,7 @@ def _connect_infinitypay(headers: dict[str, str]) -> dict[str, object]:
 
 
 @pytest.mark.usefixtures("_storage")
-def test_providers_endpoint_returns_only_the_six_with_metadata() -> None:
+def test_providers_endpoint_returns_only_the_seven_with_metadata() -> None:
     with SeededContext() as ctx:
         _, headers = _owner(ctx)
         response = client.get(f"{URL}/providers", headers=headers)
@@ -545,7 +575,18 @@ def test_providers_endpoint_returns_only_the_six_with_metadata() -> None:
     assert clickpesa["documentation_url"] == "https://docs.clickpesa.com"
     assert clickpesa["webhook_support"] == "unverifiable"
     azampay = next(p for p in providers if p["key"] == "AZAMPAY")
-    assert azampay["credential_fields"] == []
+    assert azampay["availability"] == "beta"
+    assert [f["key"] for f in azampay["credential_fields"]] == [
+        "app_name",
+        "client_id",
+        "client_secret",
+    ]
+    snippe = next(p for p in providers if p["key"] == "SNIPPE")
+    assert snippe["availability"] == "beta"
+    assert snippe["environments"] == ["production"]
+    assert snippe["webhook_support"] == "signed"
+    assert "payouts" not in snippe["capabilities"]
+    assert "collections" not in snippe["capabilities"]
 
 
 @pytest.mark.usefixtures("_storage")
@@ -588,7 +629,7 @@ def _message(response: httpx.Response) -> str:
 
 
 @pytest.mark.usefixtures("_storage")
-def test_mismatched_key_environment_and_coming_soon_providers_are_refused() -> None:
+def test_mismatched_key_environment_and_unknown_providers_are_refused() -> None:
     with SeededContext() as ctx:
         _, headers = _owner(ctx)
         live_key_as_sandbox = client.post(
@@ -619,7 +660,7 @@ def test_mismatched_key_environment_and_coming_soon_providers_are_refused() -> N
         assert "secret key" in _message(public_key)
         assert "pk_test_notasecret123" not in public_key.text
 
-        for provider in ("AZAMPAY", "DALIPAY", "SONICPESA", "PESAPAL", "FLUTTERWAVE"):
+        for provider in ("PESAPAL", "FLUTTERWAVE"):
             response = client.post(
                 URL,
                 headers=headers,
@@ -632,7 +673,7 @@ def test_mismatched_key_environment_and_coming_soon_providers_are_refused() -> N
             )
             assert response.status_code == 422, provider
             message = _message(response)
-            assert "isn't available to connect" in message or "Unknown payment provider" in message
+            assert "Unknown payment provider" in message
 
         sandbox_clickpesa = client.post(
             URL,
@@ -672,7 +713,7 @@ def test_disconnect_removes_the_integration_and_its_webhook_url() -> None:
 
 
 @pytest.mark.usefixtures("_storage")
-def test_super_admin_sees_six_provider_summary_without_credentials() -> None:
+def test_super_admin_sees_seven_provider_summary_without_credentials() -> None:
     with SeededContext() as ctx:
         _, headers = _owner(ctx)
         _connect_infinitypay(headers)

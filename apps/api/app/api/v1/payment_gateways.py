@@ -14,6 +14,7 @@ from app.db.session import get_db
 from app.schemas.envelope import ApiResponse
 from app.schemas.payment_gateways import (
     CollectionGatewayChoiceRead,
+    GatewayBalanceRead,
     GatewayConnectRequest,
     GatewayDefaultRequest,
     GatewayRead,
@@ -99,6 +100,20 @@ async def verify_gateway(
     )
     await db.commit()
     return ApiResponse(data=result)
+
+
+@router.get("/{gateway_id}/balance", response_model=ApiResponse[GatewayBalanceRead])
+async def get_gateway_balance(
+    gateway_id: UUID,
+    ctx: TenantContext = Depends(manage),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[GatewayBalanceRead]:
+    """The provider's own report of the tenant's balance there (Snippe).
+    Display only — never merged into the Infinity Billing wallet."""
+    balance = await PaymentGatewayService(db).provider_balance(
+        tenant_id=ctx.tenant_id, gateway_id=gateway_id
+    )
+    return ApiResponse(data=balance)
 
 
 @router.put("/{gateway_id}/credentials", response_model=ApiResponse[GatewayRead])

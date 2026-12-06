@@ -65,6 +65,7 @@ from app.repositories.payment_gateways import (
 from app.schemas.payment_gateways import (
     CollectionGatewayChoiceRead,
     CredentialFieldRead,
+    GatewayBalanceRead,
     GatewayRead,
     GatewayVerificationRead,
     InfinityBillingGatewayRead,
@@ -90,6 +91,15 @@ class CredentialStorageUnavailableError(ApiError):
                 "encryption key hasn't been configured. No credentials were stored."
             ),
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+
+
+class ProviderBalanceUnavailableError(ApiError):
+    def __init__(self) -> None:
+        super().__init__(
+            code="gateway_balance_unavailable",
+            message="The provider didn't return a balance right now. Please try again shortly.",
+            status_code=status.HTTP_502_BAD_GATEWAY,
         )
 
 
@@ -515,6 +525,50 @@ class PaymentGatewayService:
             ),
         )
 
+    async def provider_balance(self, *, tenant_id: UUID, gateway_id: UUID) -> GatewayBalanceRead:
+        """Asks the provider what the tenant holds in their OWN account.
+        Read-only and display-only: nothing is stored, and nothing touches
+        the Infinity Billing wallet or ledger."""
+        gateway = await self._get_owned(tenant_id=tenant_id, gateway_id=gateway_id)
+        adapter = self.registry.get_adapter(gateway.provider)
+        if adapter is None or not adapter.supports(GatewayCapability.BALANCE):
+            raise DomainValidationError("This provider doesn't report a balance")
+        if not gateway.is_enabled or gateway.status != GatewayStatus.CONNECTED.value:
+            raise DomainValidationError(
+                "Verify this gateway's connection before checking its balance"
+            )
+        try:
+            values = open_credentials(
+                token=gateway.encrypted_credentials,
+                tenant_id=tenant_id,
+                gateway_id=gateway.id,
+                provider=gateway.provider,
+            )
+        except CredentialStorageNotConfiguredError as exc:
+            raise CredentialStorageUnavailableError() from exc
+        except CredentialIntegrityError as exc:
+            raise DomainValidationError(
+                "The saved credentials couldn't be read. Please enter them again."
+            ) from exc
+        try:
+            balance = await adapter.get_balance(
+                credentials=values, environment=GatewayEnvironment(gateway.environment)
+            )
+        except Exception as exc:  # noqa: BLE001 — never surface a raw provider error
+            logger.warning(
+                "payment_gateway.balance_failed",
+                provider=gateway.provider,
+                error_type=type(exc).__name__,
+            )
+            raise ProviderBalanceUnavailableError() from exc
+        return GatewayBalanceRead(
+            gateway_id=gateway.id,
+            available=balance.available,
+            total=balance.total,
+            currency=balance.currency,
+            checked_at=_now(),
+        )
+
     async def set_enabled(
         self, *, tenant_id: UUID, actor_id: UUID, gateway_id: UUID, enabled: bool
     ) -> GatewayRead:
@@ -654,8 +708,10 @@ class PaymentGatewayService:
         tenant-owned gateways will go through the provider's status API
         (adapter.check_payment_status) once a collecting adapter exists."""
         gateway = await self.gateways.get_by_public_reference(public_reference=public_reference)
-        if gateway is not None and provider_slug is not None and (
-            provider_slug.lower() != gateway.provider.lower()
+        if (
+            gateway is not None
+            and provider_slug is not None
+            and (provider_slug.lower() != gateway.provider.lower())
         ):
             gateway = None  # a URL for a different provider resolves to nothing
         adapter = self.registry.get_adapter(gateway.provider) if gateway else None

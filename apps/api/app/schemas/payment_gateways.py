@@ -133,6 +133,17 @@ class WebhookAckRead(BaseModel):
     duplicate: bool = False
 
 
+class GatewayBalanceRead(BaseModel):
+    """The balance the provider reports in the tenant's OWN account. Read
+    live, never stored, never part of the Infinity Billing wallet."""
+
+    gateway_id: UUID
+    available: Money
+    total: Money | None = None
+    currency: str
+    checked_at: datetime
+
+
 # ------------------------------------------------------------ Super Admin
 
 

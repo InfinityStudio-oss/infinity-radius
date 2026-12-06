@@ -14,7 +14,7 @@ import type { ProviderDef } from "@/lib/payment-gateways";
  *   sonicpesa   sonicpesa.com logo (circular mark)
  *   clickpesa   clickpesa.com header logo (mark)
  * AzamPay publishes only a white-on-transparent logo and a 16px favicon, so
- * it uses the initials badge. A provider missing here, or an image that
+ * it uses the initials badge; Snippe has no mark taken yet, so it does too. A provider missing here, or an image that
  * fails to load, falls back to the same badge.
  */
 export const PROVIDER_LOGOS: Record<string, string> = {

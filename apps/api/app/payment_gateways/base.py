@@ -177,6 +177,11 @@ class ProviderPaymentRequest:
     currency: str
     payer_phone: str | None = None
     description: str | None = None
+    # Only for providers that require them (e.g. Snippe). Never invented:
+    # an adapter that needs them refuses the request when they're missing.
+    payer_first_name: str | None = None
+    payer_last_name: str | None = None
+    payer_email: str | None = None
 
 
 @dataclass(frozen=True)
@@ -201,6 +206,18 @@ class WebhookVerification:
     internal_reference: str | None = None
     raw_status: str | None = None
     extra: Mapping[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class ProviderBalance:
+    """What the provider reports holding in the tenant's OWN account. For
+    display only: it is never written to, or added to, the Infinity
+    Billing wallet or ledger."""
+
+    available: Decimal
+    currency: str
+    # The provider's total including funds not yet available, when it says.
+    total: Decimal | None = None
 
 
 class CapabilityNotSupportedError(Exception):
@@ -290,7 +307,7 @@ class PaymentGatewayAdapter(ABC):
 
     async def get_balance(
         self, *, credentials: Mapping[str, str], environment: GatewayEnvironment
-    ) -> Decimal:
+    ) -> ProviderBalance:
         self._require(GatewayCapability.BALANCE)
         raise NotImplementedError
 

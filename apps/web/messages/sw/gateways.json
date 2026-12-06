@@ -107,7 +107,16 @@
       "unverifiable": "Webhook za mtoa huduma huyu haziwezi kuthibitishwa, kwa hiyo hazipokelewi. Hali ya malipo inathibitishwa kupitia API ya mtoa huduma.",
       "none": "Mtoa huduma huyu hatumii Webhook."
     },
-    "disconnect": "Tenganisha"
+    "disconnect": "Tenganisha",
+    "balance": {
+      "title": "Salio la mtoa huduma",
+      "check": "Angalia salio",
+      "refresh": "Sasisha salio",
+      "checkedAt": "Iliangaliwa {when}",
+      "error": "Mtoa huduma hakurudisha salio kwa sasa. Jaribu tena baadaye kidogo.",
+      "note": "Hizi ni fedha zilizo kwenye akaunti yako mwenyewe kwa mtoa huduma. Zinaonyeshwa kwa taarifa tu na kamwe haziongezwi kwenye wallet yako ya Infinity Billing.",
+      "verifyFirst": "Thibitisha muunganisho ili kuona salio la akaunti hii."
+    }
   },
   "credentials": {
     "optional": " (si lazima)",
@@ -144,6 +153,7 @@
       "all": "Wote",
       "available": "Wanapatikana",
       "connected": "Waliounganishwa",
+      "beta": "Beta",
       "coming_soon": "Wanakuja hivi karibuni"
     },
     "noMatch": "Hakuna mtoa huduma anayelingana na “{query}”.",
@@ -174,24 +184,28 @@
         "note": "Unganisha na uthibitishe akaunti yako ya Selcom. Kukusanya malipo kupitia akaunti hii bado hakujaanza kwenye Infinity Billing. Hali ya malipo inathibitishwa kupitia API ya order-status ya Selcom."
       },
       "AZAMPAY": {
-        "description": "Pokea malipo ya simu kwenye akaunti yako mwenyewe ya AzamPay.",
-        "note": "Nyaraka rasmi za AzamPay kwa wasanidi programu bado hazijathibitishwa, kwa hiyo sehemu za taarifa za siri hazijathibitishwa."
+        "description": "Unganisha app yako ya AzamPay kwa jina la app, Client ID na Client Secret.",
+        "note": "Kwa sasa ni Sandbox pekee — AzamPay hutoa anwani za production kwa faragha baada ya usajili. Unganisha na uthibitishe app yako ya sandbox; makusanyo kupitia AzamPay bado hayajaanza kwenye Infinity Billing kwa sababu AzamPay haijaeleza jinsi ya kuangalia hali ya malipo."
       },
       "INFINITYPAY": {
         "description": "Pokea malipo ya wateja kwenye akaunti yako mwenyewe ya InfinityPay kwa kutumia API key yako ya InfinityPay.",
         "note": "Mteja anatumiwa ombi la malipo kwenye simu yake, na malipo yanaingia kwenye akaunti yako ya InfinityPay — si kwenye pochi yako ya Infinity Billing. Beta hadi malipo halisi ya kwanza yathibitishwe kikamilifu."
       },
       "DALIPAY": {
-        "description": "Pokea malipo ya kadi na ya simu kwenye akaunti yako mwenyewe ya DaliPay.",
-        "note": "Nyaraka za DaliPay bado hazitaji anwani ya API yao, kwa hiyo muunganisho hauwezi kuthibitishwa."
+        "description": "Unganisha akaunti yako ya mfanyabiashara ya DaliPay kwa public key na secret key zake.",
+        "note": "Unganisha na uthibitishe funguo zako za DaliPay; funguo za test zinathibitishwa kwenye mazingira ya majaribio ya DaliPay. Makusanyo kupitia DaliPay bado hayajaanza kwenye Infinity Billing — nyaraka za DaliPay hazitaji anwani ya API yake."
       },
       "SONICPESA": {
-        "description": "Pokea malipo ya simu kwenye akaunti yako mwenyewe ya SonicPesa.",
-        "note": "Nyaraka za API za SonicPesa bado hazijathibitishwa, kwa hiyo sehemu za taarifa za siri hazijathibitishwa."
+        "description": "Unganisha akaunti yako ya SonicPesa kwa API key na API secret zake.",
+        "note": "Production pekee — SonicPesa haina sandbox iliyoelezwa. Unganisha na uthibitishe API key yako; makusanyo kupitia SonicPesa bado hayajaanza kwenye Infinity Billing."
       },
       "CLICKPESA": {
         "description": "Pokea malipo ya simu kwenye akaunti yako mwenyewe ya ClickPesa kwa kutumia Client ID na API key ya application yako ya ClickPesa.",
         "note": "Production pekee — ClickPesa haina Sandbox. Unganisha na uthibitishe sasa; kukusanya malipo kupitia ClickPesa bado hakujaanza kwenye Infinity Billing. Webhook za ClickPesa haziwezi kuthibitishwa kwa nyaraka zao, kwa hiyo hali ya malipo huthibitishwa kupitia API ya ClickPesa."
+      },
+      "SNIPPE": {
+        "description": "Pokea malipo ya pesa za simu kwenye akaunti yako mwenyewe ya Snippe kwa kutumia API key ya Snippe.",
+        "note": "Production pekee — Snippe haina sandbox. Unganisha, thibitisha na uone salio lako la Snippe sasa; makusanyo kupitia Snippe bado hayajaanza kwenye Infinity Billing kwa sababu Snippe inahitaji jina na barua pepe ya kila mteja. Salio lako la Snippe linabaki Snippe na kamwe haliongezwi kwenye wallet yako ya Infinity Billing."
       }
     },
     "cardConnect": "Unganisha Payment Gateway ya {name}",

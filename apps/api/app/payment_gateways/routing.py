@@ -58,11 +58,14 @@ class GatewayUnavailableError(DomainValidationError):
 
 
 def gateway_can_collect(gateway: TenantPaymentGateway) -> bool:
-    """Platform switch on, gateway enabled, last verification succeeded,
-    and a registered adapter that declares the collections capability."""
+    """The single default-eligibility rule: platform switch on, gateway
+    enabled, credentials saved, last verification succeeded, and a
+    registered adapter that declares the collections capability."""
     if not get_settings().tenant_gateway_collections_enabled:
         return False
     if not gateway.is_enabled or gateway.status != GatewayStatus.CONNECTED:
+        return False
+    if not gateway.encrypted_credentials:
         return False
     adapter = get_provider_registry().get_adapter(gateway.provider)
     return adapter is not None and adapter.supports(GatewayCapability.COLLECTIONS)

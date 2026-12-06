@@ -99,6 +99,25 @@ export interface VerificationResult {
   gateway: TenantGateway;
 }
 
+/** GET /payment-gateways/{id}/balance — what the provider reports holding in
+ * the tenant's OWN account. Display only: never part of the Infinity
+ * Billing wallet. Amounts are Decimal strings, never floats. */
+export interface GatewayBalance {
+  gateway_id: string;
+  available: string;
+  total: string | null;
+  currency: string;
+  checked_at: string;
+}
+
+/** "6943.5" -> "6,943.5" without ever converting to a float. */
+export function formatDecimalString(value: string): string {
+  const [whole = "", fraction] = value.split(".");
+  const negative = whole.startsWith("-");
+  const digits = (negative ? whole.slice(1) : whole).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return `${negative ? "-" : ""}${digits}${fraction ? `.${fraction}` : ""}`;
+}
+
 export const GATEWAY_STATUS: Record<GatewayStatus, { label: string; variant: StatusVariant }> = {
   connected: { label: "Connected", variant: "success" },
   unverified: { label: "Not verified", variant: "pending" },

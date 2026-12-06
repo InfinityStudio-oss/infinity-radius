@@ -107,7 +107,16 @@
       "unverifiable": "This provider's webhooks can't be authenticated, so none are accepted. Payment status is confirmed through the provider's API instead.",
       "none": "This provider doesn't use webhooks."
     },
-    "disconnect": "Disconnect"
+    "disconnect": "Disconnect",
+    "balance": {
+      "title": "Provider balance",
+      "check": "Check balance",
+      "refresh": "Refresh balance",
+      "checkedAt": "Checked {when}",
+      "error": "The provider didn't return a balance right now. Try again shortly.",
+      "note": "This is the money held in your own provider account. It is shown for reference only and is never added to your Infinity Billing wallet.",
+      "verifyFirst": "Verify the connection to see this account's balance."
+    }
   },
   "credentials": {
     "optional": " (optional)",
@@ -144,6 +153,7 @@
       "all": "All",
       "available": "Available",
       "connected": "Connected",
+      "beta": "Beta",
       "coming_soon": "Coming soon"
     },
     "noMatch": "No provider matches “{query}”.",
@@ -174,24 +184,28 @@
         "note": "Connect and verify your own Selcom account. Collecting through it isn't live in Infinity Billing yet. Payment status is confirmed through Selcom's order-status API."
       },
       "AZAMPAY": {
-        "description": "Receive mobile money payments into your own AzamPay merchant account.",
-        "note": "AzamPay's official developer documentation couldn't be verified yet, so its credential fields aren't confirmed."
+        "description": "Connect your own AzamPay app with its app name, Client ID and Client Secret.",
+        "note": "Sandbox only for now — AzamPay issues production addresses privately after onboarding. Connect and verify your sandbox app; collecting through AzamPay isn't live in Infinity Billing yet because AzamPay doesn't document a payment status lookup."
       },
       "INFINITYPAY": {
         "description": "Receive customer payments into your own InfinityPay merchant account with your InfinityPay API key.",
         "note": "Customer payments are pushed to the customer's phone and settle in your own InfinityPay account — not in your Infinity Billing wallet. Beta until the first live payment has been confirmed end to end."
       },
       "DALIPAY": {
-        "description": "Receive card and mobile money payments into your own DaliPay account.",
-        "note": "DaliPay's documentation doesn't publish its API address yet, so a connection can't be verified."
+        "description": "Connect your own DaliPay merchant account with its public and secret keys.",
+        "note": "Connect and verify your DaliPay keys; test keys verify against DaliPay's simulated environment. Collecting through DaliPay isn't live in Infinity Billing yet — DaliPay's documentation doesn't publish its API address."
       },
       "SONICPESA": {
-        "description": "Receive mobile money payments into your own SonicPesa account.",
-        "note": "SonicPesa's API documentation couldn't be verified yet, so its credential fields aren't confirmed."
+        "description": "Connect your own SonicPesa account with its API key and API secret.",
+        "note": "Production only — SonicPesa documents no sandbox. Connect and verify your API key; collecting through SonicPesa isn't live in Infinity Billing yet."
       },
       "CLICKPESA": {
         "description": "Receive mobile money payments into your own ClickPesa account using a ClickPesa application's Client ID and API key.",
         "note": "Production only — ClickPesa has no sandbox. Connect and verify now; collecting through ClickPesa isn't live in Infinity Billing yet. ClickPesa webhooks can't be authenticated from its documentation, so payment status is always confirmed through ClickPesa's API."
+      },
+      "SNIPPE": {
+        "description": "Receive mobile money payments into your own Snippe account using a Snippe API key.",
+        "note": "Production only — Snippe has no sandbox. Connect and verify now and see your Snippe balance; collecting through Snippe isn't live in Infinity Billing yet because Snippe requires each customer's name and email. Your Snippe balance stays at Snippe and is never added to your Infinity Billing wallet."
       }
     },
     "cardConnect": "Connect {name} payment gateway",

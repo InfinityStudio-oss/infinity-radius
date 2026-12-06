@@ -326,14 +326,20 @@ official documentation; each module docstring cites its source.
 | Code | Status | Credential fields | Verification (never charges) | Webhooks | Environments |
 |---|---|---|---|---|---|
 | `SELCOM_BYO` | Beta | API base URL (selcommobile.com https only), API key, API secret, Vendor ID | signed `GET /v1/checkout/list-orders` for today; only resultcode 000 = connected | not accepted (verification undocumented); status via order-status | production |
-| `AZAMPAY` | Coming soon | — | — | — | — |
+| `AZAMPAY` | Beta | app name, Client ID, Client secret | `POST /AppRegistration/GenerateToken` (sandbox authenticator): 200 + accessToken = connected, 423 invalid | none | sandbox only (production hosts unpublished) |
 | `INFINITYPAY` | Beta | secret key (`sk_test_`/`sk_live_`, must match environment), optional webhook signing secret | `GET /v1/collections/{random uuid}`: 404 = connected, 401 invalid, 403 scope/IP | `X-Infinity-Signature` HMAC-SHA256 hex of raw body; dedupe on `X-Infinity-Delivery` | sandbox, production |
-| `DALIPAY` | Coming soon | — (API host not published) | — | — | — |
-| `SONICPESA` | Coming soon | — | — | — | — |
+| `DALIPAY` | Beta | public key + secret key (`gw_pk_/gw_sk_` + `test`/`production`, must match environment) | `GET /api/v1/collections/{random uuid}/status` on `app.dalipay.co.tz` (observed host, not published): 404 = connected, 401 invalid, 403 IP/KYC | not accepted yet | sandbox (test keys), production |
+| `SONICPESA` | Beta | API key, API secret | `POST /payment/order_status` for an order id that can't exist: 404 = connected, 401/403 invalid | not accepted yet | production (no sandbox) |
 | `CLICKPESA` | Beta | Client ID, API key | `POST /third-parties/generate-token` | not accepted (checksum key source undocumented); status via payments API | production (no sandbox) |
+| `SNIPPE` | Beta | API key (`snp_`), optional webhook signing key | `GET /v1/payments/balance` (also shown to the tenant via `GET /payment-gateways/{id}/balance`, display only, never the wallet) | `X-Webhook-Signature` = HMAC-SHA256 hex of `"{X-Webhook-Timestamp}.{raw body}"`, older than 5 min refused; dedupe on event `id` | production (no sandbox) |
 
-No adapter declares `collections` yet: collecting through a tenant gateway
-isn't wired into the collection flow, so none can become the default.
+Only `INFINITYPAY` declares `collections`, so only it can become the
+default (owned, enabled, credentials saved, verified, collections, and the
+platform switch on; `routing.gateway_can_collect`). Snippe's payment
+creation is implemented but not declared: Snippe requires the customer's
+first name, last name and email, which Infinity Billing does not capture,
+and placeholders would be invented personal data. Snippe payouts are not
+implemented.
 SELCOM_BYO is separate from the Infinity Billing Gateway: it never reads
 the platform's Selcom settings; it shares only the signing function.
 

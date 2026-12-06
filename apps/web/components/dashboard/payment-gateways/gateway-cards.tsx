@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   Check,
+  Landmark,
   Copy,
   KeyRound,
   Loader2,
@@ -16,10 +17,14 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { StatusBadge } from "@infinity-radius/ui";
 import { useStatusLabel } from "@/lib/use-status-label";
+import { apiFetch } from "@/lib/api-client";
+import { useAccessToken } from "@/lib/hooks/use-access-token";
 import {
   CAPABILITY_LABEL,
   GATEWAY_STATUS,
   formatDateTime,
+  formatDecimalString,
+  type GatewayBalance,
   type InfinityBillingGateway,
   type TenantGateway,
 } from "@/lib/payment-gateways";
@@ -126,6 +131,66 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   );
 }
 
+/**
+ * The provider's own balance for this account (e.g. Snippe), fetched only
+ * when asked. It is money held AT the provider — shown for reference, never
+ * added to the Infinity Billing wallet.
+ */
+function ProviderBalancePanel({ gateway }: { gateway: TenantGateway }) {
+  const t = useTranslations("gateways.card.balance");
+  const locale = useLocale();
+  const { token } = useAccessToken();
+  const [state, setState] = useState<"idle" | "loading" | "error">("idle");
+  const [balance, setBalance] = useState<GatewayBalance | null>(null);
+  const ready = gateway.status === "connected" && gateway.is_enabled;
+
+  async function load() {
+    setState("loading");
+    try {
+      const response = await apiFetch<{ data: GatewayBalance }>(
+        `/api/v1/payment-gateways/${gateway.id}/balance`,
+        { accessToken: token },
+      );
+      setBalance(response.data);
+      setState("idle");
+    } catch {
+      setState("error");
+    }
+  }
+
+  return (
+    <section aria-label={t("title")} className="bg-surface-container mt-4 rounded-xl p-3">
+      <p className="text-on-surface flex items-center gap-1.5 text-xs font-semibold">
+        <Landmark size={14} aria-hidden="true" /> {t("title")}
+      </p>
+      {balance && (
+        <p className="text-on-surface mt-2 text-lg font-semibold" data-testid="provider-balance">
+          {balance.currency} {formatDecimalString(balance.available)}
+        </p>
+      )}
+      {balance && (
+        <p className="text-on-surface-variant text-xs">
+          {t("checkedAt", { when: formatDateTime(balance.checked_at, "", locale === "sw" ? "sw-TZ" : "en-GB") })}
+        </p>
+      )}
+      {state === "error" && (
+        <p role="alert" className="text-danger mt-2 text-xs">
+          {t("error")}
+        </p>
+      )}
+      <p className="text-on-surface-variant mt-2 text-xs">{t("note")}</p>
+      {ready ? (
+        <button type="button" className={`${ACTION} mt-2`} onClick={() => void load()} disabled={state === "loading"}>
+          {state === "loading" && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+          {balance ? t("refresh") : t("check")}
+        </button>
+      ) : (
+        <p className="text-on-surface-variant mt-2 text-xs">{t("verifyFirst")}</p>
+      )}
+    </section>
+  );
+}
+
 export interface GatewayCardActions {
   onTest: () => void;
   onSetDefault: () => void;
@@ -207,6 +272,8 @@ export function TenantGatewayCard({
           ))}
         </ul>
       )}
+
+      {canManage && gateway.capabilities.includes("balance") && <ProviderBalancePanel gateway={gateway} />}
 
       <div className="bg-surface-container mt-4 rounded-xl p-3">
         <p className="text-on-surface flex items-center gap-1.5 text-xs font-semibold">

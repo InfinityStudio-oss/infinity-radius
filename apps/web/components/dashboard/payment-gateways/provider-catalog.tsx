@@ -21,8 +21,8 @@ export function useProviderText() {
   });
 }
 
-export type CatalogFilter = "all" | "available" | "connected" | "coming_soon";
-const FILTERS: CatalogFilter[] = ["all", "available", "connected", "coming_soon"];
+export type CatalogFilter = "all" | "available" | "connected" | "beta" | "coming_soon";
+const FILTERS: CatalogFilter[] = ["all", "available", "connected", "beta", "coming_soon"];
 
 export function AvailabilityBadge({ availability }: { availability: ProviderDef["availability"] | "connected" }) {
   const t = useTranslations("gateways.catalog");
@@ -118,6 +118,7 @@ export function ProviderCatalog({
     if (q && !`${p.name} ${text(p).description}`.toLowerCase().includes(q)) return false;
     if (filter === "available") return isConnectable(p);
     if (filter === "connected") return connected.has(p.key);
+    if (filter === "beta") return p.availability === "beta";
     if (filter === "coming_soon") return p.availability === "coming_soon";
     return true;
   });
