@@ -1,34 +1,22 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { STATIC_SECURITY_HEADERS } from "./lib/security-headers";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
-// Clickjacking/MIME-sniffing/referrer/permissions hardening only — a
-// script/style Content-Security-Policy is deliberately not set here yet.
-// Next.js's hydration payload needs either 'unsafe-inline' (weak) or a
-// per-request nonce (requires wiring through proxy.ts) to avoid breaking
-// the app, and that needs a real browser check before shipping — see
-// docs/deployment.md.
-const securityHeaders = [
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  {
-    key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
-  },
-  // Clickjacking protection — equivalent to X-Frame-Options: DENY but the
-  // modern, CSP-based mechanism; this app is never legitimately framed.
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
-];
+// Static security headers for every path, pages and static files alike.
+// The Content-Security-Policy is per-request (it carries a nonce) and is set
+// only in proxy.ts — see lib/security-headers.ts, the single source of both.
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   transpilePackages: ["@infinity-radius/ui", "@infinity-radius/types"],
   async headers() {
     return [
       {
         source: "/:path*",
-        headers: securityHeaders,
+        headers: [...STATIC_SECURITY_HEADERS],
       },
     ];
   },

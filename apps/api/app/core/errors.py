@@ -11,6 +11,8 @@ from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.middleware.security_headers import SECURITY_HEADERS
+
 logger = structlog.get_logger("app.errors")
 
 
@@ -145,6 +147,9 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
             message="An unexpected error occurred.",
             request_id=request_id,
         ),
+        # Sent from outside the middleware stack, so the security headers
+        # middleware never sees this response.
+        headers=SECURITY_HEADERS,
     )
 
 

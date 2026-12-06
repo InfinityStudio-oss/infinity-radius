@@ -8,6 +8,7 @@ from app.core.logging import configure_logging
 from app.integrations.selcom_business.config import validate_selcom_startup_config
 from app.middleware.rate_limit import RateLimitMiddleware
 from app.middleware.request_id import RequestIDMiddleware
+from app.middleware.security_headers import SecurityHeadersMiddleware
 
 settings = get_settings()
 
@@ -28,9 +29,9 @@ app = FastAPI(
 
 register_exception_handlers(app)
 
-# Middleware order: the LAST one added wraps outermost, so RequestIDMiddleware
-# (added last) sees every request first and every response last — every
-# response, including CORS/rate-limit rejections, carries an X-Request-ID.
+# Middleware order: the LAST one added wraps outermost. RequestIDMiddleware
+# wraps rate limiting and CORS, so every response from those layers —
+# CORS/rate-limit rejections included — carries an X-Request-ID.
 app.add_middleware(
     RateLimitMiddleware,
     redis_url=str(settings.redis_url),
@@ -48,6 +49,15 @@ if settings.cors_allow_origins:
     )
 
 app.add_middleware(RequestIDMiddleware)
+
+# Outermost of all: every response that leaves the middleware stack —
+# routes, 404s, validation errors, CORS preflights, rate-limit 429s —
+# carries the security headers. (Uncaught-exception 500s get them from
+# app.core.errors.)
+app.add_middleware(
+    SecurityHeadersMiddleware,
+    csp_exempt_paths=[p for p in (app.docs_url, app.swagger_ui_oauth2_redirect_url) if p],
+)
 
 app.include_router(api_router, prefix=settings.api_v1_prefix)
 
