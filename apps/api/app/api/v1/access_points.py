@@ -13,6 +13,7 @@ from app.schemas.access_points import (
     AccessPointCreate,
     AccessPointOverview,
     AccessPointRead,
+    AccessPointSetupGuide,
     AccessPointUpdate,
 )
 from app.schemas.envelope import ApiResponse
@@ -50,6 +51,17 @@ async def get_access_point(
     db: AsyncSession = Depends(get_db),
 ) -> ApiResponse[AccessPointRead]:
     return ApiResponse(data=await AccessPointService(db).get(tenant_id=ctx.tenant_id, ap_id=ap_id))
+
+
+@router.get("/{ap_id}/setup-guide", response_model=ApiResponse[AccessPointSetupGuide])
+async def get_access_point_setup_guide(
+    ap_id: UUID,
+    ctx: TenantContext = Depends(require_tenant_role(*NETWORK_ROLES)),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[AccessPointSetupGuide]:
+    """Network staff only: it names the router's tunnel address and LAN."""
+    guide = await AccessPointService(db).setup_guide(tenant_id=ctx.tenant_id, ap_id=ap_id)
+    return ApiResponse(data=guide)
 
 
 @router.post("", response_model=ApiResponse[AccessPointRead], status_code=201)

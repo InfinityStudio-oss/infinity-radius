@@ -35,8 +35,10 @@ from app.schemas.router_provisioning import (
 )
 from app.services.audit import write_audit_log
 
-_RADIUS_AUTH_PORT = 1812
-_RADIUS_ACCT_PORT = 1813
+RADIUS_AUTH_PORT = 1812
+RADIUS_ACCT_PORT = 1813
+# The hotspot bridge the generated router config creates.
+HOTSPOT_BRIDGE = "bridge-hotspot"
 
 
 def _generate_wireguard_keypair() -> tuple[str, str]:
@@ -52,9 +54,9 @@ def _generate_wireguard_keypair() -> tuple[str, str]:
     public_bytes = private_key.public_key().public_bytes(
         encoding=serialization.Encoding.Raw, format=serialization.PublicFormat.Raw
     )
-    return base64.b64encode(private_bytes).decode("ascii"), base64.b64encode(
-        public_bytes
-    ).decode("ascii")
+    return base64.b64encode(private_bytes).decode("ascii"), base64.b64encode(public_bytes).decode(
+        "ascii"
+    )
 
 
 class RouterProvisioningService:
@@ -191,8 +193,8 @@ class RouterProvisioningService:
 
         router_config_script = (
             f"/radius add service=hotspot,ppp address={radius_server_ip} "
-            f'secret="{secret}" authentication-port={_RADIUS_AUTH_PORT} '
-            f"accounting-port={_RADIUS_ACCT_PORT} "
+            f'secret="{secret}" authentication-port={RADIUS_AUTH_PORT} '
+            f"accounting-port={RADIUS_ACCT_PORT} "
             # FreeRADIUS knows this NAS by its tunnel IP, and PPPoE accounts
             # are pinned to it (Packet-Src-IP-Address), so requests must
             # leave the router from exactly that address.
@@ -205,7 +207,7 @@ class RouterProvisioningService:
         nas_client_block = (
             f"client {router.name} {{\n"
             f"    ipaddr     = {router.wireguard_tunnel_ip}\n"
-            f'    secret     = {secret}\n'
+            f"    secret     = {secret}\n"
             f"    shortname  = {router.name}\n"
             f"    nas_type   = mikrotik\n"
             f"    require_message_authenticator = yes\n"
@@ -242,12 +244,12 @@ class RouterProvisioningService:
         router_config_script = (
             f"/ip/pool add name=hotspot-pool ranges={pool_start}-{pool_end}\n"
             f"/ip/address add address={router.hotspot_gateway_ip}/"
-            f"{network.prefixlen} interface=bridge-hotspot\n"
+            f"{network.prefixlen} interface={HOTSPOT_BRIDGE}\n"
             f"/ip/dhcp-server/network add address={network} "
             f"gateway={router.hotspot_gateway_ip} dns-server={dns_servers}\n"
             f"/ip/hotspot/profile add name=infinity-radius hotspot-address="
             f"{router.hotspot_gateway_ip} dns-name=hotspot.local use-radius=yes\n"
-            f"/ip/hotspot add name=infinity-radius interface=bridge-hotspot "
+            f"/ip/hotspot add name=infinity-radius interface={HOTSPOT_BRIDGE} "
             f"address-pool=hotspot-pool profile=infinity-radius"
         )
         return HotspotConfigResult(router_config_script=router_config_script)
@@ -280,8 +282,7 @@ class RouterProvisioningService:
         )
 
         lines = [
-            f"/ip/hotspot/walled-garden add dst-host={domain} action=allow"
-            for domain in domains
+            f"/ip/hotspot/walled-garden add dst-host={domain} action=allow" for domain in domains
         ]
         return WalledGardenResult(domains=domains, router_config_script="\n".join(lines))
 

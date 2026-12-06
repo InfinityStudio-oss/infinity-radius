@@ -85,6 +85,59 @@ class VendorSupportRead(BaseModel):
     note: str
 
 
+SetupCheckKey = Literal[
+    "router_linked", "router_hotspot", "router_radius", "network_agent", "mac_recorded"
+]
+
+
+class SetupCheck(BaseModel):
+    key: SetupCheckKey
+    ok: bool
+    # Blocking checks must pass before the AP can serve paying customers.
+    blocking: bool
+
+
+class SetupUplink(BaseModel):
+    """The router this AP bridges clients into. Nothing here is secret."""
+
+    router_id: UUID
+    router_name: str
+    bridge_interface: str
+    client_network: str | None
+    gateway_ip: str | None
+    dns_servers: str | None
+
+
+class SetupAuthentication(BaseModel):
+    """RADIUS runs between the ROUTER (the NAS) and FreeRADIUS over
+    WireGuard. The access point never talks RADIUS and never needs the
+    shared secret, so the secret is reported only as a state."""
+
+    mode: Literal["router_hotspot_radius"] = "router_hotspot_radius"
+    nas_router_name: str | None
+    nas_address: str | None
+    auth_port: int
+    accounting_port: int
+    shared_secret: Literal["configured", "not_configured"]
+
+
+class AccessPointSetupGuide(BaseModel):
+    access_point_id: UUID
+    name: str
+    vendor: Vendor
+    management_type: ManagementType
+    mac_address: str | None
+    ready: bool
+    checks: list[SetupCheck]
+    uplink: SetupUplink | None
+    authentication: SetupAuthentication
+    captive_portal_url: str | None
+    walled_garden_domains: list[str]
+    # RouterOS command for the uplink router, or null when it can't be
+    # built from real data (no MAC recorded, no router, hotspot not set up).
+    router_commands: str | None
+
+
 class AccessPointOverview(BaseModel):
     summary: AccessPointSummary
     items: list[AccessPointRead]

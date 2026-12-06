@@ -106,7 +106,8 @@
       "created": "Kituo kimeongezwa.",
       "updated": "Kituo kimesasishwa.",
       "deleted": "Kituo kimefutwa."
-    }
+    },
+    "setupGuide": "Mwongozo wa usanidi"
   },
   "tplink": {
     "title": "TP-Link EAP",
@@ -339,5 +340,101 @@
     },
     "emptyTitle": "Hakuna ruta za kukagua",
     "emptyBody": "Ongeza ruta ili uone ukaguzi wa muunganisho, WireGuard na RADIUS hapa."
+  },
+  "apSetup": {
+    "title": "Maelekezo ya usanidi",
+    "description": "Kila kinachohitajika kuunganisha {name}. Hakuna nenosiri hapa: unaweza kumpa fundi ukurasa huu.",
+    "back": "Rudi kwenye access point",
+    "ready": "Tayari kuunganishwa",
+    "notReady": "Usanidi Unahitajika",
+    "printGuide": "Chapisha",
+    "howTitle": "Jinsi access point hii inavyofanya kazi",
+    "howBody": "Access point inabeba WiFi pekee. Inawapeleka wateja kwenye ruta yako, ruta inaonyesha ukurasa wa kuingia, na ruta inakagua kila kuingia kupitia RADIUS kwa handaki binafsi la WireGuard. Access point haihitaji nenosiri la RADIUS kamwe.",
+    "checksTitle": "Kabla ya kuanza",
+    "check": {
+      "router_linked": "Imeunganishwa na ruta",
+      "router_hotspot": "Mtandao wa hotspot wa ruta umesanidiwa",
+      "router_radius": "RADIUS ya ruta imesanidiwa",
+      "network_agent": "Network Agent imeunganishwa",
+      "mac_recorded": "Anwani ya MAC ya access point imerekodiwa"
+    },
+    "fix": {
+      "router_linked": "Hariri access point na uchague ruta inayounganishwa nayo.",
+      "router_hotspot": "Kamilisha hatua ya mtandao kwenye usanidi wa ruta.",
+      "router_radius": "Kamilisha hatua ya RADIUS kwenye usanidi wa ruta.",
+      "network_agent": "Network Agent ya jukwaa bado haijawekwa. Kuingia hakuwezi kuwezeshwa hadi iwekwe.",
+      "mac_recorded": "Si lazima, lakini inahitajika kwa amri ya ruta iliyo hapa chini."
+    },
+    "optional": "Si lazima",
+    "openRouter": "Fungua ruta",
+    "networkTitle": "Mipangilio ya mtandao ya access point",
+    "field": {
+      "uplink": "Unganisha kwenye",
+      "uplinkValue": "{router}: port iliyo kwenye {bridge}",
+      "mode": "Hali ya uendeshaji",
+      "modeValue": "Access point / bridge (si ruta)",
+      "dhcp": "Seva ya DHCP kwenye AP",
+      "dhcpValue": "Zima: ruta ndiyo inatoa anwani",
+      "clientNetwork": "Mtandao wa wateja",
+      "gateway": "Lango (gateway)",
+      "dns": "DNS",
+      "management": "Anwani ya AP yenyewe",
+      "managementValue": "Otomatiki (DHCP kutoka kwa ruta)",
+      "ssidSecurity": "Usalama wa WiFi",
+      "ssidSecurityValue": "Wazi: wateja wanaingia kupitia ukurasa wa hotspot",
+      "notSet": "Bado haijawekwa"
+    },
+    "authTitle": "Uthibitishaji (unafanywa na ruta)",
+    "auth": {
+      "mode": "Njia",
+      "modeValue": "Kuingia kwa hotspot kunakaguliwa na RADIUS",
+      "nas": "NAS (mteja wa RADIUS)",
+      "nasAddress": "Anwani ya NAS",
+      "authPort": "Port ya uthibitishaji",
+      "acctPort": "Port ya uhasibu",
+      "secret": "Siri ya pamoja",
+      "secretConfigured": "Imewekwa kwenye ruta. Haihitajiki kwenye access point.",
+      "secretMissing": "Bado haijawekwa: kamilisha hatua ya RADIUS ya ruta.",
+      "secretNote": "Kwa usalama, siri inaonyeshwa mara moja tu wakati wa kusanidi ruta. Ili kuibadilisha, rudia hatua ya RADIUS ya ruta."
+    },
+    "portalTitle": "Ukurasa wa hotspot",
+    "portal": {
+      "url": "Anwani ya ukurasa",
+      "allowed": "Inaruhusiwa kabla ya kuingia (walled garden)",
+      "note": "Ruta inawapeleka wateja hapa yenyewe. Hakuna cha kuweka kwenye access point.",
+      "notConfigured": "Kikoa cha ukurasa hakijasanidiwa kwenye jukwaa."
+    },
+    "commandTitle": "Endesha kwenye ruta",
+    "commandBody": "Inaruhusu access point yenyewe kupita hotspot ili ifikie intaneti na iweze kusimamiwa. Bandika kwenye terminal ya ruta (WinBox → New Terminal).",
+    "commandLabel": "Ruhusa ya hotspot kwa access point hii",
+    "commandMissingMac": "Ongeza anwani ya MAC ya access point hii ili kupata amri ya ruta.",
+    "commandMissingRouter": "Itapatikana access point ikishaunganishwa na ruta yenye mtandao wa hotspot.",
+    "stepsTitle": "Hatua kwa hatua",
+    "steps": {
+      "mikrotik": {
+        "s1": "Rudisha mipangilio ya awali ya access point kisha ifungue kwenye WinBox.",
+        "s2": "Kwenye Quick Set chagua hali ya bridge, ili ruta (si AP) iendeshe DHCP na hotspot.",
+        "s3": "Unda mtandao wa WiFi bila nenosiri.",
+        "s4": "Unganisha port ya ethernet ya AP kwenye bridge ya hotspot ya ruta."
+      },
+      "tp_link_omada": {
+        "s1": "Tumia EAP katika hali ya standalone (isiyosimamiwa na kidhibiti cha Omada).",
+        "s2": "Acha LAN yake kwenye DHCP na usiwashe seva yake ya DHCP.",
+        "s3": "Unda SSID bila usalama (none), na usiwashe portal ya EAP yenyewe.",
+        "s4": "Unganisha port ya uplink ya EAP kwenye bridge ya hotspot ya ruta."
+      },
+      "controller": {
+        "s1": "Usawazishaji wa kidhibiti cha Omada unakuja hivi karibuni. Hadi hapo, sanidi SSID kwenye kidhibiti chako mwenyewe.",
+        "s2": "Tumia SSID iliyo wazi na portal ya kidhibiti ikiwa imezimwa: hotspot ya MikroTik ndiyo inashughulikia kuingia.",
+        "s3": "Unganisha port ya uplink ya EAP kwenye bridge ya hotspot ya ruta."
+      },
+      "other": {
+        "s1": "Weka kifaa kwenye hali ya access point (au bridge).",
+        "s2": "Zima seva yake ya DHCP na portal yoyote iliyojengewa ndani.",
+        "s3": "Unda mtandao wa WiFi bila nenosiri.",
+        "s4": "Iunganishe kwenye bridge ya hotspot ya ruta."
+      },
+      "verify": "Jiunge na WiFi kwa simu: ukurasa wa hotspot unapaswa kufunguka. Usipofunguka, hakikisha waya umeunganishwa kwenye bridge ya hotspot."
+    }
   }
 }

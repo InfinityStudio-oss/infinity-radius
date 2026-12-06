@@ -106,7 +106,8 @@
       "created": "Access point added.",
       "updated": "Access point updated.",
       "deleted": "Access point deleted."
-    }
+    },
+    "setupGuide": "Setup guide"
   },
   "tplink": {
     "title": "TP-Link EAPs",
@@ -339,5 +340,101 @@
     },
     "emptyTitle": "No routers to check",
     "emptyBody": "Add a router to see its connectivity, WireGuard and RADIUS checks here."
+  },
+  "apSetup": {
+    "title": "Setup instructions",
+    "description": "Everything needed to connect {name}. Nothing here is a password: you can share this page with the installer.",
+    "back": "Back to access points",
+    "ready": "Ready to connect",
+    "notReady": "Setup required",
+    "printGuide": "Print",
+    "howTitle": "How this access point works",
+    "howBody": "The access point only carries WiFi. It passes customers to your router, the router shows the captive portal, and the router checks every login with RADIUS over a private WireGuard tunnel. The access point never needs a RADIUS password.",
+    "checksTitle": "Before you start",
+    "check": {
+      "router_linked": "Linked to a router",
+      "router_hotspot": "Router hotspot network set up",
+      "router_radius": "Router RADIUS set up",
+      "network_agent": "Network Agent connected",
+      "mac_recorded": "Access point MAC address recorded"
+    },
+    "fix": {
+      "router_linked": "Edit the access point and choose the router it plugs into.",
+      "router_hotspot": "Finish the network step of the router setup.",
+      "router_radius": "Finish the RADIUS step of the router setup.",
+      "network_agent": "The platform's Network Agent is not deployed yet. Logins cannot be activated until it is.",
+      "mac_recorded": "Optional, but needed for the router command below."
+    },
+    "optional": "Optional",
+    "openRouter": "Open router",
+    "networkTitle": "Network settings for the access point",
+    "field": {
+      "uplink": "Plug into",
+      "uplinkValue": "{router}: a port in {bridge}",
+      "mode": "Operating mode",
+      "modeValue": "Access point / bridge (not router)",
+      "dhcp": "DHCP server on the AP",
+      "dhcpValue": "Off: the router hands out addresses",
+      "clientNetwork": "Customer network",
+      "gateway": "Gateway",
+      "dns": "DNS",
+      "management": "AP's own address",
+      "managementValue": "Automatic (DHCP from the router)",
+      "ssidSecurity": "WiFi security",
+      "ssidSecurityValue": "Open: customers sign in on the captive portal",
+      "notSet": "Not set yet"
+    },
+    "authTitle": "Authentication (handled by the router)",
+    "auth": {
+      "mode": "Method",
+      "modeValue": "Hotspot login checked by RADIUS",
+      "nas": "NAS (RADIUS client)",
+      "nasAddress": "NAS address",
+      "authPort": "Authentication port",
+      "acctPort": "Accounting port",
+      "secret": "Shared secret",
+      "secretConfigured": "Set on the router. Not needed on the access point.",
+      "secretMissing": "Not set yet: finish the router's RADIUS step.",
+      "secretNote": "For security the secret is shown only once, when the router is set up. To replace it, run the router's RADIUS step again."
+    },
+    "portalTitle": "Captive portal",
+    "portal": {
+      "url": "Portal address",
+      "allowed": "Allowed before login (walled garden)",
+      "note": "The router sends customers here automatically. Nothing to set on the access point.",
+      "notConfigured": "The portal domain is not configured on the platform."
+    },
+    "commandTitle": "Run on the router",
+    "commandBody": "Lets the access point itself through the hotspot, so it can reach the internet and be managed. Paste it into the router's terminal (WinBox → New Terminal).",
+    "commandLabel": "Hotspot bypass for this access point",
+    "commandMissingMac": "Add this access point's MAC address to get the router command.",
+    "commandMissingRouter": "Available once the access point is linked to a router with a hotspot network.",
+    "stepsTitle": "Step by step",
+    "steps": {
+      "mikrotik": {
+        "s1": "Reset the access point and open it in WinBox.",
+        "s2": "In Quick Set choose bridge mode, so the router (not the AP) runs DHCP and the hotspot.",
+        "s3": "Create the WiFi network with no password.",
+        "s4": "Connect the AP's ethernet port to the router's hotspot bridge."
+      },
+      "tp_link_omada": {
+        "s1": "Use the EAP in standalone mode (not adopted by an Omada controller).",
+        "s2": "Keep its LAN on DHCP and leave its own DHCP server off.",
+        "s3": "Create the SSID with security set to none, and leave the EAP's own portal off.",
+        "s4": "Connect the EAP's uplink port to the router's hotspot bridge."
+      },
+      "controller": {
+        "s1": "Omada controller sync is coming soon. Until then, set the SSID up in your controller yourself.",
+        "s2": "Use an open SSID with the controller's own portal off: the MikroTik hotspot handles login.",
+        "s3": "Connect the EAP's uplink port to the router's hotspot bridge."
+      },
+      "other": {
+        "s1": "Set the device to access point (or bridge) mode.",
+        "s2": "Turn off its DHCP server and any built-in captive portal.",
+        "s3": "Create the WiFi network with no password.",
+        "s4": "Connect it to the router's hotspot bridge."
+      },
+      "verify": "Join the WiFi from a phone: the captive portal should open. If it does not, check the cable goes to the hotspot bridge."
+    }
   }
 }

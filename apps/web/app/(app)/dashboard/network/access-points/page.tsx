@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Info, Pencil, Plus, Trash2, Wifi } from "lucide-react";
+import { BookOpenCheck, Info, Pencil, Plus, Trash2, Wifi } from "lucide-react";
 import {
   ConfirmationDialog,
   DataTable,
@@ -71,6 +72,7 @@ export default function AccessPointsPage() {
   const t = useTranslations("network.accessPoints");
   const tn = useTranslations("network");
   const { token } = useAccessToken();
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [vendor, setVendor] = useState<Vendor | "">("");
   const [status, setStatus] = useState<string>("");
@@ -132,10 +134,13 @@ export default function AccessPointsPage() {
       if (form.id) {
         await apiMutate(`/api/v1/access-points/${form.id}`, { accessToken: token, method: "PATCH", body: common });
       } else {
-        await apiMutate("/api/v1/access-points", {
+        const created = await apiMutate<ApiEnvelope<AccessPoint>>("/api/v1/access-points", {
           accessToken: token,
           body: { ...common, vendor: form.vendor, management_type: form.management_type },
         });
+        // Straight to the setup instructions, so nobody has to remember them.
+        router.push(`/dashboard/network/access-points/${created.data.id}/setup`);
+        return;
       }
       setNotice({ tone: "success", text: t(form.id ? "notices.updated" : "notices.created") });
       setForm(null);
@@ -327,6 +332,14 @@ export default function AccessPointsPage() {
                   align: "right" as const,
                   render: (ap: AccessPoint) => (
                     <div className="flex justify-end gap-1">
+                      <Link
+                        href={`/dashboard/network/access-points/${ap.id}/setup`}
+                        aria-label={`${t("setupGuide")} ${ap.name}`}
+                        title={t("setupGuide")}
+                        className="text-on-surface-variant hover:text-on-surface rounded p-1.5"
+                      >
+                        <BookOpenCheck size={15} />
+                      </Link>
                       <button
                         type="button"
                         onClick={() => openEdit(ap)}

@@ -26,13 +26,20 @@ from app.schemas.access_points import (
     AccessPointCreate,
     AccessPointOverview,
     AccessPointRead,
+    AccessPointSetupGuide,
     AccessPointSummary,
     AccessPointUpdate,
+    SetupAuthentication,
+    SetupCheck,
+    SetupUplink,
     VendorSupportRead,
 )
 from app.services.audit import write_audit_log
+from app.services.router_provisioning import HOTSPOT_BRIDGE, RADIUS_ACCT_PORT, RADIUS_AUTH_PORT
 
 _MAC = re.compile(r"^[0-9A-F]{12}$")
+# Characters allowed inside a quoted RouterOS comment we generate.
+_COMMENT_UNSAFE = re.compile(r"[^A-Za-z0-9 ._-]")
 
 
 def normalize_mac(raw: str | None) -> str | None:
@@ -322,4 +329,83 @@ class AccessPointService:
             action="access_point.deleted",
             target_type="access_point",
             target_id=ap_id,
+        )
+
+    async def setup_guide(self, *, tenant_id: UUID, ap_id: UUID) -> AccessPointSetupGuide:
+        """How to connect this AP, built only from real, non-secret data.
+
+        In Infinity Billing the MikroTik router is the NAS: the AP bridges
+        WiFi clients into the router's hotspot network, the router shows the
+        captive portal and asks FreeRADIUS (over WireGuard) to authenticate.
+        So the AP gets network settings, never the RADIUS shared secret.
+        """
+        ap = await self._get(tenant_id=tenant_id, ap_id=ap_id)
+        router: Router | None = None
+        if ap.router_id is not None:
+            router = (
+                await self.db.execute(
+                    select(Router).where(Router.id == ap.router_id, Router.tenant_id == tenant_id)
+                )
+            ).scalar_one_or_none()
+
+        hotspot_ok = bool(router and router.hotspot_network_cidr and router.hotspot_gateway_ip)
+        radius_ok = bool(router and router.radius_secret_encrypted)
+        checks = [
+            SetupCheck(key="router_linked", ok=router is not None, blocking=True),
+            SetupCheck(key="router_hotspot", ok=hotspot_ok, blocking=True),
+            SetupCheck(key="router_radius", ok=radius_ok, blocking=True),
+            SetupCheck(key="network_agent", ok=network_agent_configured(), blocking=True),
+            SetupCheck(key="mac_recorded", ok=ap.mac_address is not None, blocking=False),
+        ]
+
+        settings = get_settings()
+        domains = [
+            d for d in (settings.public_captive_portal_domain, settings.public_api_domain) if d
+        ]
+        portal_url = (
+            f"https://{settings.public_captive_portal_domain}/captive-portal"
+            if settings.public_captive_portal_domain
+            else None
+        )
+
+        commands: str | None = None
+        if router is not None and hotspot_ok and ap.mac_address:
+            label = _COMMENT_UNSAFE.sub("", ap.name)[:60].strip() or "access point"
+            # The AP itself sits behind the hotspot; without a bypass the
+            # hotspot would capture its own management traffic.
+            commands = (
+                f"/ip/hotspot/ip-binding add mac-address={ap.mac_address} "
+                f'type=bypassed comment="Infinity Billing AP: {label}"'
+            )
+
+        return AccessPointSetupGuide(
+            access_point_id=ap.id,
+            name=ap.name,
+            vendor=ap.vendor,
+            management_type=ap.management_type,
+            mac_address=ap.mac_address,
+            ready=all(c.ok for c in checks if c.blocking),
+            checks=checks,
+            uplink=(
+                SetupUplink(
+                    router_id=router.id,
+                    router_name=router.name,
+                    bridge_interface=HOTSPOT_BRIDGE,
+                    client_network=router.hotspot_network_cidr,
+                    gateway_ip=router.hotspot_gateway_ip,
+                    dns_servers=router.hotspot_dns_servers,
+                )
+                if router is not None
+                else None
+            ),
+            authentication=SetupAuthentication(
+                nas_router_name=router.name if router else None,
+                nas_address=router.wireguard_tunnel_ip if router else None,
+                auth_port=RADIUS_AUTH_PORT,
+                accounting_port=RADIUS_ACCT_PORT,
+                shared_secret="configured" if radius_ok else "not_configured",
+            ),
+            captive_portal_url=portal_url,
+            walled_garden_domains=domains,
+            router_commands=commands,
         )
