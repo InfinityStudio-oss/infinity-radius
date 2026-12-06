@@ -254,4 +254,51 @@ describe("NewCollectionDialog", () => {
       expect(path).not.toMatch(/selcom/i);
     }
   });
+
+  it("asks for the customer's name and email when the gateway requires them, and sends them", async () => {
+    fetchMock.mockImplementation((path: string) =>
+      Promise.resolve(
+        path === "/api/v1/collections/requirements"
+          ? { success: true, data: { requires_customer_details: true } }
+          : { success: true, data: transaction() },
+      ),
+    );
+    mutateMock.mockResolvedValue({ success: true, data: transaction() });
+    const user = userEvent.setup();
+    renderWithProviders(<NewCollectionDialog open onOpenChange={vi.fn()} onCreated={vi.fn()} />);
+
+    const email = await screen.findByLabelText("Customer email");
+    await fillAndContinue(user);
+    expect(screen.getByRole("alert")).toHaveTextContent(/first name, last name and a valid email/i);
+    expect(mutateMock).not.toHaveBeenCalled();
+
+    await user.type(screen.getByLabelText("First name"), "Asha");
+    await user.type(screen.getByLabelText("Last name"), "Juma");
+    await user.type(email, "asha@example.test");
+    await user.click(screen.getByRole("button", { name: /continue/i }));
+    expect(screen.getByText("Customer: Asha Juma")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^send/i }));
+
+    await waitFor(() => expect(mutateMock).toHaveBeenCalledTimes(1));
+    const [, options] = mutateMock.mock.calls[0] as [string, { body: Record<string, unknown> }];
+    expect(options.body).toMatchObject({
+      customer_first_name: "Asha",
+      customer_last_name: "Juma",
+      customer_email: "asha@example.test",
+    });
+  });
+
+  it("never asks for or sends customer details when the gateway doesn't need them", async () => {
+    fetchMock.mockResolvedValue({ success: true, data: { requires_customer_details: false } });
+    mutateMock.mockResolvedValue({ success: true, data: transaction() });
+    const user = userEvent.setup();
+    renderWithProviders(<NewCollectionDialog open onOpenChange={vi.fn()} onCreated={vi.fn()} />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(screen.queryByLabelText("Customer email")).not.toBeInTheDocument();
+    await fillAndContinue(user);
+    await user.click(screen.getByRole("button", { name: /^send/i }));
+    await waitFor(() => expect(mutateMock).toHaveBeenCalledTimes(1));
+    const [, options] = mutateMock.mock.calls[0] as [string, { body: Record<string, unknown> }];
+    expect(options.body).not.toHaveProperty("customer_email");
+  });
 });

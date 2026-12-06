@@ -205,7 +205,7 @@
       },
       "SNIPPE": {
         "description": "Pokea malipo ya pesa za simu kwenye akaunti yako mwenyewe ya Snippe kwa kutumia API key ya Snippe.",
-        "note": "Production pekee — Snippe haina sandbox. Unganisha, thibitisha na uone salio lako la Snippe sasa; makusanyo kupitia Snippe bado hayajaanza kwenye Infinity Billing kwa sababu Snippe inahitaji jina na barua pepe ya kila mteja. Salio lako la Snippe linabaki Snippe na kamwe haliongezwi kwenye wallet yako ya Infinity Billing."
+        "note": "Production pekee — Snippe haina sandbox. Wateja huombwa jina la kwanza, jina la mwisho na barua pepe, ambavyo Snippe inahitaji kwa kila malipo. Malipo huingia kwenye akaunti yako mwenyewe ya Snippe na kamwe hayaongezwi kwenye wallet yako ya Infinity Billing. Beta hadi malipo ya kwanza halisi yathibitishwe kikamilifu."
       }
     },
     "cardConnect": "Unganisha Payment Gateway ya {name}",

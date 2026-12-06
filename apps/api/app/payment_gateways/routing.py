@@ -24,7 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.errors import DomainValidationError
 from app.models.payment_gateways import TenantPaymentGateway
-from app.payment_gateways.base import GatewayCapability
+from app.payment_gateways.base import GatewayCapability, WebhookSupport
 from app.payment_gateways.registry import get_provider_registry
 from app.repositories.payment_gateways import (
     TenantPaymentGatewayRepository,
@@ -69,6 +69,32 @@ def gateway_can_collect(gateway: TenantPaymentGateway) -> bool:
         return False
     adapter = get_provider_registry().get_adapter(gateway.provider)
     return adapter is not None and adapter.supports(GatewayCapability.COLLECTIONS)
+
+
+def gateway_webhook_url(gateway: TenantPaymentGateway) -> str | None:
+    """This integration's webhook URL: the provider slug plus its random
+    public reference — never a tenant or gateway UUID. None when the
+    provider has no verifiable webhooks or no public domain is set."""
+    settings = get_settings()
+    definition = get_provider_registry().get_definition(gateway.provider)
+    if (
+        definition is None
+        or not definition.supports(GatewayCapability.WEBHOOKS)
+        or definition.webhook_support is not WebhookSupport.SIGNED
+        or not settings.public_api_domain
+    ):
+        return None
+    return (
+        f"https://{settings.public_api_domain}{settings.api_v1_prefix}"
+        f"/webhooks/payment-gateways/{gateway.provider.lower()}/{gateway.public_reference}"
+    )
+
+
+def gateway_requires_customer_details(gateway: TenantPaymentGateway | None) -> bool:
+    if gateway is None:
+        return False
+    definition = get_provider_registry().get_definition(gateway.provider)
+    return bool(definition and definition.requires_customer_details)
 
 
 def _ensure_usable(gateway: TenantPaymentGateway) -> None:

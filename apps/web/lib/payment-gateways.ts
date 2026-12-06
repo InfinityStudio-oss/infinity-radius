@@ -38,6 +38,8 @@ export interface ProviderDef {
   sort_order: number;
   status_note: string | null;
   monogram: string;
+  /** Payments need the customer's first name, last name and email (Snippe). */
+  requires_customer_details?: boolean;
 }
 
 /** Tenants can connect (and verify) these; COMING_SOON can't be connected. */
@@ -72,6 +74,7 @@ export interface TenantGateway {
   last_webhook_at: string | null;
   credentials_rotated_at: string | null;
   created_at: string;
+  requires_customer_details?: boolean;
 }
 
 export interface InfinityBillingGateway {

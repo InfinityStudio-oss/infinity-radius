@@ -163,6 +163,8 @@ class PaymentProvider(StrEnum):
     # Never credits the Infinity Billing wallet: the money settles in the
     # tenant's InfinityPay account. See app/services/tenant_gateway_collections.py.
     INFINITYPAY = "INFINITYPAY"
+    # A tenant's OWN Snippe account; same rules as INFINITYPAY.
+    SNIPPE = "SNIPPE"
 
 
 class ActivationStatus(StrEnum):

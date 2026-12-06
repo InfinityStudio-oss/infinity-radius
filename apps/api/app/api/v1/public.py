@@ -51,6 +51,7 @@ from app.services.captive_session import (
 from app.services.captive_studio import CaptiveStudioService
 from app.services.captive_voucher import CaptiveVoucherService
 from app.services.contact import ContactService
+from app.services.tenant_gateway_collections import PayerDetails
 
 router = APIRouter()
 
@@ -203,6 +204,9 @@ async def initiate_captive_portal_payment(
             intent_token=payload.intent_token,
             package_id=payload.package_id,
             phone=payload.phone,
+            payer=PayerDetails(
+                first_name=payload.first_name, last_name=payload.last_name, email=payload.email
+            ),
         )
     except DomainValidationError as exc:
         await db.rollback()

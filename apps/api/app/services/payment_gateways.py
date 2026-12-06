@@ -56,6 +56,7 @@ from app.payment_gateways.routing import (
     CollectionRoute,
     GatewayStatus,
     gateway_can_collect,
+    gateway_webhook_url,
     resolve_collection_gateway,
 )
 from app.repositories.payment_gateways import (
@@ -148,6 +149,7 @@ def provider_read(definition: ProviderDefinition) -> ProviderRead:
         sort_order=definition.sort_order,
         status_note=definition.status_note,
         monogram=definition.monogram,
+        requires_customer_details=definition.requires_customer_details,
     )
 
 
@@ -211,25 +213,6 @@ class PaymentGatewayService:
     def _definition_or_placeholder(self, provider: str) -> ProviderDefinition | None:
         return self.registry.get_definition(provider)
 
-    def _webhook_url(
-        self, gateway: TenantPaymentGateway, definition: ProviderDefinition | None
-    ) -> str | None:
-        settings = get_settings()
-        if (
-            definition is None
-            or not definition.supports(GatewayCapability.WEBHOOKS)
-            or definition.webhook_support is not WebhookSupport.SIGNED
-        ):
-            return None
-        if not settings.public_api_domain:
-            return None
-        # Per integration: the provider slug plus a random public id — never
-        # a tenant or gateway UUID.
-        return (
-            f"https://{settings.public_api_domain}{settings.api_v1_prefix}"
-            f"/webhooks/payment-gateways/{gateway.provider.lower()}/{gateway.public_reference}"
-        )
-
     def gateway_read(
         self, gateway: TenantPaymentGateway, *, default_id: UUID | None
     ) -> GatewayRead:
@@ -251,11 +234,12 @@ class PaymentGatewayService:
             credential_hints={str(k): str(v) for k, v in (gateway.credential_hints or {}).items()},
             provider_availability=definition.availability.value if definition else None,
             webhook_support=definition.webhook_support.value if definition else "none",
-            webhook_url=self._webhook_url(gateway, definition),
+            webhook_url=gateway_webhook_url(gateway),
             last_verified_at=gateway.last_verified_at,
             last_webhook_at=gateway.last_webhook_at,
             credentials_rotated_at=gateway.credentials_rotated_at,
             created_at=gateway.created_at,
+            requires_customer_details=bool(definition and definition.requires_customer_details),
         )
 
     async def _infinity_billing_read(

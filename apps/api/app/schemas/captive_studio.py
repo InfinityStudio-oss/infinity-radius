@@ -196,6 +196,8 @@ class StudioPaymentRoute(BaseModel):
     # Infinity Billing Gateway (shown to customers as "Mobile money").
     provider_label: str | None
     reason: str | None = None
+    # The purchase form must ask for first name, last name and email.
+    requires_customer_details: bool = False
 
 
 class StudioState(BaseModel):
@@ -244,5 +246,7 @@ class PublicPortalConfig(BaseModel):
     voucher_enabled: bool
     payments_enabled: bool
     payment_provider_label: str | None
+    # Ask the customer for first name, last name and email (Snippe).
+    requires_customer_details: bool = False
     language: PortalLanguage
     show_site_name: bool

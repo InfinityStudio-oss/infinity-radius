@@ -39,7 +39,9 @@ from app.services.audit import write_audit_log
 from app.services.selcom_payment_provider import SelcomPaymentFlow, SelcomPaymentProvider
 from app.services.tenant_gateway_collections import (
     TENANT_GATEWAY_PAYMENT_PROVIDERS,
+    PayerDetails,
     TenantGatewayCollectionService,
+    resolve_payer_details,
 )
 from app.services.wallet import WalletService
 
@@ -124,6 +126,7 @@ class CollectionService:
         phone: str,
         customer_id: UUID | None = None,
         description: str | None = None,
+        payer: PayerDetails | None = None,
     ) -> Transaction:
         """Creates the local Transaction row, then hands off to the
         provider for Create Order Minimal + the wallet-payment STK push —
@@ -138,12 +141,15 @@ class CollectionService:
         resolved = await resolve_collection_gateway(self.db, tenant_id=tenant_id)
         if resolved.route is CollectionRoute.TENANT_GATEWAY:
             assert resolved.gateway is not None
-            normalized_phone, _ = await self._validate_request(
+            normalized_phone, customer = await self._validate_request(
                 tenant_id=tenant_id,
                 amount=amount,
                 currency=currency,
                 phone=phone,
                 customer_id=customer_id,
+            )
+            details = resolve_payer_details(
+                gateway=resolved.gateway, customer=customer, supplied=payer or PayerDetails()
             )
             return await TenantGatewayCollectionService(self.db).initiate(
                 gateway=resolved.gateway,
@@ -153,6 +159,7 @@ class CollectionService:
                 currency=currency,
                 normalized_phone=normalized_phone,
                 customer_id=customer_id,
+                payer=details,
             )
 
         settings = get_settings()

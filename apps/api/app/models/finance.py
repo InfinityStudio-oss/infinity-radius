@@ -69,6 +69,12 @@ class Transaction(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     collection_transid: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Normalized 255XXXXXXXXX — the msisdn the STK prompt was sent to.
     payer_phone: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Only when the tenant's own gateway requires them (Snippe): stored so
+    # every send of one attempt is identical. Personal data — never put in
+    # audit metadata or read schemas (a3c5e7f9b1d2).
+    payer_first_name: Mapped[str | None] = mapped_column(Text, nullable=True)
+    payer_last_name: Mapped[str | None] = mapped_column(Text, nullable=True)
+    payer_email: Mapped[str | None] = mapped_column(Text, nullable=True)
     channel: Mapped[str | None] = mapped_column(Text, nullable=True)
     amount: Mapped[str] = mapped_column(Numeric(14, 2), nullable=False)
     currency: Mapped[str] = mapped_column(String(3), nullable=False, server_default="TZS")

@@ -54,6 +54,7 @@ interface StudioState {
     state: "available" | "unavailable";
     route: "infinity_billing" | "tenant_gateway" | null;
     provider_label: string | null;
+    requires_customer_details?: boolean;
     reason: string | null;
   };
   can_edit: boolean;
@@ -132,6 +133,7 @@ export default function CaptivePortalStudioPage() {
     logoUrl,
     paymentsAvailable,
     providerLabel: state.payment.provider_label,
+    requiresCustomerDetails: state.payment.requires_customer_details,
   });
 
   function update(mutate: (config: PortalConfig) => PortalConfig) {

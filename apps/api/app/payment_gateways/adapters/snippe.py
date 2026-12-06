@@ -30,12 +30,11 @@ read 2026-12-06):
   webhook signing key (Dashboard → Settings). Snippe recommends refusing
   deliveries older than 5 minutes. Retries: 5 attempts over ~45 minutes.
 
-Collections are implemented here but NOT switched on (COLLECTIONS is not
-declared): Snippe requires the customer's first name, last name and email
-for every payment, and Infinity Billing's payment flows only know the
-customer's phone number. Filling them with made-up values would send
-invented personal data to a payment provider, so it waits for those
-fields to be captured.
+Snippe requires the customer's first name, last name and email for every
+payment, so the definition sets requires_customer_details: the staff
+collection form and the hotspot portal ask for them, and they are stored
+on the transaction (never invented). A request without them is refused
+here before anything is sent.
 
 Payouts exist in Snippe's API and are deliberately not implemented.
 """
@@ -105,6 +104,7 @@ class SnippeAdapter(AdapterHttpMixin, PaymentGatewayAdapter):
         availability=ProviderAvailability.BETA,
         capabilities=frozenset(
             {
+                GatewayCapability.COLLECTIONS,
                 GatewayCapability.STATUS_CHECK,
                 GatewayCapability.WEBHOOKS,
                 GatewayCapability.BALANCE,
@@ -139,11 +139,12 @@ class SnippeAdapter(AdapterHttpMixin, PaymentGatewayAdapter):
         webhook_support=WebhookSupport.SIGNED,
         sort_order=70,
         monogram="SN",
+        requires_customer_details=True,
         status_note=(
-            "Production only — Snippe has no sandbox. Connect and verify now and see your "
-            "Snippe balance; collecting through Snippe isn't live in Infinity Billing yet "
-            "because Snippe requires each customer's name and email. Your Snippe balance "
-            "stays at Snippe and is never added to your Infinity Billing wallet."
+            "Production only — Snippe has no sandbox. Customers are asked for their first "
+            "name, last name and email, which Snippe requires for every payment. Payments "
+            "settle in your own Snippe account and are never added to your Infinity Billing "
+            "wallet. Beta until the first live payment has been confirmed end to end."
         ),
     )
 
@@ -266,6 +267,8 @@ class SnippeAdapter(AdapterHttpMixin, PaymentGatewayAdapter):
             },
             "metadata": {"reference": request.internal_reference},
         }
+        if request.webhook_url:
+            body["webhook_url"] = request.webhook_url
         headers = {
             **self._headers(credentials),
             "Idempotency-Key": request.idempotency_key,

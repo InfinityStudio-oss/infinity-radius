@@ -94,7 +94,13 @@
       "customer": "Mteja",
       "orderId": "Namba ya Oda ya Infinity Billing",
       "mobileMoneyRef": "Kumbukumbu ya Pesa kwa Simu",
-      "done": "Imekamilika"
+      "done": "Imekamilika",
+      "firstName": "Jina la kwanza",
+      "lastName": "Jina la mwisho",
+      "email": "Barua pepe ya mteja",
+      "customerDetailsHint": "Payment gateway yako inahitaji jina na barua pepe ya mteja kwa kila malipo. Taarifa zilizopo kwenye rekodi ya mteja hazibadilishwi.",
+      "customerDetailsInvalid": "Weka jina la kwanza, jina la mwisho na barua pepe sahihi ya mteja.",
+      "confirmCustomer": "Mteja: {name}"
     },
     "drawer": {
       "transactionId": "Namba ya Muamala",
@@ -241,6 +247,7 @@
   },
   "providers": {
     "SELCOM_COLLECTION": "Infinity Billing Gateway",
-    "INFINITYPAY": "InfinityPay (akaunti yako)"
+    "INFINITYPAY": "InfinityPay (akaunti yako)",
+    "SNIPPE": "Snippe (akaunti yako)"
   }
 }

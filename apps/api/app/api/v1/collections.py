@@ -13,9 +13,20 @@ from app.core.errors import NotFoundError
 from app.core.pagination import ListParams, build_pagination_meta, list_params
 from app.core.roles import FRONTLINE_ROLES
 from app.db.session import get_db
+from app.payment_gateways.routing import (
+    GatewayUnavailableError,
+    gateway_requires_customer_details,
+    resolve_collection_gateway,
+)
 from app.schemas.envelope import ApiListResponse, ApiResponse
-from app.schemas.finance import CollectionCreate, CollectionSummaryRead, TransactionRead
+from app.schemas.finance import (
+    CollectionCreate,
+    CollectionRequirementsRead,
+    CollectionSummaryRead,
+    TransactionRead,
+)
 from app.services.collections import CollectionService
+from app.services.tenant_gateway_collections import PayerDetails
 
 router = APIRouter()
 
@@ -62,6 +73,11 @@ async def initiate_collection(
         phone=payload.phone,
         customer_id=payload.customer_id,
         description=payload.description,
+        payer=PayerDetails(
+            first_name=payload.customer_first_name,
+            last_name=payload.customer_last_name,
+            email=payload.customer_email,
+        ),
     )
     await db.commit()
     return ApiResponse(data=TransactionRead.from_transaction(transaction))
@@ -92,6 +108,24 @@ async def list_collections(
     return ApiListResponse(
         data=[TransactionRead.from_transaction(item) for item in items],
         meta=build_pagination_meta(total=total, params=params),
+    )
+
+
+@router.get("/requirements", response_model=ApiResponse[CollectionRequirementsRead])
+async def get_collection_requirements(
+    ctx: TenantContext = Depends(require_tenant_role(*FRONTLINE_ROLES)),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[CollectionRequirementsRead]:
+    """Whether the form must ask for the customer's name and email. Names
+    no gateway and carries no credential, so frontline staff may read it."""
+    try:
+        resolved = await resolve_collection_gateway(db, tenant_id=ctx.tenant_id)
+    except GatewayUnavailableError:
+        return ApiResponse(data=CollectionRequirementsRead(requires_customer_details=False))
+    return ApiResponse(
+        data=CollectionRequirementsRead(
+            requires_customer_details=gateway_requires_customer_details(resolved.gateway)
+        )
     )
 
 

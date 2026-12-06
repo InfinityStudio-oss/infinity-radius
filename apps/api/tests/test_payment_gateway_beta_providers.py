@@ -13,7 +13,7 @@ import json
 import time
 from collections.abc import Callable, Iterator, Mapping
 from decimal import Decimal
-from typing import Any, ClassVar
+from typing import Any
 from uuid import UUID
 
 import httpx
@@ -32,7 +32,6 @@ from app.payment_gateways.base import (
     CapabilityNotSupportedError,
     GatewayCapability,
     GatewayEnvironment,
-    ProviderDefinition,
     ProviderPaymentRequest,
     VerificationOutcome,
 )
@@ -138,10 +137,11 @@ def test_snippe_balance_is_parsed_as_decimal(monkeypatch: pytest.MonkeyPatch) ->
     assert balance.currency == "TZS"
 
 
-def test_snippe_payouts_and_collections_are_not_exposed() -> None:
+def test_snippe_collects_with_customer_details_but_never_pays_out() -> None:
     adapter = SnippeAdapter()
+    assert adapter.supports(GatewayCapability.COLLECTIONS)
+    assert adapter.definition.requires_customer_details
     assert not adapter.supports(GatewayCapability.PAYOUTS)
-    assert not adapter.supports(GatewayCapability.COLLECTIONS)
     with pytest.raises(CapabilityNotSupportedError):
         _run(
             adapter.request_payout(
@@ -154,19 +154,6 @@ def test_snippe_payouts_and_collections_are_not_exposed() -> None:
         )
 
 
-class _CollectingSnippe(SnippeAdapter):
-    """Snippe with collections switched on — only to exercise the request
-    building that is ready but not enabled in production."""
-
-    definition: ClassVar[ProviderDefinition] = ProviderDefinition(
-        **{
-            **SnippeAdapter.definition.__dict__,
-            "capabilities": SnippeAdapter.definition.capabilities
-            | {GatewayCapability.COLLECTIONS},
-        }
-    )
-
-
 def _request(**overrides: Any) -> ProviderPaymentRequest:
     values: dict[str, Any] = {
         "internal_reference": "ib-0123456789abcdef0123",
@@ -177,6 +164,7 @@ def _request(**overrides: Any) -> ProviderPaymentRequest:
         "payer_first_name": "Asha",
         "payer_last_name": "Juma",
         "payer_email": "asha@example.test",
+        "webhook_url": "https://api.example.test/api/v1/webhooks/payment-gateways/snippe/gw_x",
     }
     values.update(overrides)
     return ProviderPaymentRequest(**values)
@@ -193,7 +181,7 @@ def test_snippe_create_payment_sends_the_documented_body(monkeypatch: pytest.Mon
 
     monkeypatch.setattr(SnippeAdapter, "transport", _mock(handler))
     result = _run(
-        _CollectingSnippe().create_payment(
+        SnippeAdapter().create_payment(
             credentials={"api_key": SNIPPE_KEY},
             environment=GatewayEnvironment.PRODUCTION,
             request=_request(),
@@ -212,6 +200,7 @@ def test_snippe_create_payment_sends_the_documented_body(monkeypatch: pytest.Mon
         "phone_number": "255712345678",
         "customer": {"firstname": "Asha", "lastname": "Juma", "email": "asha@example.test"},
         "metadata": {"reference": "ib-0123456789abcdef0123"},
+        "webhook_url": "https://api.example.test/api/v1/webhooks/payment-gateways/snippe/gw_x",
     }
 
 
@@ -232,7 +221,7 @@ def test_snippe_never_sends_a_request_it_would_have_to_invent(
 ) -> None:
     monkeypatch.setattr(SnippeAdapter, "transport", _mock(_no_network))
     result = _run(
-        _CollectingSnippe().create_payment(
+        SnippeAdapter().create_payment(
             credentials={"api_key": SNIPPE_KEY},
             environment=GatewayEnvironment.PRODUCTION,
             request=_request(**overrides),
@@ -263,7 +252,7 @@ def test_snippe_unclear_answers_are_ambiguous_never_failed(
         _mock(lambda request: httpx.Response(status_code, json={"error": "x"})),
     )
     result = _run(
-        _CollectingSnippe().create_payment(
+        SnippeAdapter().create_payment(
             credentials={"api_key": SNIPPE_KEY},
             environment=GatewayEnvironment.PRODUCTION,
             request=_request(),
@@ -278,7 +267,7 @@ def test_snippe_timeout_on_create_is_ambiguous(monkeypatch: pytest.MonkeyPatch) 
 
     monkeypatch.setattr(SnippeAdapter, "transport", _mock(handler))
     result = _run(
-        _CollectingSnippe().create_payment(
+        SnippeAdapter().create_payment(
             credentials={"api_key": SNIPPE_KEY},
             environment=GatewayEnvironment.PRODUCTION,
             request=_request(),
@@ -646,8 +635,8 @@ def _audit_text(ctx: SeededContext, tenant_id: UUID) -> str:
 
 
 @pytest.mark.usefixtures("_storage")
-@pytest.mark.parametrize(("provider", "environment", "credentials"), BETA_CONNECTIONS)
-def test_beta_providers_connect_verify_but_never_become_default(
+@pytest.mark.parametrize(("provider", "environment", "credentials"), BETA_CONNECTIONS[1:])
+def test_verify_only_providers_connect_verify_but_never_become_default(
     provider: str, environment: str, credentials: dict[str, str]
 ) -> None:
     with SeededContext() as ctx:

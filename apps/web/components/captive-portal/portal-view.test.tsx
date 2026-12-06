@@ -121,4 +121,23 @@ describe("PortalPreview", () => {
     expect(screen.getByText("Preview")).toBeInTheDocument();
     expect(screen.getByText("Connected")).toBeInTheDocument();
   });
+
+  it("asks for name and email only when the tenant's gateway requires them", async () => {
+    const onCustomerChange = vi.fn();
+    view({
+      config: { ...CONFIG, requires_customer_details: true },
+      selectedId: "day",
+      customer: { firstName: "", lastName: "", email: "" },
+      onCustomerChange,
+    });
+    expect(screen.getByText("The payment provider needs your name and email for this payment.")).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Email"), "a");
+    expect(onCustomerChange).toHaveBeenCalledWith("email", "a");
+    expect(screen.getByLabelText("First name")).toHaveAttribute("autocomplete", "given-name");
+  });
+
+  it("shows no customer fields for other gateways", () => {
+    view({ selectedId: "day" });
+    expect(screen.queryByLabelText("First name")).not.toBeInTheDocument();
+  });
 });

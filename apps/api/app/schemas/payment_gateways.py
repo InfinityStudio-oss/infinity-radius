@@ -51,6 +51,7 @@ class ProviderRead(BaseModel):
     sort_order: int
     status_note: str | None
     monogram: str
+    requires_customer_details: bool = False
 
 
 class GatewayRead(BaseModel):
@@ -73,6 +74,7 @@ class GatewayRead(BaseModel):
     last_webhook_at: datetime | None
     credentials_rotated_at: datetime | None
     created_at: datetime
+    requires_customer_details: bool = False
 
 
 class InfinityBillingGatewayRead(BaseModel):

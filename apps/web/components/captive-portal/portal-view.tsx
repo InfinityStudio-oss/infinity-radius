@@ -64,6 +64,12 @@ export interface ActiveConnection {
   expiresAt: string | null;
 }
 
+export interface CustomerDetails {
+  firstName: string;
+  lastName: string;
+  email: string;
+}
+
 export interface PortalViewProps {
   config: PublicPortalConfig;
   packages: readonly PortalPackage[] | null;
@@ -78,6 +84,10 @@ export interface PortalViewProps {
   phone: string;
   onPhoneChange: (value: string) => void;
   phoneError?: string | null;
+  /** Asked only when config.requires_customer_details (Snippe). */
+  customer?: CustomerDetails;
+  onCustomerChange?: (field: keyof CustomerDetails, value: string) => void;
+  customerError?: string | null;
   voucherCode: string;
   onVoucherCodeChange: (value: string) => void;
   voucherError?: string | null;
@@ -455,6 +465,9 @@ function CheckoutPanel({
   phone,
   onPhoneChange,
   phoneError,
+  customer,
+  onCustomerChange,
+  customerError,
   submitting,
   onPay,
   copy,
@@ -499,6 +512,14 @@ function CheckoutPanel({
               <dd className="text-lg font-extrabold">{formatPrice(selected.price_tzs)}</dd>
             </div>
           </dl>
+          {config.requires_customer_details && (
+            <CustomerDetailsFields
+              copy={copy}
+              customer={customer ?? { firstName: "", lastName: "", email: "" }}
+              onChange={onCustomerChange}
+              error={customerError ?? null}
+            />
+          )}
           <div>
             <label htmlFor={phoneInputId} className="text-sm font-semibold">
               {copy.phoneNumber}
@@ -537,6 +558,51 @@ function CheckoutPanel({
         </form>
       )}
     </section>
+  );
+}
+
+function CustomerDetailsFields({
+  copy,
+  customer,
+  onChange,
+  error,
+}: {
+  copy: PortalCopy;
+  customer: CustomerDetails;
+  onChange?: (field: keyof CustomerDetails, value: string) => void;
+  error: string | null;
+}) {
+  const id = useId();
+  const fields: { key: keyof CustomerDetails; label: string; type: string; autoComplete: string }[] = [
+    { key: "firstName", label: copy.firstName, type: "text", autoComplete: "given-name" },
+    { key: "lastName", label: copy.lastName, type: "text", autoComplete: "family-name" },
+    { key: "email", label: copy.email, type: "email", autoComplete: "email" },
+  ];
+  return (
+    <fieldset className="flex flex-col gap-2" aria-describedby={`${id}-hint`}>
+      <div className="grid grid-cols-2 gap-2">
+        {fields.map((field) => (
+          <div key={field.key} className={field.key === "email" ? "col-span-2" : undefined}>
+            <label htmlFor={`${id}-${field.key}`} className="text-sm font-semibold">
+              {field.label}
+            </label>
+            <input
+              id={`${id}-${field.key}`}
+              type={field.type}
+              autoComplete={field.autoComplete}
+              maxLength={field.key === "email" ? 254 : 100}
+              value={customer[field.key]}
+              onChange={(event) => onChange?.(field.key, event.target.value)}
+              aria-invalid={Boolean(error)}
+              className="mt-1 w-full rounded-xl border border-[var(--p-border)] bg-[var(--p-alt)] px-3 py-2.5 text-sm outline-none focus:border-[var(--p-accent)]"
+            />
+          </div>
+        ))}
+      </div>
+      <p id={`${id}-hint`} className={`text-xs ${error ? "text-red-600" : "text-[var(--p-muted)]"}`}>
+        {error ?? copy.customerDetailsHint}
+      </p>
+    </fieldset>
   );
 }
 

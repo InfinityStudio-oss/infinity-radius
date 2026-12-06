@@ -76,7 +76,9 @@ from app.services.selcom_payment_provider import SelcomPaymentFlow, SelcomPaymen
 from app.services.subscriptions import SubscriptionService
 from app.services.tenant_gateway_collections import (
     TENANT_GATEWAY_PAYMENT_PROVIDERS,
+    PayerDetails,
     TenantGatewayCollectionService,
+    resolve_payer_details,
 )
 from app.services.wallet import WalletService
 
@@ -205,6 +207,7 @@ class CaptivePortalService:
         intent_token: str,
         package_id: UUID,
         phone: str,
+        payer: PayerDetails | None = None,
     ) -> CaptivePortalPaymentInitiateResult:
         """Starts ONE captive-portal payment against the validated Selcom
         provider.
@@ -343,6 +346,16 @@ class CaptivePortalService:
         customer = await CustomerService(self.db).get_or_create_by_phone(
             tenant_id=session.tenant_id, phone=normalized_phone
         )
+        # Refused here (and rolled back by the route) when the tenant's
+        # gateway needs name and email and neither the form nor the
+        # customer record has them — before any subscription or attempt.
+        details = (
+            resolve_payer_details(
+                gateway=own_gateway, customer=customer, supplied=payer or PayerDetails()
+            )
+            if own_gateway is not None
+            else PayerDetails()
+        )
         subscription = await SubscriptionService(self.db).create_awaiting_payment(
             tenant_id=session.tenant_id, customer_id=customer.id, package_id=package.id
         )
@@ -365,6 +378,7 @@ class CaptivePortalService:
                 amount=amount,
                 normalized_phone=normalized_phone,
                 captive_row=captive_row,
+                payer=details,
             )
 
         reference = self.provider.new_reference()
@@ -476,6 +490,7 @@ class CaptivePortalService:
         amount: Decimal,
         normalized_phone: str,
         captive_row: dict[str, Any],
+        payer: PayerDetails,
     ) -> CaptivePortalPaymentInitiateResult:
         """The same purchase, paid into the tenant's OWN gateway account.
         Nothing reaches the Infinity Billing wallet: on COMPLETED the
@@ -491,6 +506,7 @@ class CaptivePortalService:
             currency=DEFAULT_CURRENCY,
             normalized_phone=normalized_phone,
             audit_action="captive_portal.payment_initiated",
+            payer=payer,
             **captive_row,
         )
         # Spent in the SAME commit as the attempt row (send() commits both

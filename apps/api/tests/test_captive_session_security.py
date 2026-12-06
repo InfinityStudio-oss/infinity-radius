@@ -276,7 +276,9 @@ def test_amount_is_not_a_field_a_client_can_send() -> None:
     from app.schemas.captive_portal import CaptivePortalPaymentInitiateRequest
 
     fields = set(CaptivePortalPaymentInitiateRequest.model_fields)
-    assert fields == {"intent_token", "package_id", "phone"}
+    # The customer's own name and email (asked only for gateways that need
+    # them, e.g. Snippe) are identity, never money.
+    assert fields == {"intent_token", "package_id", "phone", "first_name", "last_name", "email"}
     for forbidden in ("amount", "price", "price_tzs", "currency", "tenant_id",
                       "commission", "payment_provider"):
         assert forbidden not in fields

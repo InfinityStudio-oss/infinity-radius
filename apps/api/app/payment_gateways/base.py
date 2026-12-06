@@ -147,6 +147,9 @@ class ProviderDefinition:
     status_note: str | None = None
     # Short label for the provider's monogram badge (no third-party logos).
     monogram: str = ""
+    # The provider refuses a payment without the customer's first name,
+    # last name and email (Snippe). Payment forms then ask for them.
+    requires_customer_details: bool = False
 
     def __post_init__(self) -> None:
         keys = [f.key for f in self.credential_fields]
@@ -182,6 +185,9 @@ class ProviderPaymentRequest:
     payer_first_name: str | None = None
     payer_last_name: str | None = None
     payer_email: str | None = None
+    # This integration's webhook URL, for providers that take one per
+    # payment. Derived from stored values, so stable across replays.
+    webhook_url: str | None = None
 
 
 @dataclass(frozen=True)

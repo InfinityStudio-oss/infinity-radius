@@ -94,7 +94,13 @@
       "customer": "Customer",
       "orderId": "Infinity Billing Order ID",
       "mobileMoneyRef": "Mobile Money Reference",
-      "done": "Done"
+      "done": "Done",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Customer email",
+      "customerDetailsHint": "Your payment gateway needs the customer's name and email for every payment. Values already on the customer's record are kept.",
+      "customerDetailsInvalid": "Enter the customer's first name, last name and a valid email address.",
+      "confirmCustomer": "Customer: {name}"
     },
     "drawer": {
       "transactionId": "Transaction ID",
@@ -241,6 +247,7 @@
   },
   "providers": {
     "SELCOM_COLLECTION": "Infinity Billing Gateway",
-    "INFINITYPAY": "InfinityPay (your account)"
+    "INFINITYPAY": "InfinityPay (your account)",
+    "SNIPPE": "Snippe (your account)"
   }
 }

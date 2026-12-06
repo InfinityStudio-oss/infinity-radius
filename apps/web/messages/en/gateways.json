@@ -205,7 +205,7 @@
       },
       "SNIPPE": {
         "description": "Receive mobile money payments into your own Snippe account using a Snippe API key.",
-        "note": "Production only — Snippe has no sandbox. Connect and verify now and see your Snippe balance; collecting through Snippe isn't live in Infinity Billing yet because Snippe requires each customer's name and email. Your Snippe balance stays at Snippe and is never added to your Infinity Billing wallet."
+        "note": "Production only — Snippe has no sandbox. Customers are asked for their first name, last name and email, which Snippe requires for every payment. Payments settle in your own Snippe account and are never added to your Infinity Billing wallet. Beta until the first live payment has been confirmed end to end."
       }
     },
     "cardConnect": "Connect {name} payment gateway",

@@ -404,9 +404,11 @@ def test_payment_offered_only_when_the_configured_gateway_can_collect(
             "route": "infinity_billing",
             "provider_label": None,
             "reason": None,
+            "requires_customer_details": False,
         }
         live = client.get("/api/v1/public/captive-portal/config", params={"router": token}).json()
         assert live["payments_enabled"] is True
+        assert live["requires_customer_details"] is False
 
         # The tenant turned purchases off in the studio: never offered.
         body = _draft()

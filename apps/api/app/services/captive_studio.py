@@ -29,6 +29,7 @@ from app.models.tenancy import Profile, Tenant
 from app.payment_gateways.routing import (
     CollectionRoute,
     GatewayUnavailableError,
+    gateway_requires_customer_details,
     resolve_collection_gateway,
 )
 from app.schemas.captive_studio import (
@@ -78,6 +79,7 @@ async def describe_payment_route(db: AsyncSession, *, tenant_id: UUID) -> Studio
             state="available",
             route=CollectionRoute.TENANT_GATEWAY.value,
             provider_label=resolved.gateway.display_name,
+            requires_customer_details=gateway_requires_customer_details(resolved.gateway),
         )
     if not selcom_open:
         return StudioPaymentRoute(
@@ -362,6 +364,8 @@ class CaptiveStudioService:
             voucher_enabled=config.voucher.enabled,
             payments_enabled=config.payments.enabled and route.state == "available",
             payment_provider_label=route.provider_label if route.state == "available" else None,
+            requires_customer_details=route.state == "available"
+            and route.requires_customer_details,
             language=config.language,
             show_site_name=config.advanced.show_site_name,
         )

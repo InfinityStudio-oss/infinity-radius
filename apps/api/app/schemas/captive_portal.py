@@ -8,7 +8,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.core.money import Money
 
@@ -87,6 +87,11 @@ class CaptivePortalPaymentInitiateRequest(BaseModel):
     intent_token: str
     package_id: UUID
     phone: str
+    # Asked only when the tenant's own gateway requires them (Snippe; see
+    # PublicPortalConfig.requires_customer_details). Ignored otherwise.
+    first_name: str | None = Field(default=None, max_length=100)
+    last_name: str | None = Field(default=None, max_length=100)
+    email: str | None = Field(default=None, max_length=254)
 
 
 PaymentInitiateStatus = Literal[

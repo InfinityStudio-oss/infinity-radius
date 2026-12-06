@@ -14,6 +14,45 @@ import { CollectionStatusBadge } from "./collection-status-badge";
 
 type Step = "form" | "confirm" | "tracking";
 
+interface CustomerFields {
+  firstName: string;
+  lastName: string;
+  email: string;
+}
+
+const EMPTY_CUSTOMER: CustomerFields = { firstName: "", lastName: "", email: "" };
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
+
+/**
+ * Whether this tenant's collections currently need the customer's name and
+ * email (their own Snippe gateway). A failed check falls back to "no": the
+ * server still refuses a payment that lacks them, before anything is sent.
+ */
+function useRequiresCustomerDetails(open: boolean): boolean {
+  const { token } = useAccessToken();
+  const [required, setRequired] = useState(false);
+  useEffect(() => {
+    if (!open || !token) return;
+    let active = true;
+    Promise.resolve()
+      .then(() =>
+        apiFetch<ApiEnvelope<{ requires_customer_details: boolean }>>("/api/v1/collections/requirements", {
+          accessToken: token,
+        }),
+      )
+      .then((response) => {
+        if (active) setRequired(response?.data?.requires_customer_details === true);
+      })
+      .catch(() => {
+        if (active) setRequired(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [open, token]);
+  return required;
+}
+
 export interface NewCollectionDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -44,6 +83,8 @@ export function NewCollectionDialog({
   const [phone, setPhone] = useState("");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
+  const [customer, setCustomer] = useState<CustomerFields>(EMPTY_CUSTOMER);
+  const requiresCustomer = useRequiresCustomerDetails(open);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -60,6 +101,7 @@ export function NewCollectionDialog({
     setPhone("");
     setAmount("");
     setDescription("");
+    setCustomer(EMPTY_CUSTOMER);
     setFieldError(null);
     setError(null);
     setBusy(false);
@@ -79,6 +121,13 @@ export function NewCollectionDialog({
     }
     if (!normalizedAmount.ok) {
       setFieldError(normalizedAmount.reason);
+      return;
+    }
+    if (
+      requiresCustomer &&
+      (!customer.firstName.trim() || !customer.lastName.trim() || !EMAIL.test(customer.email.trim()))
+    ) {
+      setFieldError(t("customerDetailsInvalid"));
       return;
     }
     setFieldError(null);
@@ -104,6 +153,13 @@ export function NewCollectionDialog({
           currency: "TZS",
           phone: normalizedPhone.value,
           ...(description.trim() ? { description: description.trim() } : {}),
+          ...(requiresCustomer
+            ? {
+                customer_first_name: customer.firstName.trim(),
+                customer_last_name: customer.lastName.trim(),
+                customer_email: customer.email.trim(),
+              }
+            : {}),
         },
       });
       setCreated(response.data);
@@ -158,6 +214,9 @@ export function NewCollectionDialog({
             phone={phone}
             amount={amount}
             description={description}
+            requiresCustomer={requiresCustomer}
+            customer={customer}
+            onCustomer={(field, value) => setCustomer((current) => ({ ...current, [field]: value }))}
             fieldError={fieldError}
             error={error}
             onPhone={setPhone}
@@ -171,6 +230,7 @@ export function NewCollectionDialog({
           <ConfirmStep
             phone={normalizedPhone.value}
             amount={normalizedAmount.value}
+            customerName={requiresCustomer ? `${customer.firstName.trim()} ${customer.lastName.trim()}` : null}
             busy={busy}
             onBack={() => setStep("form")}
             onConfirm={submit}
@@ -189,6 +249,9 @@ function FormStep({
   phone,
   amount,
   description,
+  requiresCustomer,
+  customer,
+  onCustomer,
   fieldError,
   error,
   onPhone,
@@ -199,6 +262,9 @@ function FormStep({
   phone: string;
   amount: string;
   description: string;
+  requiresCustomer: boolean;
+  customer: CustomerFields;
+  onCustomer: (field: keyof CustomerFields, value: string) => void;
   fieldError: string | null;
   error: string | null;
   onPhone: (v: string) => void;
@@ -251,6 +317,49 @@ function FormStep({
         />
       </div>
 
+      {requiresCustomer && (
+        <fieldset className="flex flex-col gap-3">
+          <p className="text-on-surface-variant text-xs">{t("customerDetailsHint")}</p>
+          <div className="grid grid-cols-2 gap-3">
+            {(
+              [
+                ["firstName", "given-name"],
+                ["lastName", "family-name"],
+              ] as const
+            ).map(([field, autoComplete]) => (
+              <div key={field} className="flex flex-col gap-1.5">
+                <label htmlFor={`collection-${field}`} className="text-on-surface text-sm font-medium">
+                  {t(field)}
+                </label>
+                <input
+                  id={`collection-${field}`}
+                  type="text"
+                  autoComplete={autoComplete}
+                  maxLength={100}
+                  value={customer[field]}
+                  onChange={(e) => onCustomer(field, e.target.value)}
+                  className="border-outline bg-surface text-on-surface focus:border-primary rounded-lg border px-3 py-2 text-sm outline-none"
+                />
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="collection-email" className="text-on-surface text-sm font-medium">
+              {t("email")}
+            </label>
+            <input
+              id="collection-email"
+              type="email"
+              autoComplete="email"
+              maxLength={254}
+              value={customer.email}
+              onChange={(e) => onCustomer("email", e.target.value)}
+              className="border-outline bg-surface text-on-surface focus:border-primary rounded-lg border px-3 py-2 text-sm outline-none"
+            />
+          </div>
+        </fieldset>
+      )}
+
       <div className="flex flex-col gap-1.5">
         <label htmlFor="collection-description" className="text-on-surface text-sm font-medium">
           {t("description")} <span className="text-on-surface-variant">{t("optional")}</span>
@@ -290,12 +399,14 @@ function FormStep({
 function ConfirmStep({
   phone,
   amount,
+  customerName,
   busy,
   onBack,
   onConfirm,
 }: {
   phone: string;
   amount: string;
+  customerName: string | null;
   busy: boolean;
   onBack: () => void;
   onConfirm: () => void;
@@ -310,6 +421,9 @@ function ConfirmStep({
           b: (chunks) => <strong className="font-semibold">{chunks}</strong>,
         })}
       </p>
+      {customerName && (
+        <p className="text-on-surface text-sm">{t("confirmCustomer", { name: customerName })}</p>
+      )}
       <p className="text-on-surface-variant text-sm">
         {t("confirmWarning")}
       </p>

@@ -146,20 +146,24 @@ def test_statuses_reflect_what_could_be_verified() -> None:
         assert registry.get_definition(key).status_note  # type: ignore[union-attr]
 
 
-def test_only_infinitypay_collects() -> None:
+def test_only_infinitypay_and_snippe_collect() -> None:
     def collects(adapter: type) -> bool:
         return "collections" in {c.value for c in adapter.definition.capabilities}
 
     assert collects(InfinityPayAdapter)
+    assert collects(SnippeAdapter)
     for adapter in (
         ClickPesaAdapter,
         SelcomByoAdapter,
         AzamPayAdapter,
         DaliPayAdapter,
         SonicPesaAdapter,
-        SnippeAdapter,
     ):
         assert not collects(adapter), adapter
+    # Only Snippe needs the customer's name and email.
+    assert [
+        d.key for d in get_provider_registry().list_definitions() if d.requires_customer_details
+    ] == ["SNIPPE"]
 
 
 def test_provider_specific_credential_schemas() -> None:
@@ -586,7 +590,8 @@ def test_providers_endpoint_returns_only_the_seven_with_metadata() -> None:
     assert snippe["environments"] == ["production"]
     assert snippe["webhook_support"] == "signed"
     assert "payouts" not in snippe["capabilities"]
-    assert "collections" not in snippe["capabilities"]
+    assert "collections" in snippe["capabilities"]
+    assert snippe["requires_customer_details"] is True
 
 
 @pytest.mark.usefixtures("_storage")

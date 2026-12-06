@@ -65,6 +65,8 @@ export interface PublicPortalConfig {
   voucher_enabled: boolean;
   payments_enabled: boolean;
   payment_provider_label: string | null;
+  /** The gateway needs the customer's first name, last name and email (Snippe). */
+  requires_customer_details?: boolean;
   language: PortalConfig["language"];
   show_site_name: boolean;
 }
@@ -194,7 +196,13 @@ export function visiblePackages(
 /** Builds the public projection from a draft, for the live studio preview. */
 export function previewConfigFrom(
   draft: PortalConfig,
-  options: { tenantName: string; logoUrl: string | null; paymentsAvailable: boolean; providerLabel: string | null },
+  options: {
+    tenantName: string;
+    logoUrl: string | null;
+    paymentsAvailable: boolean;
+    providerLabel: string | null;
+    requiresCustomerDetails?: boolean;
+  },
 ): PublicPortalConfig {
   return {
     version: 0,
@@ -211,6 +219,7 @@ export function previewConfigFrom(
     voucher_enabled: draft.voucher.enabled,
     payments_enabled: draft.payments.enabled && options.paymentsAvailable,
     payment_provider_label: options.paymentsAvailable ? options.providerLabel : null,
+    requires_customer_details: options.paymentsAvailable && Boolean(options.requiresCustomerDetails),
     language: draft.language,
     show_site_name: draft.advanced.show_site_name,
   };

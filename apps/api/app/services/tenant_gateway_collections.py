@@ -29,7 +29,9 @@ Financial controls, in order of importance:
 from __future__ import annotations
 
 import datetime as dt
+import re
 import secrets
+from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -47,6 +49,7 @@ from app.core.enums import (
 )
 from app.core.errors import DomainValidationError, NotFoundError
 from app.models.finance import Transaction
+from app.models.network import Customer
 from app.models.payment_gateways import TenantPaymentGateway
 from app.payment_gateways.base import (
     GatewayCapability,
@@ -61,6 +64,7 @@ from app.payment_gateways.credentials import (
     open_credentials,
 )
 from app.payment_gateways.registry import get_provider_registry
+from app.payment_gateways.routing import gateway_webhook_url
 from app.repositories.finance import TransactionRepository
 from app.services.audit import write_audit_log
 
@@ -68,7 +72,10 @@ logger = structlog.get_logger("tenant_gateway_collections")
 
 # Provider keys this module can collect through, and the PaymentProvider
 # value each one's transactions carry.
-_PAYMENT_PROVIDER = {"INFINITYPAY": PaymentProvider.INFINITYPAY}
+_PAYMENT_PROVIDER = {
+    "INFINITYPAY": PaymentProvider.INFINITYPAY,
+    "SNIPPE": PaymentProvider.SNIPPE,
+}
 TENANT_GATEWAY_PAYMENT_PROVIDERS = frozenset(p.value for p in _PAYMENT_PROVIDER.values())
 
 # A replay of an unanswered request is only safe while a late prompt would
@@ -97,6 +104,74 @@ _TERMINAL = frozenset(s.value for s in COLLECTION_TERMINAL_STATUSES)
 
 def _now() -> dt.datetime:
     return dt.datetime.now(dt.UTC)
+
+
+_EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}")
+_NAME_MAX = 100
+CUSTOMER_DETAILS_REQUIRED = (
+    "This payment gateway needs the customer's first name, last name and email."
+)
+
+
+@dataclass(frozen=True)
+class PayerDetails:
+    """Customer details a gateway requires (Snippe). Empty for every other
+    provider: nothing personal is stored that the provider doesn't need."""
+
+    first_name: str | None = None
+    last_name: str | None = None
+    email: str | None = None
+
+
+def _clean_name(value: str | None) -> str | None:
+    cleaned = " ".join((value or "").split())
+    if not cleaned:
+        return None
+    if len(cleaned) > _NAME_MAX or any(ord(c) < 32 for c in cleaned):
+        raise DomainValidationError("Enter a valid first and last name.")
+    return cleaned
+
+
+def _clean_email(value: str | None) -> str | None:
+    cleaned = (value or "").strip()
+    if not cleaned:
+        return None
+    if len(cleaned) > 254 or not _EMAIL.fullmatch(cleaned):
+        raise DomainValidationError("Enter a valid email address.")
+    return cleaned
+
+
+def resolve_payer_details(
+    *,
+    gateway: TenantPaymentGateway,
+    customer: Customer | None,
+    supplied: PayerDetails,
+) -> PayerDetails:
+    """The details to send for one payment through `gateway`.
+
+    Not required by the provider -> empty (nothing stored). Required ->
+    what was supplied, else what the customer record already holds; never
+    a placeholder. Missing anything -> refused before a row exists.
+    Supplied values fill the customer record's EMPTY fields only; an
+    existing name or email is never overwritten from a payment form."""
+    definition = get_provider_registry().get_definition(gateway.provider)
+    if definition is None or not definition.requires_customer_details:
+        return PayerDetails()
+    first = _clean_name(supplied.first_name) or _clean_name(
+        customer.first_name if customer else None
+    )
+    last = _clean_name(supplied.last_name) or _clean_name(customer.last_name if customer else None)
+    email = _clean_email(supplied.email) or _clean_email(customer.email if customer else None)
+    if not (first and last and email):
+        raise DomainValidationError(CUSTOMER_DETAILS_REQUIRED)
+    if customer is not None:
+        if not customer.first_name:
+            customer.first_name = first
+        if not customer.last_name:
+            customer.last_name = last
+        if not customer.email:
+            customer.email = email
+    return PayerDetails(first_name=first, last_name=last, email=email)
 
 
 class TenantGatewayCollectionService:
@@ -134,7 +209,9 @@ class TenantGatewayCollectionService:
             ) from exc
 
     @staticmethod
-    def _request_for(transaction: Transaction) -> ProviderPaymentRequest:
+    def _request_for(
+        transaction: Transaction, gateway: TenantPaymentGateway
+    ) -> ProviderPaymentRequest:
         """Built ONLY from stored columns, so every send of one attempt is
         identical — the precondition for an idempotent replay."""
         return ProviderPaymentRequest(
@@ -143,6 +220,10 @@ class TenantGatewayCollectionService:
             amount=Decimal(transaction.amount),
             currency=transaction.currency,
             payer_phone=f"+{transaction.payer_phone}" if transaction.payer_phone else None,
+            payer_first_name=transaction.payer_first_name,
+            payer_last_name=transaction.payer_last_name,
+            payer_email=transaction.payer_email,
+            webhook_url=gateway_webhook_url(gateway),
         )
 
     async def _audit(
@@ -206,6 +287,7 @@ class TenantGatewayCollectionService:
         currency: str,
         normalized_phone: str,
         audit_action: str,
+        payer: PayerDetails | None = None,
         **row: Any,
     ) -> Transaction:
         """Creates the CREATED row (not yet committed) for one payment
@@ -217,6 +299,14 @@ class TenantGatewayCollectionService:
             raise NotFoundError("Payment gateway not found")
         self._adapter(gateway)
         self._credentials(gateway)  # unreadable credentials: refuse before any row exists
+        payer = payer or PayerDetails()
+        definition = self.registry.get_definition(gateway.provider)
+        if (
+            definition is not None
+            and definition.requires_customer_details
+            and not (payer.first_name and payer.last_name and payer.email)
+        ):
+            raise DomainValidationError(CUSTOMER_DETAILS_REQUIRED)
         transaction = await self.repo.create(
             tenant_id=tenant_id,
             transaction_type=transaction_type.value,
@@ -227,6 +317,9 @@ class TenantGatewayCollectionService:
             currency=currency,
             status=CollectionStatus.CREATED.value,
             payer_phone=normalized_phone,
+            payer_first_name=payer.first_name,
+            payer_last_name=payer.last_name,
+            payer_email=payer.email,
             **row,
         )
         await self._audit(
@@ -253,7 +346,7 @@ class TenantGatewayCollectionService:
         result = await adapter.create_payment(
             credentials=credentials,
             environment=GatewayEnvironment(gateway.environment),
-            request=self._request_for(transaction),
+            request=self._request_for(transaction, gateway),
         )
         await self._apply_send_result(transaction, result, actor_id=actor_id)
         return transaction
@@ -268,6 +361,7 @@ class TenantGatewayCollectionService:
         currency: str,
         normalized_phone: str,
         customer_id: UUID | None,
+        payer: PayerDetails | None = None,
     ) -> Transaction:
         """A staff-requested Collection through the tenant's own gateway."""
         transaction = await self.create_attempt(
@@ -279,6 +373,7 @@ class TenantGatewayCollectionService:
             currency=currency,
             normalized_phone=normalized_phone,
             audit_action="collection.created",
+            payer=payer,
             customer_id=customer_id,
         )
         return await self.send(transaction, gateway=gateway, actor_id=actor_id)
@@ -371,7 +466,7 @@ class TenantGatewayCollectionService:
             result = await adapter.create_payment(
                 credentials=credentials,
                 environment=environment,
-                request=self._request_for(transaction),
+                request=self._request_for(transaction, gateway),
             )
             await self._apply_send_result(transaction, result, actor_id=None)
             return

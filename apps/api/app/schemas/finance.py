@@ -96,6 +96,14 @@ class TransactionRead(BaseModel):
         )
 
 
+class CollectionRequirementsRead(BaseModel):
+    """What the request-payment form must ask for right now. True only
+    when this tenant's collections go to their own gateway and that
+    provider refuses payments without the customer's name and email."""
+
+    requires_customer_details: bool
+
+
 class CollectionCreate(BaseModel):
     """Requests one Selcom Mobile Checkout Collection attempt (create
     order + STK push) — see app/services/collections.py. `customer_id`
@@ -108,6 +116,11 @@ class CollectionCreate(BaseModel):
     currency: str = "TZS"
     phone: str
     description: str | None = None
+    # Only used when the tenant's own gateway requires them (Snippe);
+    # otherwise ignored and never stored. Falls back to the customer record.
+    customer_first_name: str | None = Field(default=None, max_length=100)
+    customer_last_name: str | None = Field(default=None, max_length=100)
+    customer_email: str | None = Field(default=None, max_length=254)
 
 
 class CollectionSummaryRead(BaseModel):

@@ -19,6 +19,7 @@ import {
   PortalView,
   type ActiveConnection,
   type PortalEntry,
+  type CustomerDetails,
   type PortalOutcome,
 } from "@/components/captive-portal/portal-view";
 import { usePublicApiQuery } from "@/lib/hooks/use-public-api-query";
@@ -148,6 +149,8 @@ function CaptivePortalContent() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [phone, setPhone] = useState("");
   const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [customer, setCustomer] = useState<CustomerDetails>({ firstName: "", lastName: "", email: "" });
+  const [customerError, setCustomerError] = useState<string | null>(null);
   const [voucherCode, setVoucherCode] = useState("");
   const [voucherError, setVoucherError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -217,8 +220,24 @@ function CaptivePortalContent() {
     return normalized;
   }
 
+  /** Only when the tenant's gateway requires them (Snippe); never sent otherwise. */
+  function validCustomer(): { first_name: string; last_name: string; email: string } | null | false {
+    if (!config?.requires_customer_details) return null;
+    const first = customer.firstName.trim();
+    const last = customer.lastName.trim();
+    const email = customer.email.trim();
+    if (!first || !last || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) {
+      setCustomerError(copy.customerDetailsInvalid);
+      return false;
+    }
+    setCustomerError(null);
+    return { first_name: first, last_name: last, email };
+  }
+
   async function handlePay() {
     if (!routerToken || !selectedId || inFlight.current) return;
+    const details = validCustomer();
+    if (details === false) return;
     const normalized = validPhone();
     if (!normalized) return;
     inFlight.current = true;
@@ -229,7 +248,7 @@ function CaptivePortalContent() {
         "/api/v1/public/captive-portal/payments/initiate",
         // Package id and phone only: the amount is read from the package
         // row server-side; nothing here is trusted for money.
-        { body: { intent_token: intent, package_id: selectedId, phone: normalized } },
+        { body: { intent_token: intent, package_id: selectedId, phone: normalized, ...(details ?? {}) } },
       );
       if (initiated.status === "unavailable" || initiated.status === "provider_not_configured") {
         setOutcome({ kind: "unavailable", message: initiated.message });
@@ -403,6 +422,12 @@ function CaptivePortalContent() {
           setPhoneError(null);
         }}
         phoneError={phoneError}
+        customer={customer}
+        onCustomerChange={(field, value) => {
+          setCustomer((current) => ({ ...current, [field]: value }));
+          setCustomerError(null);
+        }}
+        customerError={customerError}
         voucherCode={voucherCode}
         onVoucherCodeChange={(value) => {
           setVoucherCode(value);
