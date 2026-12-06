@@ -37,6 +37,18 @@ class PackageStatus(StrEnum):
     ARCHIVED = "archived"
 
 
+class PackageAccessType(StrEnum):
+    """Where a package may be sold. Every one is enforced through RADIUS;
+    `hotspot` means bought on the captive portal."""
+
+    HOTSPOT = "hotspot"
+    VOUCHER = "voucher"
+    PPPOE = "pppoe"
+
+
+ALL_PACKAGE_ACCESS_TYPES: tuple[str, ...] = tuple(t.value for t in PackageAccessType)
+
+
 class LedgerEntryType(StrEnum):
     """Every reason a tenant wallet's buckets can move. See
     app/services/wallet.py for exactly which methods write which type —

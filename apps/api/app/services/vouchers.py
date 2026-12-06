@@ -3,12 +3,14 @@ import string
 from datetime import UTC, datetime
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.enums import PackageStatus, VoucherStatus
+from app.core.enums import PackageAccessType, PackageStatus, SubscriptionStatus, VoucherStatus
 from app.core.errors import ConflictError, DomainValidationError, NotFoundError
 from app.core.pagination import ListParams
-from app.models.network import OfflineVoucher, Subscription, VoucherBatch
+from app.models.network import Customer, OfflineVoucher, Package, Subscription, VoucherBatch
+from app.models.tenancy import Tenant
 from app.repositories.billing import (
     OfflineVoucherRepository,
     PackageRepository,
@@ -16,6 +18,7 @@ from app.repositories.billing import (
 )
 from app.repositories.customers import CustomerRepository
 from app.services.audit import write_audit_log
+from app.services.packages import require_access_type
 from app.services.subscriptions import SubscriptionService
 
 # Cryptographically secure (secrets.choice, not random) and non-sequential —
@@ -28,6 +31,27 @@ _MAX_BATCH_QUANTITY = 5000
 def _generate_code(prefix: str | None) -> str:
     body = "".join(secrets.choice(_CODE_ALPHABET) for _ in range(_CODE_LENGTH))
     return f"{prefix}{body}" if prefix else body
+
+
+def lifecycle(voucher: OfflineVoucher, subscription: Subscription | None, now: datetime) -> str:
+    """One unambiguous state per voucher. A USED voucher is ACTIVE while the
+    access it bought is live, REDEEMED while that access hasn't started
+    (first-use packages) or was stopped by staff, and EXPIRED once it ran out."""
+    if voucher.status == VoucherStatus.VOID:
+        return "REVOKED"
+    if voucher.status == VoucherStatus.UNUSED:
+        return "AVAILABLE"
+    if voucher.status == VoucherStatus.EXPIRED:
+        return "EXPIRED"
+    if subscription is None:
+        return "REDEEMED"
+    if subscription.status in (SubscriptionStatus.EXPIRED, SubscriptionStatus.QUOTA_EXCEEDED):
+        return "EXPIRED"
+    if subscription.expires_at is not None and subscription.expires_at <= now:
+        return "EXPIRED"
+    if subscription.status == SubscriptionStatus.ACTIVE:
+        return "ACTIVE"
+    return "REDEEMED"
 
 
 class VoucherService:
@@ -47,6 +71,123 @@ class VoucherService:
         self, *, tenant_id: UUID, params: ListParams
     ) -> tuple[list[OfflineVoucher], int]:
         return await self.voucher_repo.list_paginated(tenant_id=tenant_id, params=params)
+
+    async def describe(
+        self, *, tenant_id: UUID, vouchers: list[OfflineVoucher]
+    ) -> list[dict[str, object]]:
+        """Adds package, customer, expiry and lifecycle to one page of
+        vouchers with three tenant-scoped lookups (never one per row)."""
+        batch_ids = {v.batch_id for v in vouchers}
+        sub_ids = {v.redeemed_subscription_id for v in vouchers if v.redeemed_subscription_id}
+        cust_ids = {v.redeemed_by_customer_id for v in vouchers if v.redeemed_by_customer_id}
+        packages: dict[UUID, tuple[UUID, str]] = {}
+        if batch_ids:
+            rows = await self.db.execute(
+                select(VoucherBatch.id, Package.id, Package.name)
+                .join(Package, Package.id == VoucherBatch.package_id)
+                .where(VoucherBatch.tenant_id == tenant_id, VoucherBatch.id.in_(batch_ids))
+            )
+            packages = {batch_id: (pkg_id, name) for batch_id, pkg_id, name in rows.all()}
+        subs: dict[UUID, Subscription] = {}
+        if sub_ids:
+            result = await self.db.execute(
+                select(Subscription).where(
+                    Subscription.tenant_id == tenant_id, Subscription.id.in_(sub_ids)
+                )
+            )
+            subs = {s.id: s for s in result.scalars().all()}
+        customers: dict[UUID, str] = {}
+        if cust_ids:
+            rows = await self.db.execute(
+                select(Customer.id, Customer.first_name, Customer.last_name, Customer.phone).where(
+                    Customer.tenant_id == tenant_id, Customer.id.in_(cust_ids)
+                )
+            )
+            for cid, first, last, phone in rows.all():
+                full = " ".join(p for p in (first, last) if p)
+                customers[cid] = full or phone
+        now = datetime.now(UTC)
+        out: list[dict[str, object]] = []
+        for v in vouchers:
+            sub = subs.get(v.redeemed_subscription_id) if v.redeemed_subscription_id else None
+            pkg = packages.get(v.batch_id)
+            out.append(
+                {
+                    "lifecycle": lifecycle(v, sub, now),
+                    "package_id": pkg[0] if pkg else None,
+                    "package_name": pkg[1] if pkg else None,
+                    "customer_name": (
+                        customers.get(v.redeemed_by_customer_id)
+                        if v.redeemed_by_customer_id
+                        else None
+                    ),
+                    "expires_at": sub.expires_at if sub else None,
+                    "bytes_used": sub.bytes_used if sub else None,
+                }
+            )
+        return out
+
+    async def revoke(self, *, tenant_id: UUID, actor_id: UUID, voucher_id: UUID) -> OfflineVoucher:
+        """Only a code nobody has redeemed can be revoked. Access already
+        granted by a redeemed code is managed on its subscription."""
+        voucher = await self.voucher_repo.get_by_id(tenant_id=tenant_id, id=voucher_id)
+        if voucher is None:
+            raise NotFoundError("Voucher not found")
+        if voucher.status != VoucherStatus.UNUSED:
+            raise ConflictError("Only an available (unredeemed) voucher can be revoked")
+        voucher = await self.voucher_repo.update(voucher, status=VoucherStatus.VOID)
+        await write_audit_log(
+            self.db,
+            tenant_id=tenant_id,
+            actor_id=actor_id,
+            action="voucher.revoked",
+            target_type="offline_voucher",
+            target_id=voucher.id,
+        )
+        return voucher
+
+    async def print_batch(
+        self, *, tenant_id: UUID, actor_id: UUID, batch_id: UUID
+    ) -> dict[str, object]:
+        batch = await self.get_batch(tenant_id=tenant_id, batch_id=batch_id)
+        package = await self.package_repo.get_by_id(tenant_id=tenant_id, id=batch.package_id)
+        if package is None:
+            raise NotFoundError("Package not found")
+        tenant = (await self.db.execute(select(Tenant).where(Tenant.id == tenant_id))).scalar_one()
+        codes = (
+            await self.db.execute(
+                select(OfflineVoucher.id, OfflineVoucher.code)
+                .where(
+                    OfflineVoucher.tenant_id == tenant_id,
+                    OfflineVoucher.batch_id == batch.id,
+                    OfflineVoucher.status == VoucherStatus.UNUSED,
+                )
+                .order_by(OfflineVoucher.created_at, OfflineVoucher.code)
+            )
+        ).all()
+        # Codes are bearer credentials: record who pulled them for printing.
+        await write_audit_log(
+            self.db,
+            tenant_id=tenant_id,
+            actor_id=actor_id,
+            action="voucher_batch.printed",
+            target_type="voucher_batch",
+            target_id=batch.id,
+            metadata={"codes": len(codes)},
+        )
+        return {
+            "batch_id": batch.id,
+            "tenant_name": tenant.name,
+            "tenant_logo_url": tenant.logo_url,
+            "support_phone": tenant.business_phone,
+            "package_name": package.name,
+            "price_tzs": package.price_tzs,
+            "duration_minutes": package.duration_minutes,
+            "bytes_limit": package.bytes_limit,
+            "download_speed_kbps": package.download_speed_kbps,
+            "upload_speed_kbps": package.upload_speed_kbps,
+            "codes": [{"id": cid, "code": code} for cid, code in codes],
+        }
 
     async def get_batch(self, *, tenant_id: UUID, batch_id: UUID) -> VoucherBatch:
         batch = await self.batch_repo.get_by_id(tenant_id=tenant_id, id=batch_id)
@@ -69,6 +210,7 @@ class VoucherService:
         package = await self.package_repo.get_by_id(tenant_id=tenant_id, id=package_id)
         if package is None:
             raise DomainValidationError("package_id does not belong to this tenant")
+        require_access_type(package, PackageAccessType.VOUCHER)
 
         batch = await self.batch_repo.create(
             tenant_id=tenant_id,

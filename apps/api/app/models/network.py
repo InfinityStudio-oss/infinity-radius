@@ -18,7 +18,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -110,6 +110,14 @@ class Package(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
     # draft | active | archived — see app.core.enums.PackageStatus
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default="active")
+    # Where this package may be sold: any of hotspot (captive portal
+    # purchase), voucher, pppoe — see app.core.enums.PackageAccessType.
+    # RADIUS enforces every one of them; it is not a separate channel.
+    access_types: Mapped[list[str]] = mapped_column(
+        ARRAY(Text),
+        nullable=False,
+        server_default=text("'{hotspot,voucher,pppoe}'::text[]"),
+    )
 
 
 class Customer(UUIDPrimaryKeyMixin, TimestampMixin, Base):

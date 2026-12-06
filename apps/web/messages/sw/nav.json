@@ -4,7 +4,7 @@
     "overview": "Muhtasari",
     "customers": "Wateja",
     "billing": "Bili",
-    "network": "Mtandao",
+    "network": "Mtandao na Ufikiaji",
     "paymentInfrastructure": "Miundombinu ya Malipo",
     "system": "Mfumo",
     "platform": "Jukwaa",
@@ -13,7 +13,10 @@
     "operations": "Uendeshaji",
     "experience": "Uzoefu wa Wateja",
     "communications": "Mawasiliano",
-    "insights": "Uchambuzi"
+    "insights": "Uchambuzi",
+    "devices": "Vifaa",
+    "accessServices": "Huduma za Ufikiaji",
+    "networkDiagnostics": "Uchunguzi"
   },
   "items": {
     "dashboard": "Dashibodi",
@@ -51,11 +54,13 @@
     "paymentInfrastructure": "Miundombinu ya Malipo",
     "support": "Msaada",
     "accessPoints": "Vituo vya WiFi",
-    "tpLink": "TP-Link EAP",
+    "tpLink": "TP-Link Omada",
     "liveSessions": "Vipindi Hai",
     "captivePortal": "Ukurasa wa WiFi",
     "sms": "SMS",
     "pppoeUsers": "Watumiaji wa PPPoE",
-    "smsProviders": "Watoa Huduma wa SMS"
+    "smsProviders": "Watoa Huduma wa SMS",
+    "networkOverview": "Muhtasari",
+    "networkHealth": "Afya ya Mtandao"
   }
 }

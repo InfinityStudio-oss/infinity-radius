@@ -42,6 +42,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crypto import decrypt_secret, encrypt_secret
+from app.core.enums import PackageAccessType
 from app.core.errors import ConflictError, DomainValidationError, NotFoundError
 from app.integrations.network_agent.client import (
     NetworkAgentClient,
@@ -50,6 +51,7 @@ from app.integrations.network_agent.client import (
 )
 from app.models.network import Customer, Package, PppoeAccount, Router
 from app.services.audit import write_audit_log
+from app.services.packages import require_access_type
 from app.services.radius_provisioning import (
     RadiusUnavailableError,
     describe_transport,
@@ -316,6 +318,7 @@ class PppoeService:
         the password leaves the server unprompted."""
         await self._owned(Customer, tenant_id, customer_id, "Customer")
         package: Package = await self._owned(Package, tenant_id, package_id, "Package")
+        require_access_type(package, PackageAccessType.PPPOE)
         await self._owned(Router, tenant_id, router_id, "Router")
         clean = username.strip().lower()
         if not USERNAME_PATTERN.match(clean):
@@ -371,7 +374,8 @@ class PppoeService:
         account = await self._account(tenant_id, account_id)
         changed: list[str] = []
         if package_id is not None and package_id != account.package_id:
-            await self._owned(Package, tenant_id, package_id, "Package")
+            new_package: Package = await self._owned(Package, tenant_id, package_id, "Package")
+            require_access_type(new_package, PackageAccessType.PPPOE)
             account.package_id = package_id
             changed.append("package")
         if router_id is not None and router_id != account.router_id:

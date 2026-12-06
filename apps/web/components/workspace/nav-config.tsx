@@ -15,6 +15,7 @@ import {
   LayoutDashboard,
   MessageSquare,
   MonitorSmartphone,
+  Network,
   LifeBuoy,
   Package,
   Radio,
@@ -90,17 +91,27 @@ export const TENANT_NAV: NavSection[] = [
       { key: "withdrawals", href: "/dashboard/finance/payouts", icon: <Banknote />, roles: FINANCE },
     ],
   },
+  // Network & Access: overview, then devices, access services, the
+  // customer-facing portal and diagnostics — one existing page per item.
   {
     key: "network",
+    items: [{ key: "networkOverview", href: "/dashboard/network", icon: <Network />, exact: true }],
+  },
+  {
+    key: "devices",
     items: [
       { key: "routers", href: "/dashboard/network/routers", icon: <Router /> },
       { key: "accessPoints", href: "/dashboard/network/access-points", icon: <Wifi /> },
       { key: "tpLink", href: "/dashboard/network/tp-link", icon: <RadioTower /> },
+    ],
+  },
+  {
+    key: "accessServices",
+    items: [
       { key: "hotspotSites", href: "/dashboard/network/hotspot-sites", icon: <Radio /> },
       { key: "pppoeUsers", href: "/dashboard/network/pppoe", icon: <Cable />, roles: [...NETWORK, "CUSTOMER_CARE"] },
       { key: "radiusUsers", href: "/dashboard/network/radius-users", icon: <WifiCog /> },
       { key: "liveSessions", href: "/dashboard/network/sessions", icon: <Activity /> },
-      { key: "diagnostics", href: "/dashboard/network/diagnostics", icon: <Stethoscope /> },
     ],
   },
   {
@@ -113,6 +124,10 @@ export const TENANT_NAV: NavSection[] = [
         roles: [...MANAGEMENT, "NETWORK_TECHNICIAN"],
       },
     ],
+  },
+  {
+    key: "networkDiagnostics",
+    items: [{ key: "networkHealth", href: "/dashboard/network/diagnostics", icon: <Stethoscope /> }],
   },
   {
     key: "communications",

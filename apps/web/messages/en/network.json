@@ -217,5 +217,127 @@
     },
     "empty": "No sessions",
     "emptyBody": "No sessions match these filters."
+  },
+  "deviceStatus": {
+    "ONLINE": "Online",
+    "OFFLINE": "Offline",
+    "PROVISIONING": "Provisioning",
+    "SYNC_PENDING": "Sync pending",
+    "SETUP_REQUIRED": "Setup required",
+    "UNKNOWN": "Unknown",
+    "DEGRADED": "Degraded"
+  },
+  "overview": {
+    "title": "Network & Access",
+    "description": "Your routers, access points and live access at a glance. Every figure comes from a real device report.",
+    "addDevice": "Add Device",
+    "kpi": {
+      "routers": "Routers",
+      "onlineRouters": "Connected Routers",
+      "accessPoints": "Access Points",
+      "onlineAps": "Online APs",
+      "activeSessions": "Active Sessions",
+      "pppoeUsers": "PPPoE Users",
+      "radius": "RADIUS",
+      "agent": "Network Agent"
+    },
+    "connected": "Connected",
+    "setupRequired": "Setup required",
+    "unavailable": "Unavailable",
+    "needsAgent": "Needs the Network Agent",
+    "needsAccounting": "Needs RADIUS accounting",
+    "infraMissingTitle": "Network infrastructure: setup required",
+    "infraMissingBody": "The Network Agent and FreeRADIUS are not connected to this workspace yet. You can register devices now, but router status, live sessions and access activation stay unavailable until they are.",
+    "topologyTitle": "How devices connect",
+    "topologyBody": "Routers are never managed over the public internet. Infinity Billing reaches them only through the Network Agent, over a private WireGuard tunnel.",
+    "topology": {
+      "platform": "Infinity Billing",
+      "agent": "Network Agent",
+      "tunnel": "WireGuard",
+      "devices": "Router · RADIUS"
+    },
+    "devicesTitle": "Devices",
+    "viewAll": "View all",
+    "emptyTitle": "No devices yet",
+    "emptyBody": "Add your first MikroTik router or access point to start selling access.",
+    "col": {
+      "device": "Device",
+      "type": "Type",
+      "site": "Site",
+      "status": "Status",
+      "lastSeen": "Last seen"
+    },
+    "type": {
+      "router": "MikroTik router",
+      "mikrotik": "MikroTik AP",
+      "tp_link_omada": "TP-Link Omada EAP",
+      "other": "Access point"
+    }
+  },
+  "addDevice": {
+    "title": "Add Device",
+    "description": "Choose what you are connecting. Each device type has its own guided setup.",
+    "start": "Start setup",
+    "details": "View details",
+    "badge": {
+      "available": "Available",
+      "comingSoon": "Coming soon",
+      "setupRequired": "Setup required"
+    },
+    "types": {
+      "mikrotik": {
+        "title": "MikroTik Router",
+        "body": "Hotspot, PPPoE and RADIUS over a secure WireGuard tunnel. The provisioning script is generated for you."
+      },
+      "accessPoint": {
+        "title": "Access Point",
+        "body": "Register a wireless access point and link it to a site and the router that serves it."
+      },
+      "omada": {
+        "title": "TP-Link Omada EAP",
+        "body": "Controller sync for Omada sites, EAPs and clients. Until it ships, EAPs can be recorded as inventory only."
+      },
+      "nas": {
+        "title": "RADIUS / PPPoE NAS",
+        "body": "Your MikroTik router is the NAS. Turn on RADIUS during router setup, then add PPPoE subscribers."
+      }
+    },
+    "agentNote": "The Network Agent is not connected yet. You can register a device now, but it will show Setup Required until the agent verifies it."
+  },
+  "health": {
+    "title": "Network Health",
+    "description": "Safe checks across your network. Passwords, shared secrets and private keys are never shown here.",
+    "checks": "Checks",
+    "check": {
+      "agent": "Network Agent",
+      "radius": "RADIUS accounting",
+      "routers": "Routers online",
+      "provisioning": "Router provisioning"
+    },
+    "result": {
+      "ok": "OK",
+      "missing": "Setup required",
+      "attention": "Needs attention",
+      "none": "No routers"
+    },
+    "explain": {
+      "agentOk": "The Network Agent is configured for this platform.",
+      "agentMissing": "No Network Agent is connected, so router reachability, WireGuard state and session disconnects cannot be checked.",
+      "radiusOk": "RADIUS accounting is reporting sessions.",
+      "radiusMissing": "No RADIUS accounting has been received yet, so live sessions and usage are unavailable.",
+      "routers": "{online} of {total} routers reported online.",
+      "provisioning": "{done} of {total} routers finished setup."
+    },
+    "perRouter": "Per-router checks",
+    "col": {
+      "router": "Router",
+      "status": "Status",
+      "wireguard": "WireGuard",
+      "radius": "RADIUS",
+      "hotspot": "Hotspot",
+      "heartbeat": "Last heartbeat"
+    },
+    "emptyTitle": "No routers to check",
+    "emptyBody": "Add a router to see its connectivity, WireGuard and RADIUS checks here."
   }
 }

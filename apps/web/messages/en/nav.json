@@ -4,7 +4,7 @@
     "overview": "Overview",
     "customers": "Customers",
     "billing": "Billing",
-    "network": "Network",
+    "network": "Network & Access",
     "paymentInfrastructure": "Payment Infrastructure",
     "system": "System",
     "platform": "Platform",
@@ -13,7 +13,10 @@
     "operations": "Operations",
     "experience": "Customer Experience",
     "communications": "Communications",
-    "insights": "Insights"
+    "insights": "Insights",
+    "devices": "Devices",
+    "accessServices": "Access Services",
+    "networkDiagnostics": "Diagnostics"
   },
   "items": {
     "dashboard": "Dashboard",
@@ -51,11 +54,13 @@
     "paymentInfrastructure": "Payment Infrastructure",
     "support": "Support",
     "accessPoints": "Access Points",
-    "tpLink": "TP-Link EAPs",
+    "tpLink": "TP-Link Omada",
     "liveSessions": "Live Sessions",
     "captivePortal": "Captive Portal",
     "sms": "SMS",
     "pppoeUsers": "PPPoE Users",
-    "smsProviders": "SMS Providers"
+    "smsProviders": "SMS Providers",
+    "networkOverview": "Overview",
+    "networkHealth": "Network Health"
   }
 }

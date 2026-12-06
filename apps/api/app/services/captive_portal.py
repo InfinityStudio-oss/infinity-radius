@@ -34,6 +34,7 @@ from app.core.enums import (
     COLLECTION_TERMINAL_STATUSES,
     ActivationStatus,
     CollectionStatus,
+    PackageAccessType,
     PackageStatus,
     PaymentProvider,
     TransactionType,
@@ -277,6 +278,8 @@ class CaptivePortalService:
         )
         if package.status != PackageStatus.ACTIVE:
             raise DomainValidationError("This package is no longer available")
+        if PackageAccessType.HOTSPOT.value not in (package.access_types or []):
+            raise DomainValidationError("This package is not sold on the hotspot")
 
         # THE authoritative amount. Server-derived from the package row,
         # never from the request.

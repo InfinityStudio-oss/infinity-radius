@@ -7,13 +7,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.context import TenantContext, require_tenant_role
 from app.core.pagination import ListParams, build_pagination_meta, list_params
-from app.core.roles import FRONTLINE_ROLES, TENANT_STAFF_ROLES
+from app.core.roles import FRONTLINE_ROLES, MANAGEMENT_ROLES, TENANT_STAFF_ROLES
 from app.db.session import get_db
 from app.schemas.billing import SubscriptionRead
 from app.schemas.envelope import ApiListResponse, ApiResponse
 from app.schemas.vouchers import (
     OfflineVoucherRead,
     VoucherBatchCreate,
+    VoucherBatchPrint,
     VoucherBatchRead,
     VoucherRedeemRequest,
     VoucherRedeemResult,
@@ -74,10 +75,44 @@ async def list_voucher_codes(
 ) -> ApiListResponse[OfflineVoucherRead]:
     service = VoucherService(db)
     items, total = await service.list_vouchers(tenant_id=ctx.tenant_id, params=params)
+    extras = await service.describe(tenant_id=ctx.tenant_id, vouchers=items)
     return ApiListResponse(
-        data=[OfflineVoucherRead.model_validate(item) for item in items],
+        data=[
+            OfflineVoucherRead.model_validate(item).model_copy(update=extra)
+            for item, extra in zip(items, extras, strict=True)
+        ],
         meta=build_pagination_meta(total=total, params=params),
     )
+
+
+@router.post("/codes/{voucher_id}/revoke", response_model=ApiResponse[OfflineVoucherRead])
+async def revoke_voucher(
+    voucher_id: UUID,
+    ctx: TenantContext = Depends(require_tenant_role(*MANAGEMENT_ROLES)),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[OfflineVoucherRead]:
+    service = VoucherService(db)
+    voucher = await service.revoke(
+        tenant_id=ctx.tenant_id, actor_id=ctx.user.id, voucher_id=voucher_id
+    )
+    await db.commit()
+    return ApiResponse(
+        data=OfflineVoucherRead.model_validate(voucher).model_copy(update={"lifecycle": "REVOKED"})
+    )
+
+
+@router.get("/batches/{batch_id}/print", response_model=ApiResponse[VoucherBatchPrint])
+async def print_voucher_batch(
+    batch_id: UUID,
+    ctx: TenantContext = Depends(require_tenant_role(*FRONTLINE_ROLES)),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[VoucherBatchPrint]:
+    service = VoucherService(db)
+    payload = await service.print_batch(
+        tenant_id=ctx.tenant_id, actor_id=ctx.user.id, batch_id=batch_id
+    )
+    await db.commit()
+    return ApiResponse(data=VoucherBatchPrint.model_validate(payload))
 
 
 @router.post("/redeem", response_model=ApiResponse[VoucherRedeemResult])

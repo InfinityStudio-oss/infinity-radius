@@ -9,7 +9,7 @@ from app.core.context import TenantContext, require_tenant_role
 from app.core.pagination import ListParams, build_pagination_meta, list_params
 from app.core.roles import MANAGEMENT_ROLES, TENANT_STAFF_ROLES
 from app.db.session import get_db
-from app.schemas.billing import PackageCreate, PackageRead
+from app.schemas.billing import PackageCreate, PackageRead, PackageUpdate
 from app.schemas.envelope import ApiListResponse, ApiResponse
 from app.services.packages import PackageService
 
@@ -62,6 +62,26 @@ async def create_package(
         simultaneous_sessions=payload.simultaneous_sessions,
         activation_type=payload.activation_type,
         status=payload.status,
+        access_types=payload.access_types,
     )
     await db.commit()
+    return ApiResponse(data=PackageRead.model_validate(package))
+
+
+@router.patch("/{package_id}", response_model=ApiResponse[PackageRead])
+async def update_package(
+    package_id: UUID,
+    payload: PackageUpdate,
+    ctx: TenantContext = Depends(require_tenant_role(*MANAGEMENT_ROLES)),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[PackageRead]:
+    service = PackageService(db)
+    package = await service.update(
+        tenant_id=ctx.tenant_id,
+        actor_id=ctx.user.id,
+        package_id=package_id,
+        changes=payload.changes(),
+    )
+    await db.commit()
+    await db.refresh(package)
     return ApiResponse(data=PackageRead.model_validate(package))

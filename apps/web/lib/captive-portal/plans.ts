@@ -12,6 +12,7 @@
  */
 
 import { fill, type PortalCopy } from "@/lib/captive-portal/portal-i18n";
+import { speedDisplay } from "@/lib/package-format";
 
 /** Mirrors CaptivePortalPackageRead in apps/api/app/schemas/captive_portal.py. */
 export interface PortalPackage {
@@ -99,12 +100,7 @@ export function formatValidity(minutes: number | null | undefined, copy: PortalC
 }
 
 export function formatSpeedLabel(kbps: number | null | undefined): string | null {
-  if (!kbps || kbps <= 0) return null;
-  if (kbps >= 1024) {
-    const mbps = kbps / 1024;
-    return `${Number.isInteger(mbps) ? mbps : mbps.toFixed(1)} Mbps`;
-  }
-  return `${kbps} kbps`;
+  return speedDisplay(kbps);
 }
 
 export function formatDataLabel(bytes: number | null | undefined, copy: PortalCopy): string {

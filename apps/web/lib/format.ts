@@ -1,4 +1,5 @@
 import type { StatusVariant } from "@infinity-radius/ui";
+import { speedDisplay } from "@/lib/package-format";
 
 export function formatBytes(value: number | null | undefined): string {
   if (value === null || value === undefined) return "—";
@@ -20,9 +21,9 @@ export function formatDuration(minutes: number | null | undefined): string {
   return `${minutes} min`;
 }
 
+/** MikroTik rate limits read "k" as 1,000 bit/s: 1 Mbps = 1,000 kbps. */
 export function formatSpeed(kbps: number | null | undefined): string {
-  if (!kbps) return "—";
-  return kbps >= 1024 ? `${(kbps / 1024).toFixed(kbps % 1024 === 0 ? 0 : 1)} Mbps` : `${kbps} kbps`;
+  return speedDisplay(kbps) ?? "—";
 }
 
 export function formatDate(value: string | null | undefined): string {

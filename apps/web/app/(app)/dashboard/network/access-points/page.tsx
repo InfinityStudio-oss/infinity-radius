@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Info, Pencil, Plus, Trash2, Wifi } from "lucide-react";
 import {
@@ -73,10 +74,18 @@ export default function AccessPointsPage() {
   const [search, setSearch] = useState("");
   const [vendor, setVendor] = useState<Vendor | "">("");
   const [status, setStatus] = useState<string>("");
-  const [form, setForm] = useState<FormState | null>(null);
+  // Arriving from "Add Device" (?add=1, or ?add=tp_link_omada) opens the
+  // register form straight away, with the chosen vendor preselected.
+  const addParam = useSearchParams().get("add");
+  const [form, setForm] = useState<FormState | null>(() => {
+    if (!addParam) return null;
+    const vendor = (VENDORS as string[]).includes(addParam) ? (addParam as Vendor) : EMPTY_FORM.vendor;
+    return { ...EMPTY_FORM, vendor, management_type: ALLOWED_MANAGEMENT[vendor][0] ?? "standalone" };
+  });
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<AccessPoint | null>(null);
+
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
 
   const query = useApiQuery<ApiEnvelope<AccessPointOverview>>(

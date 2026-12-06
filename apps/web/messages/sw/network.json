@@ -217,5 +217,127 @@
     },
     "empty": "Hakuna vipindi",
     "emptyBody": "Hakuna kipindi kinacholingana na vichujio hivi."
+  },
+  "deviceStatus": {
+    "ONLINE": "Mtandaoni",
+    "OFFLINE": "Nje ya Mtandao",
+    "PROVISIONING": "Inasanidiwa",
+    "SYNC_PENDING": "Inasubiri usawazishaji",
+    "SETUP_REQUIRED": "Usanidi Unahitajika",
+    "UNKNOWN": "Haijulikani",
+    "DEGRADED": "Huduma imepungua"
+  },
+  "overview": {
+    "title": "Mtandao na Ufikiaji",
+    "description": "Ruta, access point na huduma zinazoendelea kwa mtazamo mmoja. Kila takwimu inatoka kwenye ripoti halisi ya kifaa.",
+    "addDevice": "Ongeza Kifaa",
+    "kpi": {
+      "routers": "Ruta",
+      "onlineRouters": "Ruta Zilizounganishwa",
+      "accessPoints": "Access Point",
+      "onlineAps": "Access Point Mtandaoni",
+      "activeSessions": "Vipindi Vinavyoendelea",
+      "pppoeUsers": "Watumiaji wa PPPoE",
+      "radius": "RADIUS",
+      "agent": "Network Agent"
+    },
+    "connected": "Imeunganishwa",
+    "setupRequired": "Usanidi Unahitajika",
+    "unavailable": "Haipatikani",
+    "needsAgent": "Inahitaji Network Agent",
+    "needsAccounting": "Inahitaji uhasibu wa RADIUS",
+    "infraMissingTitle": "Miundombinu ya mtandao: usanidi unahitajika",
+    "infraMissingBody": "Network Agent na FreeRADIUS bado hazijaunganishwa na akaunti hii. Unaweza kusajili vifaa sasa, lakini hali ya ruta, vipindi vinavyoendelea na uwezeshaji wa huduma havitapatikana hadi viunganishwe.",
+    "topologyTitle": "Jinsi vifaa vinavyounganishwa",
+    "topologyBody": "Ruta hazisimamiwi kamwe kupitia intaneti ya wazi. Infinity Billing inazifikia kupitia Network Agent pekee, kwa handaki binafsi la WireGuard.",
+    "topology": {
+      "platform": "Infinity Billing",
+      "agent": "Network Agent",
+      "tunnel": "WireGuard",
+      "devices": "Ruta · RADIUS"
+    },
+    "devicesTitle": "Vifaa",
+    "viewAll": "Ona zote",
+    "emptyTitle": "Bado hakuna vifaa",
+    "emptyBody": "Ongeza ruta yako ya kwanza ya MikroTik au access point ili uanze kuuza huduma.",
+    "col": {
+      "device": "Kifaa",
+      "type": "Aina",
+      "site": "Eneo",
+      "status": "Hali",
+      "lastSeen": "Ilionekana mwisho"
+    },
+    "type": {
+      "router": "Ruta ya MikroTik",
+      "mikrotik": "AP ya MikroTik",
+      "tp_link_omada": "TP-Link Omada EAP",
+      "other": "Access point"
+    }
+  },
+  "addDevice": {
+    "title": "Ongeza Kifaa",
+    "description": "Chagua unachounganisha. Kila aina ya kifaa ina hatua zake za usanidi.",
+    "start": "Anza usanidi",
+    "details": "Angalia maelezo",
+    "badge": {
+      "available": "Inapatikana",
+      "comingSoon": "Inakuja hivi karibuni",
+      "setupRequired": "Usanidi Unahitajika"
+    },
+    "types": {
+      "mikrotik": {
+        "title": "Ruta ya MikroTik",
+        "body": "Hotspot, PPPoE na RADIUS kupitia handaki salama la WireGuard. Script ya usanidi inatengenezwa kwa ajili yako."
+      },
+      "accessPoint": {
+        "title": "Access Point",
+        "body": "Sajili access point na uiunganishe na eneo pamoja na ruta inayoihudumia."
+      },
+      "omada": {
+        "title": "TP-Link Omada EAP",
+        "body": "Usawazishaji wa kidhibiti kwa maeneo, EAP na wateja wa Omada. Hadi itakapokamilika, EAP zinaweza kurekodiwa kama orodha tu."
+      },
+      "nas": {
+        "title": "RADIUS / PPPoE NAS",
+        "body": "Ruta yako ya MikroTik ndiyo NAS. Wezesha RADIUS wakati wa kusanidi ruta, kisha ongeza wateja wa PPPoE."
+      }
+    },
+    "agentNote": "Network Agent bado haijaunganishwa. Unaweza kusajili kifaa sasa, lakini kitaonyesha Usanidi Unahitajika hadi Network Agent ikithibitishe."
+  },
+  "health": {
+    "title": "Afya ya Mtandao",
+    "description": "Ukaguzi salama wa mtandao wako. Nenosiri, siri za pamoja na funguo binafsi hazionyeshwi hapa kamwe.",
+    "checks": "Ukaguzi",
+    "check": {
+      "agent": "Network Agent",
+      "radius": "Uhasibu wa RADIUS",
+      "routers": "Ruta zilizo mtandaoni",
+      "provisioning": "Usanidi wa ruta"
+    },
+    "result": {
+      "ok": "Sawa",
+      "missing": "Usanidi Unahitajika",
+      "attention": "Inahitaji uangalizi",
+      "none": "Hakuna ruta"
+    },
+    "explain": {
+      "agentOk": "Network Agent imesanidiwa kwa jukwaa hili.",
+      "agentMissing": "Hakuna Network Agent iliyounganishwa, kwa hiyo upatikanaji wa ruta, hali ya WireGuard na kukata vipindi haviwezi kukaguliwa.",
+      "radiusOk": "Uhasibu wa RADIUS unaripoti vipindi.",
+      "radiusMissing": "Bado hakuna taarifa za uhasibu wa RADIUS, kwa hiyo vipindi vinavyoendelea na matumizi havipatikani.",
+      "routers": "Ruta {online} kati ya {total} zimeripotiwa mtandaoni.",
+      "provisioning": "Ruta {done} kati ya {total} zimekamilisha usanidi."
+    },
+    "perRouter": "Ukaguzi wa kila ruta",
+    "col": {
+      "router": "Ruta",
+      "status": "Hali",
+      "wireguard": "WireGuard",
+      "radius": "RADIUS",
+      "hotspot": "Hotspot",
+      "heartbeat": "Mapigo ya mwisho"
+    },
+    "emptyTitle": "Hakuna ruta za kukagua",
+    "emptyBody": "Ongeza ruta ili uone ukaguzi wa muunganisho, WireGuard na RADIUS hapa."
   }
 }
