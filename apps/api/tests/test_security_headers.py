@@ -82,12 +82,15 @@ def test_validation_error_422() -> None:
 
 def test_webhook_response_keeps_its_status_and_body() -> None:
     response = client.post(
-        "/api/v1/webhooks/gateways/snippe/no-such-reference",
+        "/api/v1/webhooks/payment-gateways/snippe/no-such-reference",
         content=b"{}",
         headers={"Content-Type": "application/json"},
     )
-    assert response.status_code < 500
-    assert response.json()  # the handler's own body, unchanged
+    # The webhook handler's own answer for an unknown integration (a 404 in
+    # its error envelope), not the router's "no such route".
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "not_found"
+    assert response.json()["error"]["message"] != "Not Found"
     assert_security_headers(response)
     assert "access-control-allow-origin" not in response.headers
 

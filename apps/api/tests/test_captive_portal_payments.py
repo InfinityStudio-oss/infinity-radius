@@ -628,3 +628,30 @@ def test_tenant_gateway_default_blocks_captive_payment_without_side_effects(
     assert response.json()["status"] == "unavailable", response.text
     assert transactions == (0,)
     assert consumed == (0,)
+
+
+def test_initiate_payment_refuses_a_free_package(gate_open: None) -> None:
+    """A zero-priced package can't be paid by mobile money: nothing is
+    created and no charge is sent to a provider."""
+    with SeededContext() as ctx:
+        tenant_id = ctx.new_tenant()
+        headers = auth_header(user_id=ctx.new_user(role_code="TENANT_ADMIN", tenant_id=tenant_id))
+        router_id = client.post(
+            "/api/v1/routers", headers=headers, json={"name": "Router"}
+        ).json()["data"]["id"]
+        package_id = client.post(
+            "/api/v1/packages",
+            headers=headers,
+            json={"name": "Free 15 min", "price_tzs": "0", "duration_minutes": 15},
+        ).json()["data"]["id"]
+        router_token = client.get(
+            f"/api/v1/routers/{router_id}/provisioning/public-token", headers=headers
+        ).json()["data"]["router_token"]
+        intent = _open_session(router_token)
+
+        response = client.post(
+            "/api/v1/public/captive-portal/payments/initiate",
+            json={"intent_token": intent, "package_id": package_id, "phone": "0755900019"},
+        )
+    assert response.status_code == 422
+    assert "can't be bought online" in response.json()["error"]["message"]
