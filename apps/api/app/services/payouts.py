@@ -69,6 +69,7 @@ from app.repositories.onboarding import TenantFeatureFlagsRepository, TenantVeri
 from app.repositories.tenancy import ProfileRepository, TenantRepository
 from app.schemas.finance import WithdrawalLookupPreviewResult
 from app.services.audit import write_audit_log
+from app.services.platform_sms import emit_withdrawal_transition
 from app.services.settlement_config import SettlementConfigService
 from app.services.two_factor import TwoFactorService
 from app.services.wallet import WalletService
@@ -300,6 +301,12 @@ class PayoutService:
             target_type="withdrawal",
             target_id=withdrawal.id,
             metadata=metadata or None,
+        )
+        # Platform SMS side-effect (admin alert / tenant notice), queued in
+        # this transaction and sent only after it commits. Never raises and
+        # never changes the withdrawal; see app/services/platform_sms.py.
+        await emit_withdrawal_transition(
+            self.db, withdrawal=withdrawal, from_status=from_status, to_status=to_status.value
         )
 
     async def _fail_withdrawal(

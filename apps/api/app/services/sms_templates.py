@@ -38,7 +38,7 @@ class SmsEvent:
     # manual: sent by staff from the SMS page
     # planned: template and preference exist; the automatic trigger does not yet
     trigger: str
-    recipient: str  # customer | tenant
+    recipient: str  # customer | tenant | platform_admin
     en: str
     sw: str
 
@@ -150,21 +150,26 @@ def default_template(event: str, language: str) -> str:
     return spec.sw if language == "sw" else spec.en
 
 
-def validate_template(event: str, body: str) -> str:
-    """Returns the cleaned template or raises TemplateError."""
-    if event not in EVENTS:
+def validate_template(
+    event: str, body: str, events: Mapping[str, SmsEvent] | None = None
+) -> str:
+    """Returns the cleaned template or raises TemplateError. `events` is
+    the registry the event belongs to (tenant EVENTS by default; the
+    platform's own registry lives in app/services/platform_sms_templates.py)."""
+    registry = EVENTS if events is None else events
+    if event not in registry:
         raise TemplateError("Unknown message type")
     cleaned = _CONTROL.sub("", body.replace("\r\n", "\n")).strip()
     if not cleaned:
         raise TemplateError("The message cannot be empty")
     if len(cleaned) > MAX_TEMPLATE_LENGTH:
         raise TemplateError(f"Templates must be {MAX_TEMPLATE_LENGTH} characters or fewer")
-    allowed = set(EVENTS[event].placeholders)
+    allowed = set(registry[event].placeholders)
     for name in _PLACEHOLDER.findall(cleaned):
         if name not in allowed:
             raise TemplateError(
                 f"{{{name}}} is not available here. Use: "
-                + ", ".join(f"{{{p}}}" for p in EVENTS[event].placeholders)
+                + ", ".join(f"{{{p}}}" for p in registry[event].placeholders)
             )
     # Any brace left over after removing valid placeholders is malformed
     # ("{amount", "{0}", "{amount.__class__}", "{{x}}").

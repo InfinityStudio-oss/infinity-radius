@@ -26,6 +26,7 @@ from app.schemas.onboarding import (
 )
 from app.schemas.tenancy import TenantRead
 from app.services.audit import write_audit_log
+from app.services.platform_sms import emit_tenant_approved
 
 # Financial access policy: business approval (tenant.status -> ACTIVE)
 # never implies live financial processing. collection_enabled/
@@ -71,6 +72,7 @@ class AdminTenantService:
     async def approve(self, *, tenant_id: uuid.UUID, actor_id: uuid.UUID) -> Tenant:
         tenant, verification, owner = await self._get_tenant_and_owner(tenant_id)
         now = datetime.now(UTC)
+        previous_status = verification.status
 
         tenant.status = TenantStatus.ACTIVE.value
         verification.status = TenantVerificationStatus.APPROVED.value
@@ -98,6 +100,12 @@ class AdminTenantService:
             action="TENANT_APPROVED",
             target_type="tenant",
             target_id=tenant_id,
+        )
+        # TENANT_APPROVED welcome SMS: only on the transition INTO approved
+        # (a retried approval of an approved tenant queues nothing), and
+        # deduplicated per tenant. Never raises.
+        await emit_tenant_approved(
+            self.db, tenant=tenant, owner=owner, previous_status=previous_status
         )
         await self.db.commit()
         await self.db.refresh(tenant)

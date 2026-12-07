@@ -38,6 +38,7 @@ from app.models.tenancy import Role as RoleModel
 from app.repositories.tenancy import ProfileRepository, TenantRepository
 from app.schemas.onboarding import OnboardingRegisterRequest
 from app.services.audit import write_audit_log
+from app.services.platform_sms import emit_tenant_signup_submitted
 from app.services.wallet import WalletService
 
 logger = structlog.get_logger("app.services.onboarding")
@@ -183,6 +184,7 @@ class OnboardingService:
         profile.last_name = payload.last_name
         profile.full_name = full_name
         profile.phone = owner_phone
+        profile.preferred_language = payload.language
         profile.status = "active"
 
         owner_role_id = await self.db.scalar(
@@ -227,6 +229,11 @@ class OnboardingService:
             target_type="profile",
             target_id=owner_id,
         )
+
+        # TENANT_SIGNUP_SUBMITTED: queued in this same transaction (so it
+        # exists exactly when the sign-up does), sent after commit. Never
+        # raises.
+        await emit_tenant_signup_submitted(self.db, tenant=tenant, owner=profile)
 
         return OnboardingResult(tenant_id=tenant.id, owner_id=owner_id)
 

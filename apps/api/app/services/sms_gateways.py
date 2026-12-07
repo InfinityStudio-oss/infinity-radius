@@ -18,7 +18,7 @@ import hmac
 import json
 import re
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Protocol
 from uuid import UUID, uuid4
 
 import structlog
@@ -639,8 +639,21 @@ def build_test_message(provider_name: str, language: str) -> str:
 _FINAL = {SmsStatus.DELIVERED.value, SmsStatus.FAILED.value, SmsStatus.REJECTED.value}
 
 
+class StatusTarget(Protocol):
+    """Anything with a delivery status: a tenant SmsMessage or a platform
+    notification (app/models/platform_sms.py)."""
+
+    status: str
+    provider_status: str | None
+    last_status_at: datetime | None
+    delivered_at: datetime | None
+
+
 def apply_status(
-    message: SmsMessage, status: SmsStatus, provider_status: str | None, at: datetime | None = None
+    message: StatusTarget,
+    status: SmsStatus,
+    provider_status: str | None,
+    at: datetime | None = None,
 ) -> None:
     if message.status in _FINAL and status.value not in _FINAL:
         return

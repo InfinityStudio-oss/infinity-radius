@@ -60,6 +60,7 @@
     "sms": "SMS",
     "pppoeUsers": "Watumiaji wa PPPoE",
     "smsProviders": "Watoa Huduma wa SMS",
+    "platformSms": "Tahadhari za SMS za Jukwaa",
     "networkOverview": "Muhtasari",
     "networkHealth": "Afya ya Mtandao"
   }

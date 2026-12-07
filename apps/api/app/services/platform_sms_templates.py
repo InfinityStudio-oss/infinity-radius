@@ -1,0 +1,127 @@
+"""The platform's own SMS events and their built-in EN/SW templates.
+
+Same rules as tenant templates (app/services/sms_templates.py, whose safe
+renderer and validator are reused): plain text with `{placeholder}` slots
+from a fixed per-event allow-list, no expressions, no format specs.
+
+What these messages never contain: passwords, login links or tokens,
+OTP codes, NIDA/TIN/licence numbers, payout destination numbers, provider
+credentials or raw provider errors. The admin alerts only point to the
+authenticated Platform Admin console — there is no "reply YES to approve"
+and no link that acts on anything.
+"""
+
+from app.services.sms_templates import SmsEvent
+
+TENANT_SIGNUP_ADMIN_ALERT = "tenant_signup_admin_alert"
+TENANT_APPROVED_WELCOME = "tenant_approved_welcome"
+WITHDRAWAL_APPROVAL_ADMIN_ALERT = "withdrawal_approval_admin_alert"
+WITHDRAWAL_APPROVED = "withdrawal_approved"
+WITHDRAWAL_COMPLETED = "withdrawal_completed"
+WITHDRAWAL_REJECTED = "withdrawal_rejected"
+WITHDRAWAL_FAILED = "withdrawal_failed"
+
+ADMIN = "platform_admin"
+TENANT = "tenant"
+
+PLATFORM_EVENTS: dict[str, SmsEvent] = {
+    e.code: e
+    for e in (
+        SmsEvent(
+            TENANT_SIGNUP_ADMIN_ALERT,
+            ("business_name", "contact_name"),
+            "automatic",
+            ADMIN,
+            "Infinity Billing: New client signup requires approval. "
+            "Business: {business_name}. Contact: {contact_name}. Review it in Platform Admin.",
+            "Infinity Billing: Usajili mpya wa mteja unasubiri kuidhinishwa. "
+            "Biashara: {business_name}. Mawasiliano: {contact_name}. Kagua kwenye Platform Admin.",
+        ),
+        SmsEvent(
+            WITHDRAWAL_APPROVAL_ADMIN_ALERT,
+            ("business_name", "amount", "reference"),
+            "automatic",
+            ADMIN,
+            "Infinity Billing: Withdrawal approval required. {business_name} requested "
+            "TZS {amount}. Ref: {reference}. Review in Platform Admin.",
+            "Infinity Billing: Utoaji wa fedha unasubiri idhini. {business_name} ameomba "
+            "TZS {amount}. Kumbukumbu: {reference}. Kagua kwenye Platform Admin.",
+        ),
+        SmsEvent(
+            TENANT_APPROVED_WELCOME,
+            ("name", "business_name", "login_url", "support_phone"),
+            "automatic",
+            TENANT,
+            "Welcome to Infinity Billing, {name}. Your account for {business_name} has been "
+            "approved. You can now sign in at {login_url}.",
+            "Karibu Infinity Billing, {name}. Akaunti ya {business_name} imeidhinishwa. "
+            "Sasa unaweza kuingia kupitia {login_url}.",
+        ),
+        SmsEvent(
+            # APPROVED means "approved, about to be submitted" — never "sent".
+            WITHDRAWAL_APPROVED,
+            ("name", "business_name", "amount", "reference"),
+            "automatic",
+            TENANT,
+            "Infinity Billing: Your withdrawal request of TZS {amount} has been approved "
+            "and is being processed. Ref: {reference}.",
+            "Infinity Billing: Ombi lako la kutoa TZS {amount} limeidhinishwa na linafanyiwa "
+            "kazi. Kumbukumbu: {reference}.",
+        ),
+        SmsEvent(
+            # Only on the provider-authoritative SUCCESS transition.
+            WITHDRAWAL_COMPLETED,
+            ("name", "business_name", "amount", "reference"),
+            "automatic",
+            TENANT,
+            "Infinity Billing: Your withdrawal of TZS {amount} has been completed "
+            "successfully. Ref: {reference}.",
+            "Infinity Billing: Utoaji wako wa TZS {amount} umekamilika kwa mafanikio. "
+            "Kumbukumbu: {reference}.",
+        ),
+        SmsEvent(
+            WITHDRAWAL_REJECTED,
+            ("name", "business_name", "amount", "reference"),
+            "automatic",
+            TENANT,
+            "Infinity Billing: Your withdrawal request of TZS {amount} was not approved. "
+            "Ref: {reference}. Please check your dashboard for details.",
+            "Infinity Billing: Ombi lako la kutoa TZS {amount} halijaidhinishwa. "
+            "Kumbukumbu: {reference}. Tafadhali angalia dashibodi kwa maelezo.",
+        ),
+        SmsEvent(
+            # Payout failure: safe wording only, never the provider's error.
+            WITHDRAWAL_FAILED,
+            ("name", "business_name", "amount", "reference"),
+            "automatic",
+            TENANT,
+            "Infinity Billing: Your withdrawal of TZS {amount} could not be completed. "
+            "Ref: {reference}. Please check your dashboard for details.",
+            "Infinity Billing: Utoaji wako wa TZS {amount} haukuweza kukamilika. "
+            "Kumbukumbu: {reference}. Tafadhali angalia dashibodi kwa maelezo.",
+        ),
+    )
+}
+
+ADMIN_EVENTS = tuple(c for c, e in PLATFORM_EVENTS.items() if e.recipient == ADMIN)
+TENANT_EVENTS = tuple(c for c, e in PLATFORM_EVENTS.items() if e.recipient == TENANT)
+
+
+# Platform defaults, used until a Super Admin changes them. Nothing at all
+# is sent while Platform SMS Alerts (the master switch) is off — the default.
+EVENT_DEFAULTS: dict[str, bool] = {code: True for code in PLATFORM_EVENTS}
+
+SAMPLE_VALUES = {
+    "name": "Asha",
+    "business_name": "Mwanga WiFi",
+    "contact_name": "Asha Mwanga",
+    "amount": "250,000",
+    "reference": "WD-1A2B3C4D",
+    "login_url": "www.infinitybilling.co.tz",
+    "support_phone": "+255 7** *** 101",
+}
+
+
+def platform_default_template(event: str, language: str) -> str:
+    spec = PLATFORM_EVENTS[event]
+    return spec.sw if language == "sw" else spec.en

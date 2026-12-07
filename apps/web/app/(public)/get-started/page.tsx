@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { apiMutate, ApiClientError } from "@/lib/api-client";
+import { LOCALE_COOKIE, resolveLocale } from "@/lib/preferences";
 
 const BUSINESS_TYPES = [
   "ISP",
@@ -109,6 +110,8 @@ export default function GetStartedPage() {
     try {
       await apiMutate("/api/v1/onboarding/register", {
         body: {
+          // The visitor's language, used for their SMS notifications.
+          language: signupLanguage(),
           first_name: form.firstName,
           last_name: form.lastName,
           work_email: form.workEmail,
@@ -325,4 +328,10 @@ export default function GetStartedPage() {
       </form>
     </div>
   );
+}
+
+function signupLanguage(): "en" | "sw" {
+  if (typeof document === "undefined") return "en";
+  const match = document.cookie.split("; ").find((part) => part.startsWith(`${LOCALE_COOKIE}=`));
+  return resolveLocale(match ? decodeURIComponent(match.slice(LOCALE_COOKIE.length + 1)) : null) === "sw" ? "sw" : "en";
 }

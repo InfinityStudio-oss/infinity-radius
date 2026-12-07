@@ -28,6 +28,7 @@ celery_app = Celery(
     include=[
         "app.tasks.reconciliation",
         "app.tasks.collections",
+        "app.tasks.platform_sms",
         # Registered but deliberately NOT in beat_schedule below: no
         # captive payment can reach a provider yet, so there is nothing
         # to retry. Registering it now means the recovery path exists
@@ -61,6 +62,12 @@ celery_app.conf.beat_schedule = {
     "reconcile-pending-collections": {
         "task": "infinity_radius.reconcile_pending_collections",
         "schedule": 180.0,
+    },
+    # Platform SMS notifications: due retries and lost hand-offs. One cheap
+    # query when there is nothing to do.
+    "sweep-platform-sms": {
+        "task": "infinity_radius.sweep_platform_sms",
+        "schedule": 60.0,
     },
 }
 

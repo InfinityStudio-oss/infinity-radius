@@ -317,5 +317,125 @@
       "failed": "Zilizoshindwa",
       "notSent": "Hazikutumwa"
     }
+  },
+  "platform": {
+    "title": "Tahadhari za SMS za Jukwaa",
+    "description": "Mtumaji wa SMS wa Infinity Billing: tahadhari kwa Wasimamizi wa Jukwaa na taarifa za akaunti na utoaji kwa wateja.",
+    "loadError": "Imeshindwa kupakia tahadhari za SMS za jukwaa",
+    "genericError": "Hitilafu imetokea. Tafadhali jaribu tena.",
+    "masterOn": "Tahadhari zimewashwa",
+    "masterOff": "Tahadhari zimezimwa",
+    "killSwitchOff": "SMS imezimwa kwenye mfumo huu (SMS_ENABLED). Hakuna kitakachotumwa hadi iwashwe.",
+    "tabs": {
+      "settings": "Mipangilio",
+      "templates": "Violezo",
+      "log": "Kumbukumbu za taarifa"
+    },
+    "indicators": {
+      "pendingClients": "Wateja wanaosubiri kuidhinishwa",
+      "pendingWithdrawals": "Utoaji unaosubiri idhini",
+      "smsFailures": "SMS zilizoshindwa (siku 7)"
+    },
+    "sender": {
+      "title": "Mtumaji wa jukwaa",
+      "body": "Akaunti ya SwalaSMS ambayo Infinity Billing hutumia kutuma. Taarifa za siri zimesimbwa na hazionyeshwi tena. Ufunguo au Sender ID mpya lazima ipite SMS ya majaribio kabla ya kutuma chochote.",
+      "status": {
+        "not_configured": "Haijasanidiwa",
+        "pending_test": "Inasubiri SMS ya majaribio",
+        "active": "Inatumika",
+        "failed": "Inahitaji uangalizi"
+      },
+      "lastError": "Hitilafu ya mwisho",
+      "provider": "Mtoa huduma",
+      "senderId": "Sender ID",
+      "senderIdHint": "Lazima iwe imeidhinishwa kwenye akaunti ya SwalaSMS.",
+      "environment": "Mazingira",
+      "live": "Halisi",
+      "test": "Majaribio (haitumi chochote)",
+      "apiKey": "Ufunguo wa API",
+      "webhookSecret": "Siri ya kusaini webhook",
+      "webhookHint": "Hiari: inawezesha ripoti za uwasilishaji zilizosainiwa.",
+      "webhookUrl": "URL ya webhook ya uwasilishaji",
+      "stored": "Imehifadhiwa: {hint}. Acha wazi kuibakiza.",
+      "save": "Hifadhi na thibitisha",
+      "saved": "Mtumaji amehifadhiwa na kuthibitishwa. Tuma SMS ya majaribio kumwezesha.",
+      "sendTest": "Nitumie SMS ya majaribio",
+      "testSent": "SMS ya majaribio imetumwa.",
+      "noStorage": "Hifadhi salama ya taarifa za siri haijasanidiwa kwenye mfumo huu."
+    },
+    "myPhone": {
+      "title": "Namba yangu ya tahadhari",
+      "current": "Namba yako ya tahadhari: {phone}",
+      "none": "Bado huna namba ya tahadhari.",
+      "label": "Namba ya simu",
+      "hint": "Namba ya Tanzania, mfano 0712 345 678. Ni wewe tu unayeweza kubadilisha namba yako.",
+      "save": "Hifadhi namba",
+      "saved": "Namba imehifadhiwa."
+    },
+    "master": {
+      "title": "Washa Tahadhari za SMS za Jukwaa",
+      "body": "Swichi kuu. Ikizimwa, hakuna SMS ya jukwaa inayopangwa wala kutumwa."
+    },
+    "language": "Lugha chaguo-msingi kwa tahadhari za Wasimamizi",
+    "languageHint": "Wateja hupokea SMS kwa lugha waliyojisajili nayo (Kiingereza ikiwa haijulikani).",
+    "adminEvents": "Matukio ya Wasimamizi wa Jukwaa",
+    "tenantEvents": "Matukio ya wateja",
+    "tenantEventsHint": "Hutumwa kwa namba ya mteja mwenyewe. Ni taarifa tu.",
+    "recipients": "Tuma kwa",
+    "noAdmins": "Hakuna Wasimamizi wa Jukwaa.",
+    "noPhone": "hakuna namba",
+    "safety": "Tahadhari hazina kamwe nenosiri, misimbo ya OTP, taarifa za KYC wala namba za malipo, na haziwezi kuidhinisha chochote: idhini hufanyika baada ya kuingia kwenye Platform Admin.",
+    "save": "Hifadhi mipangilio",
+    "saved": "Mipangilio imehifadhiwa.",
+    "events": {
+      "tenant_signup_admin_alert": "Usajili mpya wa mteja",
+      "withdrawal_approval_admin_alert": "Utoaji unahitaji idhini",
+      "tenant_approved_welcome": "Akaunti imeidhinishwa / karibu",
+      "withdrawal_approved": "Utoaji umeidhinishwa",
+      "withdrawal_completed": "Utoaji umekamilika",
+      "withdrawal_rejected": "Utoaji umekataliwa",
+      "withdrawal_failed": "Utoaji umeshindwa"
+    },
+    "status": {
+      "queued": "Kwenye foleni",
+      "sent": "Imetumwa",
+      "delivered": "Imefika",
+      "failed": "Imeshindwa",
+      "rejected": "Imekataliwa",
+      "unknown": "Haijulikani",
+      "not_sent": "Haijatumwa"
+    },
+    "templates": {
+      "intro": "Violezo vilivyojengwa ndani kwa Kiingereza na Kiswahili. Ni vishika-nafasi vilivyoorodheshwa tu vinavyoruhusiwa.",
+      "custom": "Maalum",
+      "placeholders": "Vishika-nafasi vinavyoruhusiwa",
+      "count": "Herufi {characters} · SMS {segments}",
+      "save": "Hifadhi",
+      "resetAction": "Rudisha chaguo-msingi",
+      "cancel": "Ghairi",
+      "edit": "Hariri",
+      "saved": "Kiolezo kimehifadhiwa.",
+      "reset": "Kiolezo kimerudishwa."
+    },
+    "log": {
+      "filter": "Hali",
+      "all": "Zote",
+      "emptyTitle": "Bado hakuna taarifa",
+      "emptyBody": "Taarifa za SMS za jukwaa zitaonekana hapa.",
+      "testMessage": "Ujumbe wa majaribio",
+      "retry": "Jaribu SMS tena",
+      "retryQueued": "Jaribio jipya limepangwa.",
+      "columns": {
+        "created": "Iliundwa",
+        "event": "Tukio",
+        "recipient": "Mpokeaji",
+        "linked": "Mteja / utoaji",
+        "sender": "Sender ID",
+        "status": "Hali",
+        "sent": "Ilitumwa",
+        "delivered": "Ilifika",
+        "reference": "Kumbukumbu"
+      }
+    }
   }
 }

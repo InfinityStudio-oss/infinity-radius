@@ -106,6 +106,8 @@ class Profile(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     first_name: Mapped[str | None] = mapped_column(Text, nullable=True)
     last_name: Mapped[str | None] = mapped_column(Text, nullable=True)
     phone: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # en | sw | NULL (unknown -> English). Set from the sign-up page's language.
+    preferred_language: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # active | invited | disabled
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default="invited")

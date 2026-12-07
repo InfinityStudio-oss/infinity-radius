@@ -317,5 +317,125 @@
       "failed": "Failed",
       "notSent": "Not sent"
     }
+  },
+  "platform": {
+    "title": "Platform SMS Alerts",
+    "description": "Infinity Billing's own SMS sender: alerts for Platform Admins and account and withdrawal notices for clients.",
+    "loadError": "Could not load platform SMS alerts",
+    "genericError": "Something went wrong. Please try again.",
+    "masterOn": "Alerts on",
+    "masterOff": "Alerts off",
+    "killSwitchOff": "SMS is switched off on this deployment (SMS_ENABLED). Nothing will be sent until it is turned on.",
+    "tabs": {
+      "settings": "Settings",
+      "templates": "Templates",
+      "log": "Notification log"
+    },
+    "indicators": {
+      "pendingClients": "Pending client approvals",
+      "pendingWithdrawals": "Pending withdrawal approvals",
+      "smsFailures": "SMS delivery failures (7 days)"
+    },
+    "sender": {
+      "title": "Platform sender",
+      "body": "The SwalaSMS account Infinity Billing sends from. Credentials are encrypted and never shown again. A changed key or sender ID must pass a test SMS before anything is sent.",
+      "status": {
+        "not_configured": "Not configured",
+        "pending_test": "Awaiting test SMS",
+        "active": "Active",
+        "failed": "Needs attention"
+      },
+      "lastError": "Last error",
+      "provider": "Provider",
+      "senderId": "Sender ID",
+      "senderIdHint": "Must be approved on the SwalaSMS account.",
+      "environment": "Environment",
+      "live": "Live",
+      "test": "Sandbox (sends nothing)",
+      "apiKey": "API key",
+      "webhookSecret": "Webhook signing secret",
+      "webhookHint": "Optional: enables signed delivery reports.",
+      "webhookUrl": "Delivery webhook URL",
+      "stored": "Stored: {hint}. Leave blank to keep it.",
+      "save": "Save and verify",
+      "saved": "Sender saved and verified. Send a test SMS to activate it.",
+      "sendTest": "Send test SMS to me",
+      "testSent": "Test SMS sent.",
+      "noStorage": "Secure credential storage is not configured on this deployment."
+    },
+    "myPhone": {
+      "title": "My alert number",
+      "current": "Your alert number: {phone}",
+      "none": "You have no alert number yet.",
+      "label": "Mobile number",
+      "hint": "Tanzanian number, e.g. 0712 345 678. Only you can change your own number.",
+      "save": "Save number",
+      "saved": "Number saved."
+    },
+    "master": {
+      "title": "Enable Platform SMS Alerts",
+      "body": "Master switch. When off, no platform SMS is queued or sent."
+    },
+    "language": "Default language for Platform Admin alerts",
+    "languageHint": "Clients receive SMS in the language they signed up in (English if unknown).",
+    "adminEvents": "Platform Admin events",
+    "tenantEvents": "Client events",
+    "tenantEventsHint": "Sent to the client's own verified number. Informational only.",
+    "recipients": "Send to",
+    "noAdmins": "No Platform Admins found.",
+    "noPhone": "no number",
+    "safety": "Alerts never contain passwords, OTP codes, KYC details or payout numbers, and cannot approve anything: approvals always happen after signing in to Platform Admin.",
+    "save": "Save settings",
+    "saved": "Settings saved.",
+    "events": {
+      "tenant_signup_admin_alert": "New tenant signup",
+      "withdrawal_approval_admin_alert": "Withdrawal approval required",
+      "tenant_approved_welcome": "Account approved / welcome",
+      "withdrawal_approved": "Withdrawal approved",
+      "withdrawal_completed": "Withdrawal completed",
+      "withdrawal_rejected": "Withdrawal rejected",
+      "withdrawal_failed": "Withdrawal failed"
+    },
+    "status": {
+      "queued": "Queued",
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "failed": "Failed",
+      "rejected": "Rejected",
+      "unknown": "Unknown",
+      "not_sent": "Not sent"
+    },
+    "templates": {
+      "intro": "Built-in English and Kiswahili templates. Only the listed placeholders are allowed.",
+      "custom": "Custom",
+      "placeholders": "Allowed placeholders",
+      "count": "{characters} characters · {segments} SMS",
+      "save": "Save",
+      "resetAction": "Reset to default",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "saved": "Template saved.",
+      "reset": "Template reset."
+    },
+    "log": {
+      "filter": "Status",
+      "all": "All",
+      "emptyTitle": "No notifications yet",
+      "emptyBody": "Platform SMS notifications will appear here.",
+      "testMessage": "Test message",
+      "retry": "Retry SMS",
+      "retryQueued": "Retry queued.",
+      "columns": {
+        "created": "Created",
+        "event": "Event",
+        "recipient": "Recipient",
+        "linked": "Tenant / withdrawal",
+        "sender": "Sender ID",
+        "status": "Status",
+        "sent": "Sent at",
+        "delivered": "Delivered at",
+        "reference": "Reference"
+      }
+    }
   }
 }

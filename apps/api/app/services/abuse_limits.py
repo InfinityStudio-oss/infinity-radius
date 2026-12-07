@@ -41,6 +41,10 @@ RESEND_PER_IP = Limit("resend:ip", 10, 3600)
 RESEND_PER_EMAIL = Limit("resend:email", 3, 3600)
 # SMS test sends cost the tenant real money.
 SMS_TEST_PER_TENANT = Limit("smstest:tenant", 10, 3600)
+# The platform's own SMS account: test sends and manual "Retry SMS" on a
+# failed notification, across all Super Admins.
+PLATFORM_SMS_TEST = Limit("smstest:platform", 10, 3600)
+PLATFORM_SMS_RESEND = Limit("smsresend:platform", 20, 3600)
 # Credential checks call the provider every time.
 GATEWAY_VERIFY_PER_GATEWAY = Limit("gwverify:gateway", 20, 3600)
 

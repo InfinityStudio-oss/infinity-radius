@@ -60,6 +60,7 @@
     "sms": "SMS",
     "pppoeUsers": "PPPoE Users",
     "smsProviders": "SMS Providers",
+    "platformSms": "Platform SMS Alerts",
     "networkOverview": "Overview",
     "networkHealth": "Network Health"
   }

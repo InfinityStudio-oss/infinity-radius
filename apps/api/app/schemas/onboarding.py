@@ -6,6 +6,7 @@ where.
 """
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
@@ -24,6 +25,8 @@ class OnboardingRegisterRequest(BaseModel):
     phone: str = Field(min_length=9, max_length=20)
     password: str = Field(min_length=_MIN_PASSWORD_LENGTH, max_length=128)
     confirm_password: str = Field(min_length=_MIN_PASSWORD_LENGTH, max_length=128)
+    # The sign-up page's language: used for this person's SMS notifications.
+    language: Literal["en", "sw"] | None = None
 
     # --- Business Details ---
     trading_name: str = Field(min_length=2, max_length=200)

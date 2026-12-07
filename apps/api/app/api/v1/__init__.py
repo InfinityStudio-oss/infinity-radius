@@ -15,6 +15,7 @@ from app.api.v1.dashboard import router as dashboard_router
 from app.api.v1.internal_collections import router as internal_collections_router
 from app.api.v1.internal_diagnostics import router as internal_diagnostics_router
 from app.api.v1.internal_disbursements import router as internal_disbursements_router
+from app.api.v1.internal_platform_sms import router as internal_platform_sms_router
 from app.api.v1.locations import router as locations_router
 from app.api.v1.onboarding import router as onboarding_router
 from app.api.v1.packages import router as packages_router
@@ -25,6 +26,8 @@ from app.api.v1.payment_gateways import router as payment_gateways_router
 from app.api.v1.payment_gateways import webhook_router as gateway_webhook_router
 from app.api.v1.payments import router as payments_router
 from app.api.v1.payouts import router as payouts_router
+from app.api.v1.platform_sms import router as platform_sms_router
+from app.api.v1.platform_sms import webhook_router as platform_sms_webhook_router
 from app.api.v1.pppoe import internal_router as pppoe_internal_router
 from app.api.v1.pppoe import router as pppoe_router
 from app.api.v1.public import router as public_router
@@ -76,6 +79,12 @@ api_router.include_router(sms_router, prefix="/sms", tags=["sms"])
 api_router.include_router(sms_webhook_router, prefix="/webhooks/sms", tags=["webhooks"])
 api_router.include_router(sms_admin_router, prefix="/super-admin/sms", tags=["super-admin"])
 api_router.include_router(
+    platform_sms_router, prefix="/super-admin/platform-sms", tags=["super-admin"]
+)
+api_router.include_router(
+    platform_sms_webhook_router, prefix="/webhooks/sms", tags=["webhooks"]
+)
+api_router.include_router(
     captive_studio_router, prefix="/captive-portal/studio", tags=["captive-portal-studio"]
 )
 api_router.include_router(audit_router, prefix="/audit", tags=["audit"])
@@ -110,6 +119,9 @@ api_router.include_router(
 )
 api_router.include_router(
     internal_collections_router, prefix="/internal", tags=["internal"]
+)
+api_router.include_router(
+    internal_platform_sms_router, prefix="/internal", tags=["internal"]
 )
 api_router.include_router(
     internal_diagnostics_router, prefix="/internal", tags=["internal"]

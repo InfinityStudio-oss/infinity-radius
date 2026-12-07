@@ -49,6 +49,7 @@ from app.models.onboarding import (
     TenantVerification,
 )
 from app.models.payment_gateways import TenantPaymentGateway, TenantPaymentPreference
+from app.models.platform_sms import PlatformSmsNotification, PlatformSmsSettings
 from app.models.tenancy import (
     Permission,
     Profile,
@@ -59,6 +60,8 @@ from app.models.tenancy import (
 )
 
 __all__ = [
+    "PlatformSmsNotification",
+    "PlatformSmsSettings",
     "AccessPoint",
     "CaptivePortalConfig",
     "CaptivePortalLogo",

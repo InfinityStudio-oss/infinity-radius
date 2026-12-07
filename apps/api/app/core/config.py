@@ -207,6 +207,17 @@ class Settings(BaseSettings):
     sms_default_sender_id: str | None = None
     # Per-tenant ceiling on SMS a tenant's staff may send manually per day.
     sms_manual_daily_limit: int = 200
+    # Platform SMS notifications (app/services/platform_sms.py), sent from
+    # Infinity Billing's OWN provider account. Safety ceilings on how many
+    # automatic notifications may be queued per rolling hour: beyond them a
+    # notification is recorded as not_sent (platform_rate_limited) instead
+    # of costing money. Sign-up alerts get their own, tighter ceiling: they
+    # are triggered by anonymous visitors.
+    platform_sms_hourly_limit: int = 120
+    platform_sms_signup_alerts_per_hour: int = 30
+    platform_sms_max_resends: int = 3
+    # Optional number shown by the {support_phone} placeholder.
+    platform_support_phone: str | None = None
 
     # --- Captive activation retry sweep (app/tasks/captive_activation.py)
     # Defaults OFF. Until a RADIUS provisioning transport is actually
