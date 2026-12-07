@@ -22,11 +22,20 @@ dependencies = [
   "redis>=5.2,<6.0",
   "httpx>=0.27,<1.0",
   "httpx2>=2.0,<3.0",
-  "pyjwt[crypto]>=2.10,<3.0",
+  # 2.15.0 fixes PYSEC-2026-4141 (PyJWKClient decodes before verifying) and
+  # PYSEC-2026-4183 — both on the Supabase JWT path in app/core/security.py.
+  "pyjwt[crypto]>=2.15.0,<3.0",
   "python-dotenv>=1.0,<2.0",
   "structlog>=24.4,<25.0",
   "email-validator>=2.2,<3.0",
   "resend>=2.0,<3.0",
+  # Security floors for transitive dependencies (pip-audit, 2026-12-06):
+  # certifi drops the compromised emSign ECC Root CA - G3 (PYSEC-2026-4320);
+  # urllib3 2.8 fixes decompression/proxy-TLS issues (PYSEC-2026-4175..4177);
+  # dnspython 2.9.2 fixes two parser DoS bugs (via email-validator).
+  "certifi>=2026.10.18",
+  "urllib3>=2.8.0,<3.0",
+  "dnspython>=2.9.2,<3.0",
 ]
 
 [project.optional-dependencies]

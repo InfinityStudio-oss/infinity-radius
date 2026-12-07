@@ -8,12 +8,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     && rm -rf /var/lib/apt/lists/*
 
-COPY pyproject.toml ./
+COPY pyproject.toml requirements.lock ./
 COPY app ./app
 COPY alembic.ini ./
 COPY alembic ./alembic
 
-RUN pip install --no-cache-dir -e .
+# requirements.lock pins every package to the versions the test suite ran
+# against, so a rebuild can't silently pull a new (untested) release.
+RUN pip install --no-cache-dir -c requirements.lock -e .
 
 # Railway injects $PORT at runtime; never hardcode a port here.
 EXPOSE 8000
