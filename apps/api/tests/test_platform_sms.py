@@ -1056,3 +1056,39 @@ def test_hand_off_happens_only_after_the_business_transaction_commits(
 
     assert seen == {"before_commit": 0, "after_commit": 1}
     assert harness.queued == []  # business rollback: nothing queued, nothing handed off
+
+
+def test_invited_super_admins_are_eligible_but_disabled_ones_are_not(harness: Harness) -> None:
+    """Super Admins created by scripts.assign_super_admin keep profile status
+    "invited"; they must still be listed (and able to send themselves a test
+    SMS). A disabled profile is never a recipient."""
+    with SeededContext() as ctx:
+        invited = ctx.new_user(role_code="SUPER_ADMIN", tenant_id=None)
+        disabled = ctx.new_user(role_code="SUPER_ADMIN", tenant_id=None)
+        client.put(
+            f"{BASE}/me/phone", headers=auth_header(user_id=invited), json={"phone": ADMIN_PHONE}
+        )
+        client.put(
+            f"{BASE}/me/phone", headers=auth_header(user_id=disabled), json={"phone": ADMIN_PHONE_2}
+        )
+        with harness.conn.cursor() as cur:
+            cur.execute("UPDATE public.profiles SET status = 'invited' WHERE id = %s", (invited,))
+            cur.execute("UPDATE public.profiles SET status = 'disabled' WHERE id = %s", (disabled,))
+        overview = client.get(BASE, headers=auth_header(user_id=invited)).json()["data"]
+        ids = {a["profile_id"] for a in overview["admins"]}
+        me = next((a for a in overview["admins"] if a["is_me"]), None)
+        saved = client.put(
+            f"{BASE}/settings",
+            headers=auth_header(user_id=invited),
+            json={"enabled": True, "recipients": {"tenant_signup_admin_alert": [str(invited)]}},
+        )
+        refused = client.put(
+            f"{BASE}/settings",
+            headers=auth_header(user_id=invited),
+            json={"enabled": True, "recipients": {"tenant_signup_admin_alert": [str(disabled)]}},
+        )
+
+    assert str(invited) in ids and str(disabled) not in ids
+    assert me is not None and me["has_valid_phone"] is True
+    assert saved.status_code == 200
+    assert refused.status_code == 422

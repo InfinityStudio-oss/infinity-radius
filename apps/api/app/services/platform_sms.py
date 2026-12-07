@@ -211,7 +211,10 @@ class PlatformSmsService:
                 select(Profile)
                 .join(ProfileRole, ProfileRole.profile_id == Profile.id)
                 .join(RoleModel, RoleModel.id == ProfileRole.role_id)
-                .where(RoleModel.code == Role.SUPER_ADMIN.value, Profile.status == "active")
+                # Only a disabled profile is excluded: Super Admins created by
+                # scripts.assign_super_admin keep status "invited" for life,
+                # and authentication does not use this field either.
+                .where(RoleModel.code == Role.SUPER_ADMIN.value, Profile.status != "disabled")
                 .order_by(Profile.created_at.asc())
             )
         ).scalars()
@@ -225,9 +228,11 @@ class PlatformSmsService:
             await self.db.execute(
                 select(ProfileRole.profile_id)
                 .join(RoleModel, RoleModel.id == ProfileRole.role_id)
+                .join(Profile, Profile.id == ProfileRole.profile_id)
                 .where(
                     ProfileRole.profile_id == profile_id,
                     RoleModel.code == Role.SUPER_ADMIN.value,
+                    Profile.status != "disabled",
                 )
                 .limit(1)
             )
