@@ -139,6 +139,11 @@ class TransactionType(StrEnum):
 
     COLLECTION = "COLLECTION"  # Selcom Mobile Checkout — app/services/collections.py
     CAPTIVE_PORTAL = "CAPTIVE_PORTAL"  # app/services/captive_portal.py
+    # A business paying Infinity Billing for the software itself
+    # (app/services/platform_subscriptions.py). NEVER tenant revenue: hidden
+    # from every tenant-facing query by app/db/platform_billing_scope.py,
+    # never credited to a wallet.
+    PLATFORM_SUBSCRIPTION = "PLATFORM_SUBSCRIPTION"
 
 
 class PaymentProvider(StrEnum):

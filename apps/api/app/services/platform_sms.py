@@ -62,6 +62,7 @@ from app.services.platform_sms_templates import (
     EVENT_DEFAULTS,
     PLATFORM_EVENTS,
     SAMPLE_VALUES,
+    SUBSCRIPTION_TRIAL_STARTED,
     TENANT,
     TENANT_APPROVED_WELCOME,
     TENANT_SIGNUP_ADMIN_ALERT,
@@ -148,7 +149,10 @@ enqueue = _celery_enqueue
 
 
 def _remember(db: AsyncSession, notification_id: UUID) -> None:
-    db.sync_session.info.setdefault(_PENDING_KEY, set()).add(notification_id)
+    # An insertion-ordered set (dict keys): SMS queued in one transaction are
+    # handed off in the order they were written, so an "approved" notice is
+    # never dispatched after the "could not be completed" that followed it.
+    db.sync_session.info.setdefault(_PENDING_KEY, {})[notification_id] = None
 
 
 @sa_event.listens_for(Session, "after_commit")
@@ -1087,35 +1091,89 @@ async def emit_tenant_signup_submitted(db: AsyncSession, *, tenant: Tenant, owne
 
 
 async def emit_tenant_approved(
-    db: AsyncSession, *, tenant: Tenant, owner: Profile | None, previous_status: str
+    db: AsyncSession,
+    *,
+    tenant: Tenant,
+    owner: Profile | None,
+    previous_status: str,
+    trial_end: str | None = None,
 ) -> None:
     """TENANT_APPROVED: fires only on the transition INTO approved, never
-    because a tenant already is approved (an approval retry is a no-op)."""
+    because a tenant already is approved (an approval retry is a no-op).
+    When the approval started a free trial (`trial_end` is its local end
+    date), the trial welcome replaces the plain welcome: one SMS, not two."""
     from app.core.enums import TenantVerificationStatus
 
     if previous_status == TenantVerificationStatus.APPROVED.value or owner is None:
         return
+    event = SUBSCRIPTION_TRIAL_STARTED if trial_end else TENANT_APPROVED_WELCOME
 
     async def work() -> None:
-        row = await _active_settings(db, TENANT_APPROVED_WELCOME)
+        row = await _active_settings(db, event)
         if row is None or owner.tenant_id != tenant.id:
             return
+        values = {
+            "name": owner.first_name or owner.full_name or "",
+            "business_name": tenant.name,
+            "login_url": _login_host(),
+            "support_phone": get_settings().platform_support_phone or "",
+        }
+        if trial_end:
+            values["trial_end"] = trial_end
         await PlatformSmsService(db).queue(
-            event=TENANT_APPROVED_WELCOME,
+            event=event,
             dedupe_base=f"tenant_approved:{tenant.id}",
             recipients=[Recipient(owner.id, _lang(owner.preferred_language))],
             tenant_id=tenant.id,
             subject_type="tenant",
             subject_id=tenant.id,
-            values={
-                "name": owner.first_name or owner.full_name or "",
-                "business_name": tenant.name,
-                "login_url": _login_host(),
-                "support_phone": get_settings().platform_support_phone or "",
-            },
+            values=values,
         )
 
-    await _guarded(db, TENANT_APPROVED_WELCOME, work)
+    await _guarded(db, event, work)
+
+
+async def emit_tenant_notice(
+    db: AsyncSession,
+    *,
+    event: str,
+    tenant: Tenant,
+    recipient: Profile | None,
+    dedupe_base: str,
+    subject_type: str,
+    subject_id: UUID,
+    values: dict[str, str],
+) -> bool:
+    """A tenant-audience platform SMS (subscription reminders, payment
+    received). Same guarantees as the other emitters: a no-op unless platform
+    SMS and this event are on, deduplicated by `dedupe_base`, and it never
+    raises. Returns True when a notification was queued."""
+    queued = False
+    if recipient is None or recipient.tenant_id != tenant.id:
+        return False
+
+    async def work() -> None:
+        nonlocal queued
+        row = await _active_settings(db, event)
+        if row is None:
+            return
+        created = await PlatformSmsService(db).queue(
+            event=event,
+            dedupe_base=dedupe_base,
+            recipients=[Recipient(recipient.id, _lang(recipient.preferred_language))],
+            tenant_id=tenant.id,
+            subject_type=subject_type,
+            subject_id=subject_id,
+            values={
+                "name": recipient.first_name or recipient.full_name or "",
+                "business_name": tenant.name,
+                **values,
+            },
+        )
+        queued = bool(created)
+
+    await _guarded(db, event, work)
+    return queued
 
 
 # withdrawal to_status -> (event, audience)
@@ -1181,6 +1239,7 @@ __all__ = [
     "TENANT",
     "PlatformSmsService",
     "emit_tenant_approved",
+    "emit_tenant_notice",
     "emit_tenant_signup_submitted",
     "emit_withdrawal_transition",
     "mask_admin_phone",

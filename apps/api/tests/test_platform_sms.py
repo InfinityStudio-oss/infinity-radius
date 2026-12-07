@@ -434,6 +434,36 @@ def test_approval_sends_one_welcome_sms_in_the_owners_language_and_retry_does_no
     assert "http" not in body  # no magic link
 
 
+def test_approval_with_billing_on_sends_the_trial_welcome_instead_of_the_plain_one(
+    harness: Harness, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("PLATFORM_SUBSCRIPTIONS_ENABLED", "true")
+    get_settings.cache_clear()
+    with SeededContext() as ctx:
+        admin_id = _configure(ctx, harness)
+        tenant_id = ctx.new_tenant(name="Trial Net", status="PENDING_VERIFICATION")
+        ctx.new_tenant_verification(tenant_id=tenant_id)
+        owner_id = ctx.new_user(role_code="TENANT_OWNER", tenant_id=tenant_id)
+        with harness.conn.cursor() as cur:
+            cur.execute(
+                "UPDATE public.profiles SET phone = '255754000305', preferred_language = 'sw' "
+                "WHERE id = %s",
+                (owner_id,),
+            )
+        headers = auth_header(user_id=admin_id)
+        client.post(f"/api/v1/admin/tenants/{tenant_id}/approve", headers=headers)
+        client.post(f"/api/v1/admin/tenants/{tenant_id}/approve", headers=headers)
+        assert harness.rows(event="tenant_approved_welcome") == []
+        assert len(harness.rows(event="subscription_trial_started")) == 1
+        harness.deliver_all()
+    sends = harness.swala.sends()
+    assert len(sends) == 1
+    body = sends[0]["body"]
+    assert body.startswith("Karibu Infinity Billing. Jaribio lako la bure la siku 7 limeanza")
+    assert "{trial_end}" not in body and "tarehe " in body
+    assert "password" not in body.lower() and "nenosiri" not in body.lower()
+
+
 def test_welcome_language_falls_back_to_english(harness: Harness) -> None:
     with SeededContext() as ctx:
         admin_id = _configure(ctx, harness)

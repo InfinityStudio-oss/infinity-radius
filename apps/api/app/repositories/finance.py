@@ -5,6 +5,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 
 from app.core.pagination import ListParams
+from app.db.platform_billing_scope import with_platform_billing
 from app.models.finance import (
     LedgerEntry,
     PaymentWebhook,
@@ -38,7 +39,7 @@ class TransactionRepository(BaseRepository[Transaction]):
         time (see app.services.selcom_payment_provider), before we know
         which tenant it belongs to from the request alone — the same
         principle as resolving a router/transaction token."""
-        stmt = select(Transaction).where(Transaction.reference == reference)
+        stmt = with_platform_billing(select(Transaction).where(Transaction.reference == reference))
         result = await self.db.execute(stmt)
         return result.scalar_one_or_none()
 
@@ -47,8 +48,21 @@ class TransactionRepository(BaseRepository[Transaction]):
         app.services.collections for why finalization (webhook,
         reconciliation, internal HMAC endpoint) always goes through this,
         never the unlocked lookup above."""
-        stmt = select(Transaction).where(Transaction.reference == reference).with_for_update()
+        stmt = with_platform_billing(
+            select(Transaction).where(Transaction.reference == reference).with_for_update()
+        )
         result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def get_any_by_id(self, *, id: UUID, for_update: bool = False) -> Transaction | None:
+        """Platform-wide lookup that also sees PLATFORM_SUBSCRIPTION rows
+        (see app/db/platform_billing_scope.py). Only for provider-side
+        processing (reconciliation), never for anything a tenant or a public
+        endpoint reads."""
+        stmt = select(Transaction).where(Transaction.id == id)
+        if for_update:
+            stmt = stmt.with_for_update()
+        result = await self.db.execute(with_platform_billing(stmt))
         return result.scalar_one_or_none()
 
     async def list_by_statuses(self, *, statuses: list[str]) -> list[Transaction]:
@@ -74,9 +88,11 @@ class TransactionRepository(BaseRepository[Transaction]):
         excluded rather than assumed — see the c4f81b2e9a37 migration and
         SelcomPaymentProvider.list_reconcilable.
         """
-        stmt = select(Transaction).where(
-            Transaction.payment_provider == payment_provider,
-            Transaction.status.in_(statuses),
+        stmt = with_platform_billing(
+            select(Transaction).where(
+                Transaction.payment_provider == payment_provider,
+                Transaction.status.in_(statuses),
+            )
         )
         result = await self.db.execute(stmt)
         return list(result.scalars().all())
@@ -114,9 +130,7 @@ class TransactionRepository(BaseRepository[Transaction]):
         result = await self.db.execute(stmt)
         return result.scalars().first()
 
-    async def count_by_status(
-        self, *, tenant_id: UUID, transaction_type: str
-    ) -> dict[str, int]:
+    async def count_by_status(self, *, tenant_id: UUID, transaction_type: str) -> dict[str, int]:
         """Exact per-status counts for ONE tenant and ONE payment family —
         the dashboard's summary cards need totals across the whole history,
         which a paginated list response cannot give without the client
@@ -223,9 +237,7 @@ class WithdrawalRepository(BaseRepository[Withdrawal]):
     # DRAFT — it's holding a live reservation right now) counts.
     _DAILY_LIMIT_EXCLUDED_STATUSES = ("CANCELLED", "REJECTED", "FAILED")
 
-    async def daily_totals(
-        self, *, tenant_id: UUID, since: datetime
-    ) -> tuple[Decimal, int]:
+    async def daily_totals(self, *, tenant_id: UUID, since: datetime) -> tuple[Decimal, int]:
         """(sum_amount, count) of this tenant's withdrawals requested at
         or after `since` (a UTC day boundary — see
         app/services/payouts.py._enforce_withdrawal_limits) that count

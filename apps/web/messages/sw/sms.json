@@ -394,7 +394,11 @@
       "withdrawal_approved": "Utoaji umeidhinishwa",
       "withdrawal_completed": "Utoaji umekamilika",
       "withdrawal_rejected": "Utoaji umekataliwa",
-      "withdrawal_failed": "Utoaji umeshindwa"
+      "withdrawal_failed": "Utoaji umeshindwa",
+      "subscription_trial_started": "Jaribio la bure limeanza / karibu",
+      "subscription_trial_reminder": "Jaribio la bure linaisha",
+      "subscription_payment_received": "Malipo ya usajili yamepokelewa",
+      "subscription_expiry_reminder": "Usajili unakaribia kuisha"
     },
     "status": {
       "queued": "Kwenye foleni",

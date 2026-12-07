@@ -1,0 +1,165 @@
+{
+  "title": "Usajili",
+  "description": "Usajili wako wa jukwaa la Infinity Billing: hali, vifurushi vya usajili na malipo.",
+  "loadError": "Imeshindikana kupakia usajili wako",
+  "suspendedNote": "Akaunti hii imesimamishwa na Infinity Billing. Malipo hayaondoi usimamishaji. Tafadhali wasiliana na huduma kwa wateja.",
+  "notYetAvailable": "Malipo ya usajili bado hayajaanza kwa akaunti yako. Unaweza kuendelea kutumia Infinity Billing kama kawaida.",
+  "choosePlan": "Chagua usajili",
+  "availablePlans": "Mipango",
+  "paymentsUnavailable": "Malipo kwa simu hayapatikani kwa muda.",
+  "paywallFooter": "Unahitaji msaada?",
+  "contactSupport": "Wasiliana na huduma kwa wateja",
+  "close": "Funga",
+  "signOut": "Toka",
+  "currentStatus": "Hali ya sasa",
+  "currentPlan": "Mpango wa sasa",
+  "freeTrial": "Jaribio la Bure",
+  "trialEnds": "Jaribio linaisha",
+  "subscriptionEnds": "Usajili unaisha",
+  "nextRenewal": "Kulipia upya / kuisha",
+  "daysRemaining": "{count, plural, =0 {Linaisha leo} one {Imebaki siku #} other {Zimebaki siku #}}",
+  "legacyNote": "Biashara yako ina ruhusa kamili. Utajulishwa mapema kabla malipo ya usajili hayajaanza kwako.",
+  "bestValue": "Thamani Bora",
+  "perMonth": "≈ TZS {amount} / mwezi",
+  "save": "Okoa TZS {amount}",
+  "flexible": "Rahisi",
+  "renew": "Lipia Usajili Upya",
+  "choose": "Chagua",
+  "duration": "{count, plural, one {Mwezi #} other {Miezi #}}",
+  "status": {
+    "TRIAL": "Jaribio la Bure",
+    "TRIAL_EXPIRED": "Jaribio Limeisha",
+    "PAYMENT_PENDING": "Malipo Yanasubiri",
+    "ACTIVE": "Usajili Unatumika",
+    "EXPIRING": "Unakaribia Kuisha",
+    "EXPIRED": "Usajili Umeisha",
+    "SUSPENDED": "Imesimamishwa",
+    "LEGACY": "Ruhusa Kamili",
+    "NONE": "Haujaanza"
+  },
+  "paywall": {
+    "trialTitle": "Jaribio lako la bure limeisha",
+    "expiredTitle": "Usajili wako umeisha",
+    "suspendedTitle": "Akaunti yako imesimamishwa",
+    "pendingTitle": "Malipo yanasubiri",
+    "body": "Chagua usajili ili kuendelea kutumia Infinity Billing.",
+    "dataSafe": "Wateja, vifurushi, ruta na malipo yako viko salama. Hakuna kilichofutwa."
+  },
+  "checkout": {
+    "title": "Thibitisha malipo",
+    "subscription": "Usajili",
+    "amount": "Kiasi",
+    "phone": "Namba ya pesa kwa simu",
+    "phoneHint": "M-Pesa, Mixx by Yas, Airtel Money au HaloPesa. Mfano: 0712 345 678",
+    "confirmPhone": "Ombi la malipo litatumwa kwa {phone}",
+    "pay": "Lipa TZS {amount}",
+    "error": "Imeshindikana kuanzisha malipo. Tafadhali jaribu tena."
+  },
+  "waiting": {
+    "title": "Malipo Yanasubiri",
+    "sent": "Ombi la malipo limetumwa",
+    "approve": "Angalia simu yako na uidhinishe malipo.",
+    "slow": "Bado tunasubiri uthibitisho. Kama umeidhinisha malipo, tutawasha usajili wako mara tu yatakapothibitishwa.",
+    "checkNow": "Angalia tena"
+  },
+  "result": {
+    "success": {
+      "title": "Malipo Yamefanikiwa",
+      "body": "Usajili wako wa Infinity Billing unatumika hadi {date}."
+    },
+    "failed": {
+      "title": "Malipo Yameshindikana",
+      "body": "Malipo hayakufanikiwa. Hujakatwa pesa kwa jaribio hili."
+    },
+    "cancelled": {
+      "title": "Malipo yameghairiwa",
+      "body": "Ombi la malipo limeghairiwa kwenye simu yako."
+    },
+    "review": {
+      "title": "Uthibitisho wa malipo unaendelea",
+      "body": "Tunathibitisha malipo haya na mtoa huduma. Usajili wako utawashwa wenyewe mara yatakapothibitishwa."
+    },
+    "pending": {
+      "title": "Malipo Yanasubiri",
+      "body": "Tunasubiri malipo yaidhinishwe."
+    },
+    "continue": "Endelea kwenye Dashibodi",
+    "tryAgain": "Jaribu tena"
+  },
+  "history": {
+    "title": "Historia ya Malipo",
+    "empty": "Bado hakuna malipo ya usajili.",
+    "date": "Tarehe",
+    "plan": "Mpango",
+    "period": "Kipindi",
+    "amount": "Kiasi",
+    "status": "Hali",
+    "reference": "Kumbukumbu ya Mtoa Huduma",
+    "until": "Usajili Hadi"
+  },
+  "paymentState": {
+    "pending": "Inasubiri",
+    "success": "Imelipwa",
+    "failed": "Imeshindikana",
+    "cancelled": "Imeghairiwa",
+    "review": "Inakaguliwa"
+  },
+  "banner": {
+    "freeTrial": "Jaribio la Bure",
+    "trial": "{count, plural, =0 {Jaribio lako la bure linaisha leo ({date}).} one {Imebaki siku #. Jaribio lako la bure linaisha tarehe {date}.} other {Zimebaki siku #. Jaribio lako la bure linaisha tarehe {date}.}}",
+    "expiring": "Usajili wako wa Infinity Billing unaisha tarehe {date}.",
+    "cta": "Chagua Usajili"
+  },
+  "admin": {
+    "title": "Mipango na Usajili wa Wateja",
+    "description": "Usajili wa jukwaa la Infinity Billing: majaribio, mipango ya kulipia na mapato ya usajili.",
+    "loadError": "Imeshindikana kupakia usajili wa jukwaa",
+    "enforcementOn": "Udhibiti wa usajili UMEWASHWA: wateja ambao jaribio au usajili wao umeisha wamezuiliwa.",
+    "enforcementOff": "{count, plural, =0 {Udhibiti wa usajili UMEZIMWA. Hakuna mteja aliyezuiliwa.} other {Udhibiti wa usajili UMEZIMWA, isipokuwa kwa wateja # wa majaribio.}}",
+    "kpi": {
+      "revenueToday": "Mapato ya usajili leo",
+      "revenueMonth": "Mwezi huu",
+      "activePaid": "Wateja wanaolipia",
+      "trial": "Wateja wa majaribio",
+      "expired": "Wateja walioisha muda",
+      "renewals": "Waliolipia upya mwezi huu",
+      "exempt": "Ruhusa kamili (wa zamani)",
+      "suspended": "Waliosimamishwa"
+    },
+    "tenantsTitle": "Wateja",
+    "search": "Tafuta biashara",
+    "filter": "Chuja kwa hali",
+    "all": "Hali zote",
+    "col": {
+      "tenant": "Mteja",
+      "status": "Hali",
+      "trialEnd": "Mwisho wa Jaribio",
+      "plan": "Mpango wa Sasa",
+      "subscriptionEnd": "Mwisho wa Usajili",
+      "lastPayment": "Malipo ya Mwisho",
+      "amount": "Kiasi",
+      "actions": "Vitendo"
+    },
+    "extend": "Ongeza muda",
+    "startTrial": "Anzisha jaribio",
+    "extendTitle": "Ongeza muda wa usajili",
+    "extendBody": "Inaongeza siku kwenye jaribio au kipindi cha kulipia cha {name}. Inahifadhiwa kwenye kumbukumbu za ukaguzi.",
+    "startTrialTitle": "Anzisha jaribio la bure",
+    "startTrialBody": "Inamhamisha {name} kutoka ruhusa kamili kwenda malipo ya jukwaa kwa jaribio jipya la bure la siku 7. Inahifadhiwa kwenye kumbukumbu za ukaguzi.",
+    "days": "Siku",
+    "reason": "Sababu",
+    "reasonHint": "Inahitajika. Angalau herufi 5.",
+    "extended": "Muda wa {name} umeongezwa.",
+    "trialStarted": "Jaribio la bure limeanzishwa kwa {name}.",
+    "actionFailed": "Mabadiliko hayakuweza kuhifadhiwa.",
+    "close": "Funga",
+    "plansTitle": "Mipango",
+    "plansNote": "Bei ziko kwa TZS. Akiba inakokotolewa kutoka bei ya mwezi 1; kubadilisha bei hakuathiri malipo yanayoendelea.",
+    "enabled": "Inapatikana",
+    "price": "Bei (TZS)",
+    "promotion": "Lebo",
+    "order": "Mpangilio",
+    "savePlan": "Hifadhi",
+    "planSaved": "{plan} imehifadhiwa."
+  }
+}

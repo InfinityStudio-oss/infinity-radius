@@ -50,6 +50,12 @@ from app.models.onboarding import (
 )
 from app.models.payment_gateways import TenantPaymentGateway, TenantPaymentPreference
 from app.models.platform_sms import PlatformSmsNotification, PlatformSmsSettings
+from app.models.platform_subscription import (
+    PlatformSubscription,
+    PlatformSubscriptionNotice,
+    PlatformSubscriptionPayment,
+    PlatformSubscriptionPlan,
+)
 from app.models.tenancy import (
     Permission,
     Profile,
@@ -62,6 +68,10 @@ from app.models.tenancy import (
 __all__ = [
     "PlatformSmsNotification",
     "PlatformSmsSettings",
+    "PlatformSubscription",
+    "PlatformSubscriptionNotice",
+    "PlatformSubscriptionPayment",
+    "PlatformSubscriptionPlan",
     "AccessPoint",
     "CaptivePortalConfig",
     "CaptivePortalLogo",
@@ -106,3 +116,7 @@ __all__ = [
     "Withdrawal",
     "WithdrawalDestination",
 ]
+
+# Registers the global filter that hides platform subscription payments
+# from tenant-facing Transaction queries. Imported last: it needs Transaction.
+import app.db.platform_billing_scope  # noqa: E402, F401

@@ -1,13 +1,5 @@
-import { getTranslations } from "next-intl/server";
-import { ModuleUnavailable } from "@/components/shell/module-unavailable";
+import { PlatformSubscriptionsAdmin } from "@/components/subscription/platform-subscriptions-admin";
 
-export default async function Page() {
-  const t = await getTranslations("admin");
-  return (
-    <ModuleUnavailable
-      title={t("modules.tenantPlans.title")}
-      description={t("modules.tenantPlans.description")}
-      reason={t("unavailable.tenantPlans")}
-    />
-  );
+export default function Page() {
+  return <PlatformSubscriptionsAdmin />;
 }

@@ -394,7 +394,11 @@
       "withdrawal_approved": "Withdrawal approved",
       "withdrawal_completed": "Withdrawal completed",
       "withdrawal_rejected": "Withdrawal rejected",
-      "withdrawal_failed": "Withdrawal failed"
+      "withdrawal_failed": "Withdrawal failed",
+      "subscription_trial_started": "Free trial started / welcome",
+      "subscription_trial_reminder": "Free trial ending",
+      "subscription_payment_received": "Subscription payment received",
+      "subscription_expiry_reminder": "Subscription expiring"
     },
     "status": {
       "queued": "Queued",

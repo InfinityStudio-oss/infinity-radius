@@ -1,0 +1,165 @@
+{
+  "title": "Subscription",
+  "description": "Your Infinity Billing platform subscription: status, plans and payments.",
+  "loadError": "Could not load your subscription",
+  "suspendedNote": "This account is suspended by Infinity Billing. A payment does not lift a suspension. Please contact support.",
+  "notYetAvailable": "Subscription billing is not active for your account yet. You can keep using Infinity Billing as usual.",
+  "choosePlan": "Choose a subscription",
+  "availablePlans": "Plans",
+  "paymentsUnavailable": "Mobile money payments are temporarily unavailable.",
+  "paywallFooter": "Need help?",
+  "contactSupport": "Contact support",
+  "close": "Close",
+  "signOut": "Sign out",
+  "currentStatus": "Current status",
+  "currentPlan": "Current plan",
+  "freeTrial": "Free Trial",
+  "trialEnds": "Trial ends",
+  "subscriptionEnds": "Subscription ends",
+  "nextRenewal": "Next renewal / expiry",
+  "daysRemaining": "{count, plural, =0 {Ends today} one {# day remaining} other {# days remaining}}",
+  "legacyNote": "Your business has full access. You will be told well in advance before subscription billing applies to it.",
+  "bestValue": "Best Value",
+  "perMonth": "≈ TZS {amount} / month",
+  "save": "Save TZS {amount}",
+  "flexible": "Flexible",
+  "renew": "Renew Subscription",
+  "choose": "Choose",
+  "duration": "{count, plural, one {# Month} other {# Months}}",
+  "status": {
+    "TRIAL": "Free Trial",
+    "TRIAL_EXPIRED": "Trial Expired",
+    "PAYMENT_PENDING": "Payment Pending",
+    "ACTIVE": "Subscription Active",
+    "EXPIRING": "Expiring Soon",
+    "EXPIRED": "Subscription Expired",
+    "SUSPENDED": "Suspended",
+    "LEGACY": "Full Access",
+    "NONE": "Not started"
+  },
+  "paywall": {
+    "trialTitle": "Your free trial has ended",
+    "expiredTitle": "Your subscription has expired",
+    "suspendedTitle": "Your account is suspended",
+    "pendingTitle": "Payment pending",
+    "body": "Choose a subscription to continue using Infinity Billing.",
+    "dataSafe": "Your customers, packages, routers and payments are safe. Nothing has been deleted."
+  },
+  "checkout": {
+    "title": "Confirm payment",
+    "subscription": "Subscription",
+    "amount": "Amount",
+    "phone": "Mobile money number",
+    "phoneHint": "M-Pesa, Mixx by Yas, Airtel Money or HaloPesa. Example: 0712 345 678",
+    "confirmPhone": "Payment request will be sent to {phone}",
+    "pay": "Pay TZS {amount}",
+    "error": "The payment could not be started. Please try again."
+  },
+  "waiting": {
+    "title": "Payment Pending",
+    "sent": "Payment request sent",
+    "approve": "Check your phone and approve the payment.",
+    "slow": "Still waiting for confirmation. If you approved the payment, we will activate your subscription as soon as it is verified.",
+    "checkNow": "Check again"
+  },
+  "result": {
+    "success": {
+      "title": "Payment Successful",
+      "body": "Your Infinity Billing subscription is active until {date}."
+    },
+    "failed": {
+      "title": "Payment Failed",
+      "body": "The payment did not go through. You have not been charged for this attempt."
+    },
+    "cancelled": {
+      "title": "Payment cancelled",
+      "body": "The payment request was cancelled on your phone."
+    },
+    "review": {
+      "title": "Payment verification in progress",
+      "body": "We are confirming this payment with the provider. Your subscription will activate automatically once it is verified."
+    },
+    "pending": {
+      "title": "Payment Pending",
+      "body": "Waiting for the payment to be approved."
+    },
+    "continue": "Continue to Dashboard",
+    "tryAgain": "Try again"
+  },
+  "history": {
+    "title": "Payment History",
+    "empty": "No subscription payments yet.",
+    "date": "Date",
+    "plan": "Plan",
+    "period": "Period",
+    "amount": "Amount",
+    "status": "Status",
+    "reference": "Provider Reference",
+    "until": "Subscription Until"
+  },
+  "paymentState": {
+    "pending": "Pending",
+    "success": "Paid",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "review": "In review"
+  },
+  "banner": {
+    "freeTrial": "Free Trial",
+    "trial": "{count, plural, =0 {Your free trial ends today ({date}).} one {# day remaining. Your free trial ends on {date}.} other {# days remaining. Your free trial ends on {date}.}}",
+    "expiring": "Your Infinity Billing subscription expires on {date}.",
+    "cta": "Choose Subscription"
+  },
+  "admin": {
+    "title": "Tenant Plans & Subscriptions",
+    "description": "Infinity Billing platform subscriptions: trials, paid plans and subscription revenue.",
+    "loadError": "Could not load platform subscriptions",
+    "enforcementOn": "Subscription enforcement is ON: tenants whose trial or subscription ended are restricted.",
+    "enforcementOff": "{count, plural, =0 {Subscription enforcement is OFF. No tenant is restricted.} other {Subscription enforcement is OFF, except for # pilot tenant(s).}}",
+    "kpi": {
+      "revenueToday": "Subscription revenue today",
+      "revenueMonth": "This month",
+      "activePaid": "Active paid tenants",
+      "trial": "Trial tenants",
+      "expired": "Expired tenants",
+      "renewals": "Renewals this month",
+      "exempt": "Full access (legacy)",
+      "suspended": "Suspended"
+    },
+    "tenantsTitle": "Tenants",
+    "search": "Search businesses",
+    "filter": "Filter by status",
+    "all": "All statuses",
+    "col": {
+      "tenant": "Tenant",
+      "status": "Status",
+      "trialEnd": "Trial End",
+      "plan": "Current Plan",
+      "subscriptionEnd": "Subscription End",
+      "lastPayment": "Last Payment",
+      "amount": "Amount",
+      "actions": "Actions"
+    },
+    "extend": "Extend",
+    "startTrial": "Start trial",
+    "extendTitle": "Extend subscription",
+    "extendBody": "Adds days to {name}'s current trial or paid period. Recorded in the audit log.",
+    "startTrialTitle": "Start free trial",
+    "startTrialBody": "Moves {name} from full access onto platform billing with a fresh 7-day free trial. Recorded in the audit log.",
+    "days": "Days",
+    "reason": "Reason",
+    "reasonHint": "Required. At least 5 characters.",
+    "extended": "{name} extended.",
+    "trialStarted": "Free trial started for {name}.",
+    "actionFailed": "The change could not be saved.",
+    "close": "Close",
+    "plansTitle": "Plans",
+    "plansNote": "Prices are in TZS. Savings are calculated from the 1-month price; a price change never affects a payment already in progress.",
+    "enabled": "Available",
+    "price": "Price (TZS)",
+    "promotion": "Label",
+    "order": "Order",
+    "savePlan": "Save",
+    "planSaved": "{plan} saved."
+  }
+}

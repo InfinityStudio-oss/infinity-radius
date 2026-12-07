@@ -73,7 +73,17 @@
     "subscriptionExpiringBody": "Unaisha {when}",
     "gatewayAttention": "Njia ya malipo inahitaji kushughulikiwa",
     "gatewayAttentionBody": "{name}: {status}",
-    "aCustomer": "mteja"
+    "aCustomer": "mteja",
+    "platformTrialEnding": "Jaribio la bure linaisha",
+    "platformTrialEndingBody": "Jaribio lako la bure la Infinity Billing linaisha {when}. Chagua usajili ili kuendelea.",
+    "platformTrialExpired": "Jaribio la bure limeisha",
+    "platformTrialExpiredBody": "Chagua usajili ili kuendelea kutumia Infinity Billing.",
+    "platformSubscriptionExpiring": "Usajili unakaribia kuisha",
+    "platformSubscriptionExpiringBody": "Usajili wako wa Infinity Billing unaisha {when}. Lipia mapema ili kuepuka kukatizwa.",
+    "platformSubscriptionExpired": "Usajili umeisha",
+    "platformSubscriptionExpiredBody": "Lipia usajili wako wa Infinity Billing ili kuendelea.",
+    "platformPaymentSuccess": "Malipo ya usajili yamepokelewa",
+    "platformPaymentSuccessBody": "{amount} imepokelewa kwa usajili wako wa {plan} wa Infinity Billing."
   },
   "whatsNewPanel": {
     "title": "Mapya",

@@ -27,6 +27,7 @@ from app.schemas.onboarding import (
 from app.schemas.tenancy import TenantRead
 from app.services.audit import write_audit_log
 from app.services.platform_sms import emit_tenant_approved
+from app.services.platform_subscriptions import PlatformSubscriptionService, format_local_date
 
 # Financial access policy: business approval (tenant.status -> ACTIVE)
 # never implies live financial processing. collection_enabled/
@@ -101,11 +102,27 @@ class AdminTenantService:
             target_type="tenant",
             target_id=tenant_id,
         )
-        # TENANT_APPROVED welcome SMS: only on the transition INTO approved
-        # (a retried approval of an approved tenant queues nothing), and
-        # deduplicated per tenant. Never raises.
+        # Platform subscription: the 7-day free trial starts HERE, at
+        # approval (never at sign-up), once. A retried approval never
+        # restarts it. With billing off, the tenant is recorded as exempt.
+        subscription = await PlatformSubscriptionService(self.db).on_tenant_approved(
+            tenant=tenant, actor_id=actor_id, previous_status=previous_status
+        )
+        trial_end = (
+            format_local_date(subscription.trial_ends_at)
+            if subscription is not None and subscription.trial_ends_at is not None
+            else None
+        )
+        # TENANT_APPROVED welcome SMS (the trial welcome when a trial just
+        # started): only on the transition INTO approved (a retried approval
+        # of an approved tenant queues nothing), and deduplicated per
+        # tenant. Never raises.
         await emit_tenant_approved(
-            self.db, tenant=tenant, owner=owner, previous_status=previous_status
+            self.db,
+            tenant=tenant,
+            owner=owner,
+            previous_status=previous_status,
+            trial_end=trial_end,
         )
         await self.db.commit()
         await self.db.refresh(tenant)
@@ -124,9 +141,7 @@ class AdminTenantService:
 
         return tenant
 
-    async def reject(
-        self, *, tenant_id: uuid.UUID, actor_id: uuid.UUID, reason: str
-    ) -> Tenant:
+    async def reject(self, *, tenant_id: uuid.UUID, actor_id: uuid.UUID, reason: str) -> Tenant:
         tenant, verification, owner = await self._get_tenant_and_owner(tenant_id)
         now = datetime.now(UTC)
 

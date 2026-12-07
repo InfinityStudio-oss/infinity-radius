@@ -10,6 +10,21 @@ export class ApiClientError extends Error {
   }
 }
 
+/**
+ * The backend refuses operational requests with 402
+ * `platform_subscription_required` once a tenant's Infinity Billing trial or
+ * subscription has ended (it may end while a page is open). In the browser,
+ * send the user to the subscription gate instead of leaving error states.
+ */
+function handleSubscriptionRequired(path: string, status: number): void {
+  if (status !== 402 || typeof window === "undefined") return;
+  if (path.startsWith("/api/v1/platform-subscription")) return;
+  if (window.location.pathname !== "/account/subscription") {
+    // Outside React (a plain fetch helper): a full navigation is intended.
+    window.location.replace("/account/subscription");
+  }
+}
+
 export interface ApiFetchOptions {
   accessToken?: string | null;
   signal?: AbortSignal;
@@ -36,6 +51,7 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
   }
 
   if (!response.ok) {
+    handleSubscriptionRequired(path, response.status);
     throw new ApiClientError(`Request to ${path} failed with ${response.status}`, response.status);
   }
 
@@ -79,6 +95,7 @@ export async function apiMutate<T>(path: string, options: ApiMutateOptions = {})
   }
 
   if (!response.ok) {
+    handleSubscriptionRequired(path, response.status);
     const detail = await response
       .json()
       .then((json: { error?: { message?: string } }) => json.error?.message)

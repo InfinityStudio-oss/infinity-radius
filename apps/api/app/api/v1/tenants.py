@@ -6,7 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.context import TenantContext, get_tenant_context
+from app.core.context import TenantContext, get_tenant_context_unmetered
 from app.core.errors import NotFoundError
 from app.core.pagination import ListParams, build_pagination_meta, list_params
 from app.core.roles import Role
@@ -56,7 +56,8 @@ async def list_tenants(
 
 @router.get("/me", response_model=ApiResponse[TenantRead])
 async def get_my_tenant(
-    ctx: TenantContext = Depends(get_tenant_context),
+    # Account/profile: reachable after the trial or subscription ends.
+    ctx: TenantContext = Depends(get_tenant_context_unmetered),
     db: AsyncSession = Depends(get_db),
 ) -> ApiResponse[TenantRead]:
     service = TenantService(db)

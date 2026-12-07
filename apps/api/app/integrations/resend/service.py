@@ -21,6 +21,7 @@ from app.integrations.resend.exceptions import ResendError
 from app.integrations.resend.schemas import EmailSendResult
 from app.integrations.resend.templates import contact as contact_templates
 from app.integrations.resend.templates import onboarding as templates
+from app.integrations.resend.templates import platform_subscriptions as subscription_templates
 from app.integrations.resend.templates import withdrawals as withdrawal_templates
 
 logger = structlog.get_logger("app.integrations.resend")
@@ -139,6 +140,16 @@ class ResendEmailService:
             log_context="admin_new_tenant",
         )
 
+    async def send_platform_subscription_email(
+        self, *, to: str, kind: str, language: str, values: dict[str, str]
+    ) -> EmailSendResult:
+        subject, html = subscription_templates.platform_subscription_email(
+            app_url=self._config.app_url, kind=kind, language=language, values=values
+        )
+        return await self._send(
+            to=to, subject=subject, html=html, log_context=f"platform_subscription.{kind}"
+        )
+
     async def send_tenant_approved_email(self, *, to: str, first_name: str) -> EmailSendResult:
         subject, html = templates.tenant_approved_email(
             app_url=self._config.app_url, first_name=first_name
@@ -175,9 +186,7 @@ class ResendEmailService:
         subject, html = templates.tenant_reactivated_email(
             app_url=self._config.app_url, first_name=first_name
         )
-        return await self._send(
-            to=to, subject=subject, html=html, log_context="tenant_reactivated"
-        )
+        return await self._send(to=to, subject=subject, html=html, log_context="tenant_reactivated")
 
     async def send_admin_withdrawal_review_email(
         self,

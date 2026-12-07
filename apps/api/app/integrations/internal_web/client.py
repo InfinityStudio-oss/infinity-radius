@@ -30,6 +30,7 @@ logger = structlog.get_logger("integrations.internal_web")
 _DISBURSEMENT_RECONCILE_PATH_SUFFIX = "/internal/disbursements/reconcile"
 _COLLECTION_RECONCILE_PATH_SUFFIX = "/internal/collections/reconcile"
 _PLATFORM_SMS_DELIVER_PATH_SUFFIX = "/internal/platform-sms/deliver"
+_PLATFORM_SUBSCRIPTION_TICK_PATH_SUFFIX = "/internal/platform-subscriptions/tick"
 
 
 class InternalWebNotConfiguredError(RuntimeError):
@@ -84,6 +85,9 @@ class InternalWebClient:
         self._disbursement_path = f"{settings.api_v1_prefix}{_DISBURSEMENT_RECONCILE_PATH_SUFFIX}"
         self._collection_path = f"{settings.api_v1_prefix}{_COLLECTION_RECONCILE_PATH_SUFFIX}"
         self._platform_sms_path = f"{settings.api_v1_prefix}{_PLATFORM_SMS_DELIVER_PATH_SUFFIX}"
+        self._platform_subscription_tick_path = (
+            f"{settings.api_v1_prefix}{_PLATFORM_SUBSCRIPTION_TICK_PATH_SUFFIX}"
+        )
         self._client = httpx.AsyncClient(base_url=self._base_url, timeout=self._TIMEOUT_SECONDS)
 
     async def __aenter__(self) -> "InternalWebClient":
@@ -175,3 +179,13 @@ class InternalWebClient:
             log_context={"notification_id": str(notification_id)},
         )
         return str(data["status"])
+
+    async def run_platform_subscription_tick(self) -> dict[str, object]:
+        """Asks web to run the platform subscription scheduler (status
+        transitions, reminders, email notices). See
+        app/api/v1/internal_platform_subscriptions.py."""
+        return await self._post_json(
+            path=self._platform_subscription_tick_path,
+            body_obj={"run": "tick"},
+            log_context={"job": "platform_subscription_tick"},
+        )

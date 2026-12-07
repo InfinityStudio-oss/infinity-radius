@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { apiFetch, ApiClientError } from "@/lib/api-client";
 import type { AccountStatusRead, ApiEnvelope, CurrentUserRead } from "@/lib/api-types";
+import { PLATFORM_SUBSCRIPTION_BASE, type PlatformSubscription } from "@/lib/platform-subscription";
 
 /** Redirects to /login when no authenticated Supabase session exists. Call from a layout. */
 export async function requireUser() {
@@ -110,4 +111,28 @@ export async function requireSuperAdmin() {
   }
 
   return view;
+}
+
+/**
+ * The tenant's Infinity Billing platform subscription, for the dashboard's
+ * paywall redirect and trial banner. UX only: FastAPI's subscription gate
+ * (app.core.context) refuses blocked tenants regardless. Returns null when
+ * it can't be read, and the dashboard then renders normally (the API still
+ * enforces).
+ */
+export async function getPlatformSubscription(): Promise<PlatformSubscription | null> {
+  const supabase = await createClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return null;
+  try {
+    const envelope = await apiFetch<ApiEnvelope<PlatformSubscription>>(PLATFORM_SUBSCRIPTION_BASE, {
+      accessToken: session.access_token,
+    });
+    return envelope.data;
+  } catch (error) {
+    if (error instanceof ApiClientError) return null;
+    throw error;
+  }
 }

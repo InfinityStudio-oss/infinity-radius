@@ -73,7 +73,17 @@
     "subscriptionExpiringBody": "Expires {when}",
     "gatewayAttention": "Payment gateway needs attention",
     "gatewayAttentionBody": "{name}: {status}",
-    "aCustomer": "a customer"
+    "aCustomer": "a customer",
+    "platformTrialEnding": "Free trial ending",
+    "platformTrialEndingBody": "Your Infinity Billing free trial ends {when}. Choose a subscription to keep going.",
+    "platformTrialExpired": "Free trial ended",
+    "platformTrialExpiredBody": "Choose a subscription to continue using Infinity Billing.",
+    "platformSubscriptionExpiring": "Subscription expiring",
+    "platformSubscriptionExpiringBody": "Your Infinity Billing subscription expires {when}. Renew to avoid interruption.",
+    "platformSubscriptionExpired": "Subscription expired",
+    "platformSubscriptionExpiredBody": "Renew your Infinity Billing subscription to continue.",
+    "platformPaymentSuccess": "Subscription payment received",
+    "platformPaymentSuccessBody": "{amount} received for your {plan} Infinity Billing subscription."
   },
   "whatsNewPanel": {
     "title": "What's New",

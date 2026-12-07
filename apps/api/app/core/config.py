@@ -219,6 +219,21 @@ class Settings(BaseSettings):
     # Optional number shown by the {support_phone} placeholder.
     platform_support_phone: str | None = None
 
+    # --- Platform subscriptions (app/services/platform_subscriptions.py) ---
+    # OFF by default. While off, a newly approved tenant gets an exempt
+    # subscription row (never locked), no reminders run and no subscription
+    # payment can be started. Turning it on never locks an existing tenant:
+    # tenants approved before it are exempt until a Platform Admin starts
+    # their trial.
+    platform_subscriptions_enabled: bool = False
+    # Comma-separated tenant UUIDs that behave as if the flag were on, for
+    # one controlled production test before enabling it for everyone.
+    platform_subscriptions_pilot_tenant_ids: str = ""
+    platform_subscription_trial_days: int = 7
+    # Comma-separated reminder channels for both trial and paid reminders:
+    # any of in_app, email, sms. in_app is always on (it is computed).
+    platform_subscription_reminder_channels: str = "in_app,email,sms"
+
     # --- Captive activation retry sweep (app/tasks/captive_activation.py)
     # Defaults OFF. Until a RADIUS provisioning transport is actually
     # available (Network Agent in production, or RADIUS_DATABASE_URL

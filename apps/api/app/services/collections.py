@@ -249,7 +249,7 @@ class CollectionService:
         HMAC endpoint (worker-triggered) and any manual operator action —
         never called by a webhook directly (see process_webhook, which
         looks up by reference first)."""
-        transaction = await self.repo.get_by_id(tenant_id=None, id=transaction_id)
+        transaction = await self.repo.get_any_by_id(id=transaction_id)
         if (
             transaction is not None
             and transaction.payment_provider in TENANT_GATEWAY_PAYMENT_PROVIDERS

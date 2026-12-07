@@ -90,7 +90,17 @@ export function WhatsNewMenu({ userKey, compact }: { userKey: string | null; com
 
 interface NotificationItem {
   id: string;
-  type: "payment_failed" | "payment_completed" | "withdrawal_updated" | "subscription_expiring" | "gateway_attention";
+  type:
+    | "payment_failed"
+    | "payment_completed"
+    | "withdrawal_updated"
+    | "subscription_expiring"
+    | "gateway_attention"
+    | "platform_trial_ending"
+    | "platform_trial_expired"
+    | "platform_subscription_expiring"
+    | "platform_subscription_expired"
+    | "platform_payment_success";
   occurred_at: string;
   amount: string | null;
   currency: string | null;
@@ -106,6 +116,11 @@ const NOTIFICATION_HREF: Record<NotificationItem["type"], string> = {
   withdrawal_updated: "/dashboard/finance/payouts",
   subscription_expiring: "/dashboard/billing/subscriptions",
   gateway_attention: "/dashboard/payments/gateways",
+  platform_trial_ending: "/dashboard/account/subscription",
+  platform_trial_expired: "/dashboard/account/subscription",
+  platform_subscription_expiring: "/dashboard/account/subscription",
+  platform_subscription_expired: "/dashboard/account/subscription",
+  platform_payment_success: "/dashboard/account/subscription",
 };
 
 export function NotificationsMenu({ userKey, enabled }: { userKey: string | null; enabled: boolean }) {
@@ -144,6 +159,32 @@ export function NotificationsMenu({ userKey, enabled }: { userKey: string | null
           body: t("notificationsPanel.subscriptionExpiringBody", {
             when: item.expires_at ? format.relativeTime(new Date(item.expires_at), now) : "",
           }),
+        };
+      case "platform_trial_ending":
+        return {
+          title: t("notificationsPanel.platformTrialEnding"),
+          body: t("notificationsPanel.platformTrialEndingBody", {
+            when: item.expires_at ? format.relativeTime(new Date(item.expires_at), now) : "",
+          }),
+        };
+      case "platform_trial_expired":
+        return { title: t("notificationsPanel.platformTrialExpired"), body: t("notificationsPanel.platformTrialExpiredBody") };
+      case "platform_subscription_expiring":
+        return {
+          title: t("notificationsPanel.platformSubscriptionExpiring"),
+          body: t("notificationsPanel.platformSubscriptionExpiringBody", {
+            when: item.expires_at ? format.relativeTime(new Date(item.expires_at), now) : "",
+          }),
+        };
+      case "platform_subscription_expired":
+        return {
+          title: t("notificationsPanel.platformSubscriptionExpired"),
+          body: t("notificationsPanel.platformSubscriptionExpiredBody"),
+        };
+      case "platform_payment_success":
+        return {
+          title: t("notificationsPanel.platformPaymentSuccess"),
+          body: t("notificationsPanel.platformPaymentSuccessBody", { amount, plan: item.name ?? "" }),
         };
       case "gateway_attention":
         return {

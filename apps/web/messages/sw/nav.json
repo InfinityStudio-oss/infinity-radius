@@ -62,6 +62,7 @@
     "smsProviders": "Watoa Huduma wa SMS",
     "platformSms": "Tahadhari za SMS za Jukwaa",
     "networkOverview": "Muhtasari",
-    "networkHealth": "Afya ya Mtandao"
+    "networkHealth": "Afya ya Mtandao",
+    "platformSubscription": "Usajili"
   }
 }

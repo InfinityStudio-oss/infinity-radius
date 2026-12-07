@@ -38,6 +38,12 @@ NotificationType = Literal[
     "withdrawal_updated",
     "subscription_expiring",
     "gateway_attention",
+    # Infinity Billing's own subscription (never a customer package).
+    "platform_trial_ending",
+    "platform_trial_expired",
+    "platform_subscription_expiring",
+    "platform_subscription_expired",
+    "platform_payment_success",
 ]
 
 

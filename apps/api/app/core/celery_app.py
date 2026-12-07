@@ -29,6 +29,7 @@ celery_app = Celery(
         "app.tasks.reconciliation",
         "app.tasks.collections",
         "app.tasks.platform_sms",
+        "app.tasks.platform_subscriptions",
         # Registered but deliberately NOT in beat_schedule below: no
         # captive payment can reach a provider yet, so there is nothing
         # to retry. Registering it now means the recovery path exists
@@ -68,6 +69,12 @@ celery_app.conf.beat_schedule = {
     "sweep-platform-sms": {
         "task": "infinity_radius.sweep_platform_sms",
         "schedule": 60.0,
+    },
+    # Platform subscriptions: expiry transitions, reminders, email notices.
+    # Idempotent; access itself never waits for this (it is evaluated live).
+    "platform-subscriptions-tick": {
+        "task": "infinity_radius.platform_subscriptions_tick",
+        "schedule": 300.0,
     },
 }
 

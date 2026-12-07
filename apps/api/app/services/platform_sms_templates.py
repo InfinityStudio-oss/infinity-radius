@@ -20,6 +20,10 @@ WITHDRAWAL_APPROVED = "withdrawal_approved"
 WITHDRAWAL_COMPLETED = "withdrawal_completed"
 WITHDRAWAL_REJECTED = "withdrawal_rejected"
 WITHDRAWAL_FAILED = "withdrawal_failed"
+SUBSCRIPTION_TRIAL_STARTED = "subscription_trial_started"
+SUBSCRIPTION_TRIAL_REMINDER = "subscription_trial_reminder"
+SUBSCRIPTION_PAYMENT_RECEIVED = "subscription_payment_received"
+SUBSCRIPTION_EXPIRY_REMINDER = "subscription_expiry_reminder"
 
 ADMIN = "platform_admin"
 TENANT = "tenant"
@@ -100,6 +104,47 @@ PLATFORM_EVENTS: dict[str, SmsEvent] = {
             "Infinity Billing: Utoaji wako wa TZS {amount} haukuweza kukamilika. "
             "Kumbukumbu: {reference}. Tafadhali angalia dashibodi kwa maelezo.",
         ),
+        SmsEvent(
+            # Replaces the plain welcome when approval starts a free trial.
+            SUBSCRIPTION_TRIAL_STARTED,
+            ("name", "business_name", "trial_end", "login_url"),
+            "automatic",
+            TENANT,
+            "Welcome to Infinity Billing. Your 7-day free trial is now active and expires on "
+            "{trial_end}. Sign in at {login_url}.",
+            "Karibu Infinity Billing. Jaribio lako la bure la siku 7 limeanza na litaisha "
+            "tarehe {trial_end}. Ingia kupitia {login_url}.",
+        ),
+        SmsEvent(
+            SUBSCRIPTION_TRIAL_REMINDER,
+            ("name", "business_name", "trial_end"),
+            "automatic",
+            TENANT,
+            "Infinity Billing: Your free trial ends on {trial_end}. Choose a subscription to "
+            "continue using Infinity Billing.",
+            "Infinity Billing: Jaribio lako la bure linaisha tarehe {trial_end}. Chagua usajili "
+            "ili kuendelea kutumia Infinity Billing.",
+        ),
+        SmsEvent(
+            SUBSCRIPTION_PAYMENT_RECEIVED,
+            ("name", "business_name", "amount", "plan", "expiry"),
+            "automatic",
+            TENANT,
+            "Infinity Billing: Payment of TZS {amount} received. Your {plan} subscription is "
+            "active until {expiry}.",
+            "Infinity Billing: Malipo ya TZS {amount} yamepokelewa. Usajili wako wa {plan} "
+            "unatumika hadi {expiry}.",
+        ),
+        SmsEvent(
+            SUBSCRIPTION_EXPIRY_REMINDER,
+            ("name", "business_name", "expiry"),
+            "automatic",
+            TENANT,
+            "Infinity Billing: Your subscription expires on {expiry}. Renew now to avoid "
+            "service interruption.",
+            "Infinity Billing: Usajili wako unaisha tarehe {expiry}. Lipia mapema ili kuepuka "
+            "kusimamishwa kwa huduma.",
+        ),
     )
 }
 
@@ -119,6 +164,9 @@ SAMPLE_VALUES = {
     "reference": "WD-1A2B3C4D",
     "login_url": "www.infinitybilling.co.tz",
     "support_phone": "+255 7** *** 101",
+    "trial_end": "15 Dec 2026",
+    "expiry": "15 Jan 2027",
+    "plan": "1 Month",
 }
 
 

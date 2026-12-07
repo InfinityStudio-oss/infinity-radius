@@ -45,6 +45,8 @@ SMS_TEST_PER_TENANT = Limit("smstest:tenant", 10, 3600)
 # failed notification, across all Super Admins.
 PLATFORM_SMS_TEST = Limit("smstest:platform", 10, 3600)
 PLATFORM_SMS_RESEND = Limit("smsresend:platform", 20, 3600)
+# Platform subscription STK pushes: each one rings the payer's phone.
+PLATFORM_SUBSCRIPTION_PAY_PER_TENANT = Limit("subpay:tenant", 10, 3600)
 # Credential checks call the provider every time.
 GATEWAY_VERIFY_PER_GATEWAY = Limit("gwverify:gateway", 20, 3600)
 

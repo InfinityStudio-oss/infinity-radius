@@ -16,6 +16,9 @@ from app.api.v1.internal_collections import router as internal_collections_route
 from app.api.v1.internal_diagnostics import router as internal_diagnostics_router
 from app.api.v1.internal_disbursements import router as internal_disbursements_router
 from app.api.v1.internal_platform_sms import router as internal_platform_sms_router
+from app.api.v1.internal_platform_subscriptions import (
+    router as internal_platform_subscriptions_router,
+)
 from app.api.v1.locations import router as locations_router
 from app.api.v1.onboarding import router as onboarding_router
 from app.api.v1.packages import router as packages_router
@@ -28,6 +31,8 @@ from app.api.v1.payments import router as payments_router
 from app.api.v1.payouts import router as payouts_router
 from app.api.v1.platform_sms import router as platform_sms_router
 from app.api.v1.platform_sms import webhook_router as platform_sms_webhook_router
+from app.api.v1.platform_subscription import admin_router as platform_subscription_admin_router
+from app.api.v1.platform_subscription import router as platform_subscription_router
 from app.api.v1.pppoe import internal_router as pppoe_internal_router
 from app.api.v1.pppoe import router as pppoe_router
 from app.api.v1.public import router as public_router
@@ -58,9 +63,7 @@ api_router.include_router(customers_router, prefix="/customers", tags=["customer
 api_router.include_router(dashboard_router, prefix="/dashboard", tags=["dashboard"])
 api_router.include_router(locations_router, prefix="/locations", tags=["locations"])
 api_router.include_router(network_routers_router, prefix="/routers", tags=["routers"])
-api_router.include_router(
-    access_points_router, prefix="/access-points", tags=["access-points"]
-)
+api_router.include_router(access_points_router, prefix="/access-points", tags=["access-points"])
 api_router.include_router(packages_router, prefix="/packages", tags=["packages"])
 api_router.include_router(subscriptions_router, prefix="/subscriptions", tags=["subscriptions"])
 api_router.include_router(sessions_router, prefix="/sessions", tags=["sessions"])
@@ -81,13 +84,19 @@ api_router.include_router(sms_admin_router, prefix="/super-admin/sms", tags=["su
 api_router.include_router(
     platform_sms_router, prefix="/super-admin/platform-sms", tags=["super-admin"]
 )
-api_router.include_router(
-    platform_sms_webhook_router, prefix="/webhooks/sms", tags=["webhooks"]
-)
+api_router.include_router(platform_sms_webhook_router, prefix="/webhooks/sms", tags=["webhooks"])
 api_router.include_router(
     captive_studio_router, prefix="/captive-portal/studio", tags=["captive-portal-studio"]
 )
 api_router.include_router(audit_router, prefix="/audit", tags=["audit"])
+api_router.include_router(
+    platform_subscription_router, prefix="/platform-subscription", tags=["platform-subscription"]
+)
+api_router.include_router(
+    platform_subscription_admin_router,
+    prefix="/super-admin/platform-subscriptions",
+    tags=["super-admin"],
+)
 api_router.include_router(workspace_router, prefix="/workspace", tags=["workspace"])
 api_router.include_router(ai_router, prefix="/ai", tags=["ai"])
 api_router.include_router(ai_public_router, prefix="/public/ai", tags=["ai-public"])
@@ -114,18 +123,13 @@ api_router.include_router(
 
 # --- Internal service-to-service only (Celery worker -> web), HMAC-authenticated
 # — never a tenant or Super Admin JWT. See app/core/internal_auth.py. ----
+api_router.include_router(internal_disbursements_router, prefix="/internal", tags=["internal"])
+api_router.include_router(internal_collections_router, prefix="/internal", tags=["internal"])
+api_router.include_router(internal_platform_sms_router, prefix="/internal", tags=["internal"])
 api_router.include_router(
-    internal_disbursements_router, prefix="/internal", tags=["internal"]
+    internal_platform_subscriptions_router, prefix="/internal", tags=["internal"]
 )
-api_router.include_router(
-    internal_collections_router, prefix="/internal", tags=["internal"]
-)
-api_router.include_router(
-    internal_platform_sms_router, prefix="/internal", tags=["internal"]
-)
-api_router.include_router(
-    internal_diagnostics_router, prefix="/internal", tags=["internal"]
-)
+api_router.include_router(internal_diagnostics_router, prefix="/internal", tags=["internal"])
 api_router.include_router(pppoe_internal_router, prefix="/internal", tags=["internal"])
 
 # --- Earlier-phase surfaces, kept for the dashboard shell's existing calls --

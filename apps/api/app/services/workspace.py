@@ -16,7 +16,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import CollectionStatus, SubscriptionStatus
 from app.core.pagination import ListParams
-from app.core.roles import FINANCE_ROLES, FRONTLINE_ROLES, GATEWAY_VIEW_ROLES, TENANT_STAFF_ROLES
+from app.core.roles import (
+    FINANCE_ROLES,
+    FRONTLINE_ROLES,
+    GATEWAY_VIEW_ROLES,
+    MANAGEMENT_ROLES,
+    TENANT_STAFF_ROLES,
+)
 from app.models.finance import Transaction, Withdrawal, WithdrawalEvent
 from app.models.network import Subscription
 from app.models.payment_gateways import TenantPaymentGateway
@@ -233,5 +239,97 @@ class WorkspaceService:
                     )
                 )
 
+        if _has(roles, MANAGEMENT_ROLES):
+            items.extend(await self._platform_subscription_items(tenant_id=tenant_id, now=now))
+
         items.sort(key=lambda i: i.occurred_at, reverse=True)
         return NotificationFeed(items=items[:30])
+
+    async def _platform_subscription_items(
+        self, *, tenant_id: UUID, now: datetime
+    ) -> list[NotificationItem]:
+        """In-app notices for Infinity Billing's own subscription, computed
+        from its live state (so they can never be stale or duplicated)."""
+        from app.models.platform_subscription import (
+            PlatformSubscription,
+            PlatformSubscriptionPayment,
+        )
+        from app.services.platform_subscriptions import (
+            SubscriptionStatus,
+            billing_enabled_for,
+            evaluate,
+        )
+
+        if not billing_enabled_for(tenant_id):
+            return []
+        sub = (
+            await self.db.execute(
+                select(PlatformSubscription).where(PlatformSubscription.tenant_id == tenant_id)
+            )
+        ).scalar_one_or_none()
+        if sub is None or sub.access_exempt:
+            return []
+        out: list[NotificationItem] = []
+        ev = evaluate(sub, tenant_status=None, now=now)
+        if ev.status == SubscriptionStatus.TRIAL and sub.trial_ends_at is not None:
+            if (ev.days_remaining or 0) <= 3:
+                out.append(
+                    NotificationItem(
+                        id=f"platform_trial:{sub.trial_ends_at.isoformat()}:ending",
+                        type="platform_trial_ending",
+                        occurred_at=max(sub.trial_ends_at - timedelta(days=3), sub.created_at),
+                        expires_at=sub.trial_ends_at,
+                    )
+                )
+        elif ev.status == SubscriptionStatus.TRIAL_EXPIRED and sub.trial_ends_at is not None:
+            out.append(
+                NotificationItem(
+                    id=f"platform_trial:{sub.trial_ends_at.isoformat()}:expired",
+                    type="platform_trial_expired",
+                    occurred_at=sub.trial_ends_at,
+                    expires_at=sub.trial_ends_at,
+                )
+            )
+        elif ev.status == SubscriptionStatus.EXPIRING and sub.current_period_end is not None:
+            out.append(
+                NotificationItem(
+                    id=f"platform_sub:{sub.current_period_end.isoformat()}:expiring",
+                    type="platform_subscription_expiring",
+                    occurred_at=sub.current_period_end - timedelta(days=7),
+                    expires_at=sub.current_period_end,
+                )
+            )
+        elif ev.status == SubscriptionStatus.EXPIRED and sub.current_period_end is not None:
+            out.append(
+                NotificationItem(
+                    id=f"platform_sub:{sub.current_period_end.isoformat()}:expired",
+                    type="platform_subscription_expired",
+                    occurred_at=sub.current_period_end,
+                    expires_at=sub.current_period_end,
+                )
+            )
+        recent = (
+            await self.db.execute(
+                select(PlatformSubscriptionPayment)
+                .where(
+                    PlatformSubscriptionPayment.tenant_id == tenant_id,
+                    PlatformSubscriptionPayment.applied_at >= now - timedelta(days=7),
+                )
+                .order_by(PlatformSubscriptionPayment.applied_at.desc())
+                .limit(3)
+            )
+        ).scalars()
+        for p in recent:
+            assert p.applied_at is not None
+            out.append(
+                NotificationItem(
+                    id=f"platform_payment:{p.id}",
+                    type="platform_payment_success",
+                    occurred_at=p.applied_at,
+                    amount=Decimal(p.amount_tzs),
+                    currency=p.currency,
+                    name=p.plan_label,
+                    expires_at=p.period_end,
+                )
+            )
+        return out

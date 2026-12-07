@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.client_ip import client_ip
 from app.core.config import get_settings
+from app.core.context import enforce_platform_subscription
 from app.core.enums import TenantStatus
 from app.core.errors import NotFoundError
 from app.core.roles import MANAGEMENT_ROLES, TENANT_STAFF_ROLES, Role
@@ -57,7 +58,10 @@ router = APIRouter()
 public_router = APIRouter()
 
 
-async def require_ai_user(user: AuthenticatedUser = Depends(get_current_user)) -> AuthenticatedUser:
+async def require_ai_user(
+    user: AuthenticatedUser = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> AuthenticatedUser:
     if user.tenant_id is None:
         if not user.has_role(Role.SUPER_ADMIN):
             raise HTTPException(
@@ -68,6 +72,7 @@ async def require_ai_user(user: AuthenticatedUser = Depends(get_current_user)) -
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions"
         )
+    await enforce_platform_subscription(db, user)
     return user
 
 

@@ -569,6 +569,10 @@ class SelcomPaymentProvider:
             from app.services.captive_portal import CaptivePortalService
 
             return CaptivePortalService(self.db).provider
+        if transaction.transaction_type == TransactionType.PLATFORM_SUBSCRIPTION.value:
+            from app.services.platform_subscriptions import PlatformSubscriptionService
+
+            return PlatformSubscriptionService(self.db).provider
         raise SelcomPaymentFlowMismatchError(
             f"No Selcom payment flow is registered for transaction_type="
             f"{transaction.transaction_type!r} (transaction {transaction.id})"
@@ -586,7 +590,7 @@ class SelcomPaymentProvider:
         discovered without knowing (or needing to know) which flow
         created it.
         """
-        transaction = await self.repo.get_by_id_for_update(tenant_id=None, id=transaction_id)
+        transaction = await self.repo.get_any_by_id(id=transaction_id, for_update=True)
         if transaction is None:
             raise NotFoundError("Collection transaction not found")
         target = self._provider_for(transaction)

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  Crown,
   Activity,
   BarChart3,
   Banknote,
@@ -153,6 +154,7 @@ export const TENANT_NAV: NavSection[] = [
     key: "system",
     items: [
       { key: "team", href: "/dashboard/management/staff", icon: <UserCog />, roles: MANAGEMENT },
+      { key: "platformSubscription", href: "/dashboard/account/subscription", icon: <Crown />, roles: MANAGEMENT },
       { key: "settings", href: "/dashboard/management/settings", icon: <Settings /> },
       { key: "help", href: "/dashboard/management/support", icon: <LifeBuoy /> },
     ],

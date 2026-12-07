@@ -10,9 +10,11 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from fastapi import Depends, HTTPException, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import TenantStatus
 from app.core.security import AuthenticatedUser, get_current_user
+from app.db.session import get_db
 
 # AuthContext is simply the verified, database-resolved caller — kept as an
 # alias so route signatures read `AuthContext = Depends(get_auth_context)`
@@ -36,7 +38,13 @@ class TenantContext:
     user: AuthenticatedUser
 
 
-async def get_tenant_context(user: AuthenticatedUser = Depends(get_current_user)) -> TenantContext:
+async def get_tenant_context_unmetered(
+    user: AuthenticatedUser = Depends(get_current_user),
+) -> TenantContext:
+    """Tenant scoping WITHOUT the platform subscription gate. Only for the
+    allow-list a tenant must reach while its trial/subscription has ended:
+    the subscription page and its payments/polling, and the tenant's own
+    account profile. Everything else uses get_tenant_context."""
     if user.tenant_id is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -54,6 +62,30 @@ async def get_tenant_context(user: AuthenticatedUser = Depends(get_current_user)
             detail=f"Tenant account is not active (status: {user.tenant_status})",
         )
     return TenantContext(tenant_id=user.tenant_id, user=user)
+
+
+async def enforce_platform_subscription(db: AsyncSession, user: AuthenticatedUser) -> None:
+    """The single backend gate for Infinity Billing's own subscription
+    (app/services/platform_subscriptions.py). Raises 402
+    platform_subscription_required when a tenant's trial or paid period has
+    ended. A Platform Admin has no tenant and is never checked."""
+    if user.tenant_id is None:
+        return
+    from app.services.platform_subscriptions import PlatformSubscriptionService
+
+    await PlatformSubscriptionService(db).enforce(
+        tenant_id=user.tenant_id, tenant_status=user.tenant_status
+    )
+
+
+async def get_tenant_context(
+    ctx: TenantContext = Depends(get_tenant_context_unmetered),
+    db: AsyncSession = Depends(get_db),
+) -> TenantContext:
+    """Every operational tenant route depends on this: tenant scoping plus
+    the platform subscription gate (default-deny once billing applies)."""
+    await enforce_platform_subscription(db, ctx.user)
+    return ctx
 
 
 def require_tenant_role(*allowed_roles: str) -> Callable[..., Awaitable[TenantContext]]:

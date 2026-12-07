@@ -62,6 +62,7 @@
     "smsProviders": "SMS Providers",
     "platformSms": "Platform SMS Alerts",
     "networkOverview": "Overview",
-    "networkHealth": "Network Health"
+    "networkHealth": "Network Health",
+    "platformSubscription": "Subscription"
   }
 }
