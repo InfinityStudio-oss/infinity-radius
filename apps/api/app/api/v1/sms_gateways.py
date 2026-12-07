@@ -44,6 +44,7 @@ from app.schemas.sms import (
     SmsMessageRead,
     SmsProviderCatalogItem,
 )
+from app.services import abuse_limits
 from app.services.sms import SmsService
 from app.services.sms_gateways import SmsGatewayService
 
@@ -147,6 +148,10 @@ async def send_sms_gateway_test(
     ctx: TenantContext = Depends(require_tenant_role(*SMS_SEND_ROLES)),
     db: AsyncSession = Depends(get_db),
 ) -> ApiResponse[SmsGatewayTestResult]:
+    await abuse_limits.enforce(
+        (abuse_limits.SMS_TEST_PER_TENANT, str(ctx.tenant_id)),
+        message="Too many test messages this hour. Please try again later.",
+    )
     service = SmsGatewayService(db)
     message = await service.send_test(
         tenant_id=ctx.tenant_id,
@@ -206,6 +211,10 @@ async def verify_sms_gateway(
     db: AsyncSession = Depends(get_db),
 ) -> ApiResponse[SmsGatewayRead]:
     """Checks the stored credentials again. Sends nothing."""
+    await abuse_limits.enforce(
+        (abuse_limits.GATEWAY_VERIFY_PER_GATEWAY, f"sms:{ctx.tenant_id}:{gateway_id}"),
+        message="Too many verification attempts. Please try again later.",
+    )
     row = await SmsGatewayService(db).reverify(
         tenant_id=ctx.tenant_id, actor_id=ctx.user.id, gateway_id=gateway_id
     )

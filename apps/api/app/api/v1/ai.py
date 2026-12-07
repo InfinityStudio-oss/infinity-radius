@@ -18,6 +18,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.client_ip import client_ip
 from app.core.config import get_settings
 from app.core.enums import TenantStatus
 from app.core.errors import NotFoundError
@@ -497,6 +498,6 @@ async def public_customer_chat(
         message=body.message,
         history=[CustomerTurn(role=t.role, content=t.content) for t in body.history],
         language_preference=body.language,
-        client_ip=request.client.host if request.client else "unknown",
+        client_ip=client_ip(request),
     )
     return ApiResponse(data=CustomerChatResult(**result))

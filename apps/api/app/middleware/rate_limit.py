@@ -16,6 +16,8 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
+from app.core.client_ip import client_ip
+
 logger = structlog.get_logger("app.rate_limit")
 
 # Health/system checks are polled frequently by uptime monitors — never throttle them.
@@ -48,7 +50,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         if request.url.path.startswith(_EXEMPT_PREFIXES):
             return await call_next(request)
 
-        client_host = request.client.host if request.client else "unknown"
+        client_host = client_ip(request)
         window_start = int(time.time() // self._window)
         key = f"ratelimit:{client_host}:{window_start}"
 

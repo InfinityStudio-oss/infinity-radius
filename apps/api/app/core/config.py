@@ -114,6 +114,14 @@ class Settings(BaseSettings):
     # --- Rate limiting (fixed window, per client IP; see app.middleware.rate_limit) ---
     rate_limit_requests: int = 120
     rate_limit_window_seconds: int = 60
+    # Header the edge proxy puts the visitor's IP in (see app.core.client_ip).
+    # Unset = "X-Real-IP" in staging/production (Railway's documented
+    # client-IP header) and the socket address in development/tests. Set it
+    # to "" to always use the socket address.
+    client_ip_header: str | None = None
+    # Per-flow abuse limits (app/services/abuse_limits.py): sign-up,
+    # verification resends, SMS tests, gateway credential checks.
+    abuse_limits_enabled: bool = True
 
     # --- Infinity AI (app/services/ai/) ---
     # Off by default. The provider key is a server-side secret only: it is

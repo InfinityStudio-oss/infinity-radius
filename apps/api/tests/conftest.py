@@ -41,6 +41,10 @@ os.environ.setdefault(
     "SUPABASE_JWKS_URL", "https://test.supabase.co/auth/v1/.well-known/jwks.json"
 )
 os.environ.setdefault("REDIS_URL", "redis://localhost:6379/0")
+# Per-flow abuse limits count across the whole suite (one test client IP,
+# counters persist in Redis between runs); tests/test_abuse_limits.py
+# switches them on explicitly.
+os.environ.setdefault("ABUSE_LIMITS_ENABLED", "false")
 # Disbursement defaults OFF in real deployments (see app/core/config.py) —
 # the test suite turns it on so the maker-checker/Selcom-submission code
 # paths it gates can actually be exercised. test_selcom_stubs.py separately

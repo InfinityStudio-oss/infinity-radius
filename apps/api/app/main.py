@@ -6,6 +6,7 @@ from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.integrations.selcom_business.config import validate_selcom_startup_config
+from app.middleware.body_limit import BodySizeLimitMiddleware
 from app.middleware.rate_limit import RateLimitMiddleware
 from app.middleware.request_id import RequestIDMiddleware
 from app.middleware.security_headers import SecurityHeadersMiddleware
@@ -32,6 +33,11 @@ register_exception_handlers(app)
 # Middleware order: the LAST one added wraps outermost. RequestIDMiddleware
 # wraps rate limiting and CORS, so every response from those layers —
 # CORS/rate-limit rejections included — carries an X-Request-ID.
+# Innermost: refuses oversized request bodies before any route parses them;
+# its 413 still passes through every layer added below (CORS, request ID,
+# security headers).
+app.add_middleware(BodySizeLimitMiddleware)
+
 app.add_middleware(
     RateLimitMiddleware,
     redis_url=str(settings.redis_url),

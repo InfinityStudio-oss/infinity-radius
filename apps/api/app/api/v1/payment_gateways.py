@@ -24,6 +24,7 @@ from app.schemas.payment_gateways import (
     ProviderRead,
     WebhookAckRead,
 )
+from app.services import abuse_limits
 from app.services.payment_gateways import PaymentGatewayService
 
 router = APIRouter()
@@ -95,6 +96,10 @@ async def verify_gateway(
     ctx: TenantContext = Depends(manage),
     db: AsyncSession = Depends(get_db),
 ) -> ApiResponse[GatewayVerificationRead]:
+    await abuse_limits.enforce(
+        (abuse_limits.GATEWAY_VERIFY_PER_GATEWAY, f"payment:{ctx.tenant_id}:{gateway_id}"),
+        message="Too many verification attempts. Please try again later.",
+    )
     result = await PaymentGatewayService(db).verify(
         tenant_id=ctx.tenant_id, actor_id=ctx.user.id, gateway_id=gateway_id
     )

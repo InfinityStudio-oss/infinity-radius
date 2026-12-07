@@ -14,6 +14,8 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
 
+from app.core.client_ip import client_ip
+
 logger = structlog.get_logger("app.request")
 
 REQUEST_ID_HEADER = "X-Request-ID"
@@ -31,6 +33,7 @@ class RequestIDMiddleware(BaseHTTPMiddleware):
             request_id=request_id,
             method=request.method,
             path=request.url.path,
+            client_ip=client_ip(request),
         )
 
         started_at = time.perf_counter()

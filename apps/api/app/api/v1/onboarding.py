@@ -4,9 +4,10 @@ Collection/Disbursement/payment-provider surface lives here — see
 app/services/onboarding.py's module docstring.
 """
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.client_ip import client_ip
 from app.core.context import AuthContext, get_auth_context
 from app.db.session import get_db
 from app.schemas.envelope import ApiResponse
@@ -18,6 +19,7 @@ from app.schemas.onboarding import (
     ResendVerificationResponse,
     TenantVerificationRead,
 )
+from app.services import abuse_limits
 from app.services.onboarding import OnboardingService
 
 router = APIRouter()
@@ -26,8 +28,14 @@ router = APIRouter()
 @router.post("/register", response_model=ApiResponse[OnboardingRegisterResponse], status_code=201)
 async def register(
     payload: OnboardingRegisterRequest,
+    request: Request,
     db: AsyncSession = Depends(get_db),
 ) -> ApiResponse[OnboardingRegisterResponse]:
+    await abuse_limits.enforce(
+        (abuse_limits.SIGNUP_PER_IP, client_ip(request)),
+        (abuse_limits.SIGNUP_PER_EMAIL, abuse_limits.email_key(str(payload.work_email))),
+        message="Too many sign-up attempts. Please try again later.",
+    )
     result = await OnboardingService(db).register(payload)
 
     return ApiResponse(
@@ -42,16 +50,22 @@ async def register(
     )
 
 
-@router.post(
-    "/resend-verification-email", response_model=ApiResponse[ResendVerificationResponse]
-)
+@router.post("/resend-verification-email", response_model=ApiResponse[ResendVerificationResponse])
 async def resend_verification_email(
     payload: ResendVerificationRequest,
+    request: Request,
     db: AsyncSession = Depends(get_db),
 ) -> ApiResponse[ResendVerificationResponse]:
     """Rate-limited by the global per-IP RateLimitMiddleware (see
     app.main) — deliberately returns the same response whether or not the
     email exists, so this can't be used to enumerate accounts."""
+    # Limited per IP and per (hashed) email whether or not the account
+    # exists, so the limit itself reveals nothing.
+    await abuse_limits.enforce(
+        (abuse_limits.RESEND_PER_IP, client_ip(request)),
+        (abuse_limits.RESEND_PER_EMAIL, abuse_limits.email_key(str(payload.email))),
+        message="Too many verification emails requested. Please try again later.",
+    )
     await OnboardingService(db).resend_verification_by_email(email=payload.email)
     return ApiResponse(
         data=ResendVerificationResponse(
@@ -75,9 +89,9 @@ async def get_account_status(
             data=AccountStatusRead(tenant_status="", email_verified=False, verification=None)
         )
 
-    tenant_status, email_verified, verification = await OnboardingService(
-        db
-    ).get_account_status(tenant_id=user.tenant_id, owner_id=user.id)
+    tenant_status, email_verified, verification = await OnboardingService(db).get_account_status(
+        tenant_id=user.tenant_id, owner_id=user.id
+    )
 
     return ApiResponse(
         data=AccountStatusRead(
