@@ -13,6 +13,7 @@ import structlog
 from structlog.types import Processor
 
 from app.core.config import get_settings
+from app.core.redaction import redact_event
 
 
 def configure_logging() -> None:
@@ -42,7 +43,15 @@ def configure_logging() -> None:
         structlog.dev.ConsoleRenderer() if is_dev else structlog.processors.JSONRenderer()
     )
     formatter = structlog.stdlib.ProcessorFormatter(
-        processors=[structlog.stdlib.ProcessorFormatter.remove_processors_meta, renderer],
+        # foreign_pre_chain renders stdlib records' tracebacks too; redact_event
+        # then runs on EVERY record — structlog's and plain logging's (uvicorn,
+        # celery, libraries) — right before rendering.
+        foreign_pre_chain=[structlog.processors.format_exc_info],
+        processors=[
+            structlog.stdlib.ProcessorFormatter.remove_processors_meta,
+            redact_event,
+            renderer,
+        ],
     )
 
     handler = logging.StreamHandler(sys.stdout)
@@ -53,5 +62,7 @@ def configure_logging() -> None:
     root_logger.setLevel(logging.INFO if not is_dev else logging.DEBUG)
 
     # Quiet the very chatty libraries down to warnings-and-up.
-    for noisy_logger in ("uvicorn.access", "sqlalchemy.engine"):
+    # httpx/httpcore log every outbound request URL at INFO; provider URLs
+    # are not ours to expose in logs.
+    for noisy_logger in ("uvicorn.access", "sqlalchemy.engine", "httpx", "httpcore"):
         logging.getLogger(noisy_logger).setLevel(logging.WARNING)
