@@ -7,6 +7,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.text import Line
+
 Language = Literal["en", "sw"]
 
 
@@ -80,7 +82,7 @@ class SmsTemplateUpdate(BaseModel):
 class SmsTemplatePreviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    event: str
+    event: Line
     body: str = Field(min_length=1, max_length=1000)
 
 

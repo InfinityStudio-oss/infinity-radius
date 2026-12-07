@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
+from app.core.text import Line, Name
+
 
 class LocationRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -23,7 +25,7 @@ class LocationRead(BaseModel):
 
 
 class LocationCreate(BaseModel):
-    name: str
-    region: str | None = None
-    city: str | None = None
-    address: str | None = None
+    name: Name
+    region: Line | None = None
+    city: Line | None = None
+    address: Line | None = None

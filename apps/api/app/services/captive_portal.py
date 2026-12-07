@@ -287,6 +287,10 @@ class CaptivePortalService:
         # THE authoritative amount. Server-derived from the package row,
         # never from the request.
         amount = Decimal(package.price_tzs)
+        if amount <= 0:
+            # A free package can't be paid for by mobile money; never send a
+            # zero (or, from legacy data, negative) charge to a provider.
+            raise DomainValidationError("This package can't be bought online")
 
         try:
             normalized_phone = normalize_tz_phone(phone)

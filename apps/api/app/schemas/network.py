@@ -3,6 +3,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
+from app.core.text import Line, Name, ShortCode
+
 
 class RouterRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -29,11 +31,11 @@ class RouterRead(BaseModel):
 
 
 class RouterCreate(BaseModel):
-    name: str
+    name: Name
     location_id: UUID | None = None
-    model: str | None = None
-    management_ip: str | None = None
-    mac_address: str | None = None
+    model: Line | None = None
+    management_ip: Line | None = None
+    mac_address: ShortCode | None = None
 
 
 class RouterHealthRead(BaseModel):

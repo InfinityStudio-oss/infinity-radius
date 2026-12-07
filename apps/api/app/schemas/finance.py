@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.enums import DestinationCode, LedgerDirection, SettlementMode, WalletBucket
 from app.core.money import Money
+from app.core.text import Line, Name, Notes, PhoneInput, ShortCode
 
 if TYPE_CHECKING:
     from app.models.finance import Transaction
@@ -112,10 +113,10 @@ class CollectionCreate(BaseModel):
     where the STK prompt goes."""
 
     customer_id: UUID | None = None
-    amount: Money
-    currency: str = "TZS"
-    phone: str
-    description: str | None = None
+    amount: Money = Field(gt=0, max_digits=14, decimal_places=2)
+    currency: ShortCode = "TZS"
+    phone: PhoneInput
+    description: Line | None = None
     # Only used when the tenant's own gateway requires them (Snippe);
     # otherwise ignored and never stored. Falls back to the customer record.
     customer_first_name: str | None = Field(default=None, max_length=100)
@@ -190,11 +191,11 @@ class WithdrawalDestinationRead(BaseModel):
 
 
 class WithdrawalDestinationCreate(BaseModel):
-    label: str
-    channel: str
+    label: Name
+    channel: ShortCode
     destination_code: DestinationCode
-    account_name: str | None = None
-    account_number: str | None = None
+    account_name: Line | None = None
+    account_number: Line | None = None
     is_default: bool = False
 
 
@@ -236,7 +237,12 @@ class WithdrawalRead(BaseModel):
 
 class WithdrawalCreate(BaseModel):
     destination_id: UUID
-    amount: Money = Field(description="Amount to withdraw, as a decimal string, e.g. \"15000.00\"")
+    amount: Money = Field(
+        gt=0,
+        max_digits=14,
+        decimal_places=2,
+        description='Amount to withdraw, as a decimal string, e.g. "15000.00"',
+    )
 
 
 class WithdrawalLookupPreviewRequest(BaseModel):
@@ -283,19 +289,23 @@ class WithdrawalTwoFactorConfirm(BaseModel):
 
 
 class WithdrawalApprovalRequest(BaseModel):
-    notes: str | None = None
+    notes: Notes | None = None
 
 
 class WithdrawalRejectionRequest(BaseModel):
-    reason: str = Field(min_length=1, description="Why this withdrawal is being rejected")
+    reason: str = Field(
+        min_length=1, max_length=2000, description="Why this withdrawal is being rejected"
+    )
 
 
 class WithdrawalCancellationRequest(BaseModel):
-    reason: str | None = None
+    reason: Notes | None = None
 
 
 class WithdrawalReversalRequest(BaseModel):
-    reason: str = Field(min_length=1, description="Why this completed disbursement is reversed")
+    reason: str = Field(
+        min_length=1, max_length=2000, description="Why this completed disbursement is reversed"
+    )
 
 
 class WithdrawalEventRead(BaseModel):
@@ -326,9 +336,9 @@ class TenantCommercialTermsRead(BaseModel):
 class TenantCommercialTermsCreate(BaseModel):
     commission_rate_percent: Money = Field(
         description="Platform commission rate for this tenant, as a percentage (0-100), "
-        "e.g. \"12.50\" for 12.5%."
+        'e.g. "12.50" for 12.5%.'
     )
-    notes: str | None = None
+    notes: Notes | None = None
 
 
 class WalletAdjustmentRequest(BaseModel):
@@ -338,8 +348,12 @@ class WalletAdjustmentRequest(BaseModel):
 
     wallet_bucket: WalletBucket
     direction: LedgerDirection
-    amount: Money = Field(description="Positive amount to move, e.g. \"5000.00\"")
-    reason: str = Field(min_length=1, description="Why this adjustment is being made")
+    amount: Money = Field(
+        gt=0, max_digits=14, decimal_places=2, description='Positive amount to move, e.g. "5000.00"'
+    )
+    reason: str = Field(
+        min_length=1, max_length=2000, description="Why this adjustment is being made"
+    )
 
 
 class TenantSettlementConfigRead(BaseModel):
@@ -357,4 +371,4 @@ class TenantSettlementConfigRead(BaseModel):
 
 class TenantSettlementConfigCreate(BaseModel):
     mode: SettlementMode
-    notes: str | None = None
+    notes: Notes | None = None

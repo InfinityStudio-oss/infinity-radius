@@ -12,6 +12,7 @@ re-returned by a later read.
 
 import base64
 import ipaddress
+import re
 import secrets
 from uuid import UUID
 
@@ -39,6 +40,25 @@ RADIUS_AUTH_PORT = 1812
 RADIUS_ACCT_PORT = 1813
 # The hotspot bridge the generated router config creates.
 HOTSPOT_BRIDGE = "bridge-hotspot"
+
+
+def _nas_client_name(router: Router) -> str:
+    """FreeRADIUS client identifier: derived from the router's id, never its
+    tenant-typed name. The blocks below are pasted into the SHARED Network
+    VPS's clients.conf / wg0.conf, so a name with spaces, braces or a
+    newline could break FreeRADIUS for every tenant or smuggle extra
+    config lines (e.g. an AllowedIPs route) into the shared server."""
+    return f"ib-{router.id.hex}"
+
+
+_LABEL_UNSAFE = re.compile(r"[^A-Za-z0-9 ._()-]")
+
+
+def _config_label(router: Router) -> str:
+    """The router's name, reduced to characters that are inert in a config
+    comment (no newline, no brace, no '='), for a human reading the file."""
+    label = _LABEL_UNSAFE.sub("", router.name).strip()[:60]
+    return f"{label or 'router'} ({router.id})"
 
 
 def _generate_wireguard_keypair() -> tuple[str, str]:
@@ -150,7 +170,8 @@ class RouterProvisioningService:
             f"/ip/address add address={tunnel_ip}/32 interface=wg-radius"
         )
         server_peer_block = (
-            f"[Peer]\n# {router.name}\nPublicKey = {public_key}\nAllowedIPs = {tunnel_ip}/32"
+            f"[Peer]\n# {_config_label(router)}\n"
+            f"PublicKey = {public_key}\nAllowedIPs = {tunnel_ip}/32"
         )
 
         return WireGuardConfigResult(
@@ -205,10 +226,11 @@ class RouterProvisioningService:
             f"/ppp/aaa set use-radius=yes accounting=yes interim-update=5m"
         )
         nas_client_block = (
-            f"client {router.name} {{\n"
+            f"# {_config_label(router)}\n"
+            f"client {_nas_client_name(router)} {{\n"
             f"    ipaddr     = {router.wireguard_tunnel_ip}\n"
             f"    secret     = {secret}\n"
-            f"    shortname  = {router.name}\n"
+            f"    shortname  = {_nas_client_name(router)}\n"
             f"    nas_type   = mikrotik\n"
             f"    require_message_authenticator = yes\n"
             f"}}"

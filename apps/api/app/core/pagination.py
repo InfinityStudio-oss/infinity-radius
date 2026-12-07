@@ -33,16 +33,14 @@ def list_params(
     request: Request,
     page: int = Query(default=1, ge=1, description="1-indexed page number"),
     page_size: int = Query(default=20, ge=1, le=100, description="Rows per page (max 100)"),
-    search: str | None = Query(default=None, description="Free-text search"),
+    search: str | None = Query(default=None, max_length=200, description="Free-text search"),
     sort: str | None = Query(
         default=None,
         description="Column to sort by; prefix with - for descending, e.g. -created_at",
     ),
 ) -> ListParams:
     filters = {
-        key: value
-        for key, value in request.query_params.items()
-        if key not in _RESERVED_QUERY_KEYS
+        key: value for key, value in request.query_params.items() if key not in _RESERVED_QUERY_KEYS
     }
     return ListParams(page=page, page_size=page_size, search=search, sort=sort, filters=filters)
 

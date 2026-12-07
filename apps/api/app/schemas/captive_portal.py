@@ -11,6 +11,7 @@ from uuid import UUID
 from pydantic import BaseModel, Field
 
 from app.core.money import Money
+from app.core.text import PhoneInput, ShortCode, TokenInput
 
 ResolveStatus = Literal["ok", "invalid_token", "router_not_found"]
 
@@ -55,11 +56,11 @@ class CaptivePortalPackageRead(BaseModel):
 class CaptivePortalSessionRequest(BaseModel):
     """Starts a payment session from an already-signed router token."""
 
-    router: str
+    router: TokenInput
     # Correlation/troubleshooting only. NEVER authentication: a MAC is
     # trivially spoofable and is frequently absent (randomized MACs, or a
     # redirect that did not carry one).
-    mac_address: str | None = None
+    mac_address: ShortCode | None = None
 
 
 class CaptivePortalSessionResult(BaseModel):
@@ -70,7 +71,7 @@ class CaptivePortalSessionResult(BaseModel):
     resolves to.
     """
 
-    intent_token: str
+    intent_token: TokenInput
     expires_at: datetime
 
 
@@ -84,9 +85,9 @@ class CaptivePortalPaymentInitiateRequest(BaseModel):
     not payable as TZS 1 by any request shape this model accepts.
     """
 
-    intent_token: str
+    intent_token: TokenInput
     package_id: UUID
-    phone: str
+    phone: PhoneInput
     # Asked only when the tenant's own gateway requires them (Snippe; see
     # PublicPortalConfig.requires_customer_details). Ignored otherwise.
     first_name: str | None = Field(default=None, max_length=100)

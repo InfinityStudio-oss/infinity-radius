@@ -12,6 +12,7 @@ from app.core.enums import (
     PackageStatus,
 )
 from app.core.money import Money
+from app.core.text import Notes
 from app.core.units import SpeedUnit, ValidityUnit, speed_to_kbps, validity_to_minutes
 
 
@@ -89,8 +90,8 @@ class _PackageUnits(BaseModel):
 
 class PackageCreate(_PackageUnits):
     name: str = Field(min_length=1, max_length=120)
-    description: str | None = None
-    price_tzs: Money
+    description: Notes | None = None
+    price_tzs: Money = Field(ge=0, max_digits=14, decimal_places=2)
     duration_minutes: int | None = Field(default=None, gt=0)
     bytes_limit: int | None = Field(default=None, gt=0)
     download_speed_kbps: int | None = Field(default=None, gt=0)
@@ -119,8 +120,8 @@ class PackageUpdate(_PackageUnits):
     optional limit (unlimited data, no speed cap, no expiry)."""
 
     name: str | None = Field(default=None, min_length=1, max_length=120)
-    description: str | None = None
-    price_tzs: Money | None = None
+    description: Notes | None = None
+    price_tzs: Money | None = Field(default=None, ge=0, max_digits=14, decimal_places=2)
     duration_minutes: int | None = Field(default=None, gt=0)
     bytes_limit: int | None = Field(default=None, gt=0)
     download_speed_kbps: int | None = Field(default=None, gt=0)
