@@ -178,6 +178,17 @@ body {
   color-scheme: light;
 }
 
+/* `body` resolves its text color from the base (dark-navy) tokens, and an
+   inherited `color` is the already-computed value: redefining
+   --color-on-surface below body does not change it. Without this, any text
+   that doesn't set its own color (table cells, plain spans) renders pale
+   lavender on white in the light theme. Re-resolve it on the wrappers that
+   own the workspace palette. */
+.tenant-light,
+.super-admin-light {
+  color: var(--color-on-surface);
+}
+
 
 /**
  * ACCENT — set by ThemeRoot's data-accent. Three shades per accent:
