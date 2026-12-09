@@ -278,7 +278,8 @@ Revises `d5e7f9a1b3c6`. Additive:
 - new `platform_subscription_plan_versions` (version 1 backfilled for every
   plan) and `platform_subscription_adjustments`, both with RLS on;
 - payments: `plan_id`, `plan_version_id`, `previous_period_end`
-  (backfilled where it can be matched);
+  (plan and version backfilled where they match; `previous_period_end` is
+  set for new payments only, so older payments show no "before" date);
 - subscriptions: `activation_source` (backfilled `LEGACY`, `PAYMENT` or
   `TRIAL`), `scheduled_plan_code`, `scheduled_plan_effective_at`;
 - the immutability triggers above, and the six permissions.
