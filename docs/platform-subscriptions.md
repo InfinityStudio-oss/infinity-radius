@@ -195,6 +195,9 @@ about: `PAYMENT`, `ADMIN_OVERRIDE`, `PROMOTION`, `TRIAL` or `LEGACY`.
 "Active paid" counts only `PAYMENT`.
 
 Suspension stays a separate tenant action (now behind a confirmation dialog).
+Suspend and Reactivate both record the admin's reason in the audit log
+(`TENANT_SUSPENDED` / `TENANT_REACTIVATED` metadata); the reactivation email
+never includes it.
 A payment or an override never lifts it.
 
 The tenant gets an in-app notification for every tenant-visible change,

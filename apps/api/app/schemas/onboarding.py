@@ -187,3 +187,10 @@ class TenantFeatureFlagsRead(BaseModel):
 
 class AdminSuspendTenantRequest(BaseModel):
     reason: str | None = Field(default=None, max_length=1000)
+
+
+class AdminReactivateTenantRequest(BaseModel):
+    """The body is optional; the reason is recorded in the audit log only and
+    is never sent to the business."""
+
+    reason: str | None = Field(default=None, max_length=1000)

@@ -260,7 +260,9 @@ class AdminTenantService:
 
         return tenant
 
-    async def reactivate(self, *, tenant_id: uuid.UUID, actor_id: uuid.UUID) -> Tenant:
+    async def reactivate(
+        self, *, tenant_id: uuid.UUID, actor_id: uuid.UUID, reason: str | None = None
+    ) -> Tenant:
         tenant = await self.tenant_repo.get_by_id(tenant_id=None, id=tenant_id)
         if tenant is None:
             raise NotFoundError("Tenant not found")
@@ -273,6 +275,8 @@ class AdminTenantService:
             action="TENANT_REACTIVATED",
             target_type="tenant",
             target_id=tenant_id,
+            # Audit only: the reactivation email deliberately omits it.
+            metadata={"reason": reason} if reason else None,
         )
         await self.db.commit()
         await self.db.refresh(tenant)

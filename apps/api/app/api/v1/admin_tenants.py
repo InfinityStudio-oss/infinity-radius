@@ -15,6 +15,7 @@ from app.core.security import AuthenticatedUser, require_role
 from app.db.session import get_db
 from app.schemas.envelope import ApiListResponse, ApiResponse, PaginationMeta
 from app.schemas.onboarding import (
+    AdminReactivateTenantRequest,
     AdminRejectTenantRequest,
     AdminRequestMoreInformationRequest,
     AdminSetFeatureFlagRequest,
@@ -108,10 +109,13 @@ async def suspend_tenant(
 @router.post("/{tenant_id}/reactivate", response_model=ApiResponse[TenantRead])
 async def reactivate_tenant(
     tenant_id: UUID,
+    payload: AdminReactivateTenantRequest | None = None,
     user: AuthenticatedUser = Depends(require_super_admin),
     db: AsyncSession = Depends(get_db),
 ) -> ApiResponse[TenantRead]:
-    tenant = await AdminTenantService(db).reactivate(tenant_id=tenant_id, actor_id=user.id)
+    tenant = await AdminTenantService(db).reactivate(
+        tenant_id=tenant_id, actor_id=user.id, reason=payload.reason if payload else None
+    )
     return ApiResponse(data=TenantRead.model_validate(tenant))
 
 

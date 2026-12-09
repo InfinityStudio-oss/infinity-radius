@@ -207,6 +207,42 @@ def test_suspend_and_reactivate_tenant() -> None:
         assert restored.status_code == 200
 
 
+def test_reactivate_records_reason_in_audit_log_only() -> None:
+    with SeededContext() as ctx:
+        tenant_id = ctx.new_tenant(status="SUSPENDED")
+        ctx.new_tenant_verification(tenant_id=tenant_id, status="APPROVED")
+        ctx.new_user(role_code="TENANT_OWNER", tenant_id=tenant_id)
+        admin_id = ctx.new_user(role_code="SUPER_ADMIN", tenant_id=None)
+
+        # What the admin UI sends: reason plus the confirmation flag.
+        response = client.post(
+            f"/api/v1/admin/tenants/{tenant_id}/reactivate",
+            headers=auth_header(user_id=admin_id),
+            json={"reason": "Dispute resolved with owner", "confirm": True},
+        )
+        assert response.status_code == 200
+        assert response.json()["data"]["status"] == "ACTIVE"
+
+        assert ctx._conn is not None
+        with ctx._conn.cursor() as cur:
+            cur.execute(
+                "SELECT metadata, actor_id FROM audit_logs "
+                "WHERE action = 'TENANT_REACTIVATED' AND target_id = %s",
+                (str(tenant_id),),
+            )
+            rows = cur.fetchall()
+        assert len(rows) == 1
+        assert rows[0][0] == {"reason": "Dispute resolved with owner"}
+        assert str(rows[0][1]) == str(admin_id)
+
+        too_long = client.post(
+            f"/api/v1/admin/tenants/{tenant_id}/reactivate",
+            headers=auth_header(user_id=admin_id),
+            json={"reason": "x" * 1001},
+        )
+        assert too_long.status_code == 422
+
+
 def test_list_queue_filters_by_status() -> None:
     with SeededContext() as ctx_a, SeededContext() as ctx_b:
         admin_id = ctx_a.new_user(role_code="SUPER_ADMIN", tenant_id=None)
