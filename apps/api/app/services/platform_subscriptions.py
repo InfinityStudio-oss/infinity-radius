@@ -33,7 +33,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import structlog
-from sqlalchemy import func, or_, select
+from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -56,6 +56,7 @@ from app.models.platform_subscription import (
     PlatformSubscriptionNotice,
     PlatformSubscriptionPayment,
     PlatformSubscriptionPlan,
+    PlatformSubscriptionPlanVersion,
 )
 from app.models.tenancy import Profile, Tenant
 from app.repositories.finance import TransactionRepository
@@ -113,6 +114,17 @@ _BLOCKED = frozenset(
 )
 
 _PENDING_TX = frozenset(s.value for s in CollectionStatus if s not in COLLECTION_TERMINAL_STATUSES)
+
+
+class ActivationSource(StrEnum):
+    """How a tenant's current entitlement came about. An admin grant is
+    recorded as ADMIN_OVERRIDE or PROMOTION and never as a payment."""
+
+    TRIAL = "TRIAL"
+    PAYMENT = "PAYMENT"
+    ADMIN_OVERRIDE = "ADMIN_OVERRIDE"
+    PROMOTION = "PROMOTION"
+    LEGACY = "LEGACY"
 
 
 class PaymentState(StrEnum):
@@ -295,18 +307,37 @@ class PlanView:
     promotion_label: str | None
     is_active: bool
     sort_order: int
+    is_custom: bool = False
+
+
+def _is_custom(p: PlatformSubscriptionPlan) -> bool:
+    return getattr(p, "tenant_id", None) is not None
 
 
 def plan_views(plans: list[PlatformSubscriptionPlan]) -> list[PlanView]:
-    """Savings come only from authoritative plan data: the normal price of
-    an N-month plan is N x the 1-month plan's price. No 1-month plan, or a
-    plan that is not cheaper, shows no saving (never a made-up one)."""
-    monthly = next((p for p in plans if p.duration_months == 1), None)
+    """Savings come only from authoritative plan data: an explicit normal
+    price set by a Platform Admin, else N x the public 1-month plan's price.
+    No 1-month plan, or a plan that is not cheaper, shows no saving (never a
+    made-up one)."""
+    monthly = next(
+        (
+            p
+            for p in plans
+            if p.duration_months == 1
+            and not _is_custom(p)
+            and getattr(p, "archived_at", None) is None
+        ),
+        None,
+    )
     monthly_price = Decimal(monthly.price_tzs) if monthly is not None else None
     out: list[PlanView] = []
     for p in sorted(plans, key=lambda x: (x.sort_order, x.duration_months)):
         price = Decimal(p.price_tzs)
-        normal = monthly_price * p.duration_months if monthly_price is not None else price
+        explicit = getattr(p, "normal_price_tzs", None)
+        if explicit is not None:
+            normal = Decimal(explicit)
+        else:
+            normal = monthly_price * p.duration_months if monthly_price is not None else price
         savings = normal - price if normal > price else Decimal("0")
         out.append(
             PlanView(
@@ -322,9 +353,23 @@ def plan_views(plans: list[PlatformSubscriptionPlan]) -> list[PlanView]:
                 promotion_label=p.promotion_label,
                 is_active=p.is_active,
                 sort_order=p.sort_order,
+                is_custom=_is_custom(p),
             )
         )
     return out
+
+
+def purchasable_plan_filter(tenant_id: UUID | None) -> Any:
+    """Plans a tenant may see and buy: active, not archived, and either
+    public or this tenant's own custom plan. Never another tenant's."""
+    owner: ColumnElement[bool] = PlatformSubscriptionPlan.tenant_id.is_(None)
+    if tenant_id is not None:
+        owner = or_(owner, PlatformSubscriptionPlan.tenant_id == tenant_id)
+    return (
+        PlatformSubscriptionPlan.is_active.is_(True)
+        & PlatformSubscriptionPlan.archived_at.is_(None)
+        & owner
+    )
 
 
 # --------------------------------------------------------------- service
@@ -373,10 +418,24 @@ class PlatformSubscriptionService:
             ev = evaluate(sub, tenant_status=tenant_status, now=now, payment_pending=True)
         return sub, ev
 
-    async def plans(self, *, active_only: bool = True) -> list[PlanView]:
-        rows = list((await self.db.execute(select(PlatformSubscriptionPlan))).scalars().all())
-        views = plan_views(rows)
-        return [v for v in views if v.is_active] if active_only else views
+    async def plans(
+        self, *, active_only: bool = True, tenant_id: UUID | None = None
+    ) -> list[PlanView]:
+        """Tenant-facing plans (public, plus this tenant's own custom plan).
+        With active_only=False: every plan this tenant could have bought,
+        for labelling history (still never another tenant's custom plan)."""
+        owner: ColumnElement[bool] = PlatformSubscriptionPlan.tenant_id.is_(None)
+        if tenant_id is not None:
+            owner = or_(owner, PlatformSubscriptionPlan.tenant_id == tenant_id)
+        rows = list(
+            (await self.db.execute(select(PlatformSubscriptionPlan).where(owner))).scalars().all()
+        )
+        # plan_views takes the savings baseline from the public 1-month plan.
+        visible = plan_views(rows)
+        if not active_only:
+            return visible
+        archived = {r.code for r in rows if r.archived_at is not None}
+        return [v for v in visible if v.is_active and v.code not in archived]
 
     async def history(
         self, tenant_id: UUID
@@ -428,6 +487,7 @@ class PlatformSubscriptionService:
         sub = PlatformSubscription(tenant_id=tenant.id)
         if enabled:
             sub.status = SubscriptionStatus.TRIAL.value
+            sub.activation_source = ActivationSource.TRIAL.value
             sub.trial_started_at = now
             sub.trial_ends_at = now + timedelta(
                 days=get_settings().platform_subscription_trial_days
@@ -436,6 +496,7 @@ class PlatformSubscriptionService:
             sub.status = SubscriptionStatus.ACTIVE.value
             sub.access_exempt = True
             sub.exempt_reason = "approved_while_billing_off"
+            sub.activation_source = ActivationSource.LEGACY.value
         try:
             async with self.db.begin_nested():
                 self.db.add(sub)
@@ -483,7 +544,7 @@ class PlatformSubscriptionService:
             await self.db.execute(
                 select(PlatformSubscriptionPlan).where(
                     PlatformSubscriptionPlan.code == plan_code.strip().upper(),
-                    PlatformSubscriptionPlan.is_active.is_(True),
+                    purchasable_plan_filter(tenant_id),
                 )
             )
         ).scalar_one_or_none()
@@ -506,6 +567,7 @@ class PlatformSubscriptionService:
                 status=SubscriptionStatus.ACTIVE.value,
                 access_exempt=True,
                 exempt_reason="created_at_payment",
+                activation_source=ActivationSource.LEGACY.value,
             )
             self.db.add(sub)
             await self.db.flush()
@@ -558,6 +620,8 @@ class PlatformSubscriptionService:
             amount_tzs=str(amount),
             currency="TZS",
             requested_by=actor_id,
+            plan_id=plan.id,
+            plan_version_id=await self._current_version_id(plan),
         )
         self.db.add(payment)
         await self.db.flush()
@@ -585,6 +649,16 @@ class PlatformSubscriptionService:
             description=f"Infinity Billing subscription - {plan.label}",
         )
         return payment, transaction, True
+
+    async def _current_version_id(self, plan: PlatformSubscriptionPlan) -> UUID | None:
+        return (
+            await self.db.execute(
+                select(PlatformSubscriptionPlanVersion.id).where(
+                    PlatformSubscriptionPlanVersion.plan_id == plan.id,
+                    PlatformSubscriptionPlanVersion.version == plan.current_version,
+                )
+            )
+        ).scalar_one_or_none()
 
     async def get_payment(
         self, *, tenant_id: UUID, payment_id: UUID
@@ -673,6 +747,7 @@ class PlatformSubscriptionService:
 
         now = datetime.now(UTC)
         previous_end = sub.current_period_end
+        previous_entitlement_end = previous_end or sub.trial_ends_at
         renewal = previous_end is not None and previous_end > now and not sub.access_exempt
         if renewal:
             assert previous_end is not None
@@ -688,6 +763,12 @@ class PlatformSubscriptionService:
         sub.current_period_end = end
         sub.plan_code = payment.plan_code
         sub.last_payment_at = now
+        sub.activation_source = ActivationSource.PAYMENT.value
+        # The tenant's paid choice supersedes a plan change an admin had
+        # scheduled for later (recorded in the audit metadata below).
+        superseded_schedule = sub.scheduled_plan_code
+        sub.scheduled_plan_code = None
+        sub.scheduled_plan_effective_at = None
         if sub.access_exempt:
             # Paying opts a legacy tenant into billing: from now on its
             # access follows what it paid for.
@@ -702,6 +783,7 @@ class PlatformSubscriptionService:
         payment.period_end = end
         payment.applied_at = now
         payment.is_renewal = renewal
+        payment.previous_period_end = previous_entitlement_end
         await self.db.flush()
 
         common = {
@@ -712,6 +794,8 @@ class PlatformSubscriptionService:
             "period_start": start.isoformat(),
             "period_end": end.isoformat(),
         }
+        if superseded_schedule:
+            common["superseded_scheduled_plan"] = superseded_schedule
         await write_audit_log(
             self.db,
             tenant_id=sub.tenant_id,
@@ -780,12 +864,14 @@ class PlatformSubscriptionService:
         subject_id: UUID,
         always: bool = False,
         send_sms: bool = True,
+        channels: frozenset[str] | None = None,
     ) -> None:
         """Queues the email notice (sent by the scheduler) and the SMS (via
         the platform SMS outbox). Both deduplicated by (kind, anchor), so a
         re-run never notifies twice. Never raises into the caller's
         financial transaction: a failure here is logged and dropped."""
-        channels = reminder_channels() if not always else frozenset({"email", "sms"})
+        if channels is None:
+            channels = reminder_channels() if not always else frozenset({"email", "sms"})
         owner = await self._owner(tenant.id)
         if "email" in channels and owner is not None and owner.email:
             notice = PlatformSubscriptionNotice(
@@ -883,6 +969,13 @@ class PlatformSubscriptionService:
             if not billing_enabled_for(tenant.id):
                 continue
             counts["evaluated"] += 1
+            if (
+                sub.scheduled_plan_code
+                and sub.scheduled_plan_effective_at is not None
+                and sub.scheduled_plan_effective_at <= now
+            ):
+                await self._apply_scheduled_plan(sub)
+                counts["scheduled_plans"] = counts.get("scheduled_plans", 0) + 1
             ev = evaluate(sub, tenant_status=tenant.status, now=now)
             new_status = _persisted_status(ev)
             if new_status != sub.status:
@@ -894,6 +987,29 @@ class PlatformSubscriptionService:
                 counts["reminders"] += await self._reminders(sub, tenant, ev, now)
         await self.db.flush()
         return counts
+
+    async def _apply_scheduled_plan(self, sub: PlatformSubscription) -> None:
+        """A Platform Admin scheduled this plan for later. It changes the
+        current plan only; coverage dates were decided (and audited) when it
+        was scheduled."""
+        old, new = sub.plan_code, sub.scheduled_plan_code
+        effective = sub.scheduled_plan_effective_at
+        sub.plan_code = new
+        sub.scheduled_plan_code = None
+        sub.scheduled_plan_effective_at = None
+        await write_audit_log(
+            self.db,
+            tenant_id=sub.tenant_id,
+            actor_id=None,
+            action="platform_subscription.scheduled_plan_applied",
+            target_type="platform_subscription",
+            target_id=sub.id,
+            metadata={
+                "old_plan": old,
+                "new_plan": new,
+                "effective_at": effective.isoformat() if effective else None,
+            },
+        )
 
     async def _on_transition(
         self, sub: PlatformSubscription, tenant: Tenant, old: str, new: str
@@ -970,286 +1086,6 @@ class PlatformSubscriptionService:
             return 1
         return 0
 
-    # ---------------------------------------------------------------- admin
-
-    async def admin_overview(self, *, now: datetime | None = None) -> dict[str, Any]:
-        now = now or datetime.now(UTC)
-        local_now = now.astimezone(TZ)
-        day_start = local_now.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(UTC)
-        month_start = local_now.replace(
-            day=1, hour=0, minute=0, second=0, microsecond=0
-        ).astimezone(UTC)
-
-        async def revenue(since: datetime) -> Decimal:
-            value = (
-                await self.db.execute(
-                    select(
-                        func.coalesce(func.sum(PlatformSubscriptionPayment.amount_tzs), 0)
-                    ).where(PlatformSubscriptionPayment.applied_at >= since)
-                )
-            ).scalar_one()
-            return Decimal(value)
-
-        renewals = (
-            await self.db.execute(
-                select(func.count()).where(
-                    PlatformSubscriptionPayment.applied_at >= month_start,
-                    PlatformSubscriptionPayment.is_renewal.is_(True),
-                )
-            )
-        ).scalar_one()
-        counts = {s.value: 0 for s in SubscriptionStatus}
-        exempt = 0
-        rows = (
-            await self.db.execute(
-                select(PlatformSubscription, Tenant.status).join(
-                    Tenant, Tenant.id == PlatformSubscription.tenant_id
-                )
-            )
-        ).all()
-        active_paid = 0
-        for sub, tenant_status in rows:
-            ev = evaluate(sub, tenant_status=tenant_status, now=now)
-            if ev.exempt and ev.status != SubscriptionStatus.SUSPENDED:
-                exempt += 1
-                continue
-            assert ev.status is not None
-            counts[ev.status.value] += 1
-            if ev.status in (SubscriptionStatus.ACTIVE, SubscriptionStatus.EXPIRING) and (
-                sub.current_period_end is not None
-            ):
-                active_paid += 1
-        return {
-            "revenue_today_tzs": await revenue(day_start),
-            "revenue_month_tzs": await revenue(month_start),
-            "active_paid_tenants": active_paid,
-            "trial_tenants": counts[SubscriptionStatus.TRIAL.value],
-            "expired_tenants": counts[SubscriptionStatus.EXPIRED.value]
-            + counts[SubscriptionStatus.TRIAL_EXPIRED.value],
-            "suspended_tenants": counts[SubscriptionStatus.SUSPENDED.value],
-            "exempt_tenants": exempt,
-            "renewals_this_month": int(renewals),
-            "enforcement_enabled": get_settings().platform_subscriptions_enabled,
-            "pilot_tenants": len(_pilot_ids()),
-        }
-
-    async def admin_list(
-        self, *, search: str | None, status: str | None, now: datetime | None = None
-    ) -> list[dict[str, Any]]:
-        now = now or datetime.now(UTC)
-        stmt = (
-            select(Tenant, PlatformSubscription)
-            .outerjoin(PlatformSubscription, PlatformSubscription.tenant_id == Tenant.id)
-            .where(Tenant.status.in_([TenantStatus.ACTIVE.value, TenantStatus.SUSPENDED.value]))
-            .order_by(Tenant.name)
-        )
-        if search:
-            stmt = stmt.where(Tenant.name.ilike(f"%{search.strip()}%"))
-        last_payments: dict[UUID, PlatformSubscriptionPayment] = {}
-        for p in (
-            await self.db.execute(
-                select(PlatformSubscriptionPayment)
-                .where(PlatformSubscriptionPayment.applied_at.is_not(None))
-                .order_by(PlatformSubscriptionPayment.applied_at.desc())
-            )
-        ).scalars():
-            last_payments.setdefault(p.tenant_id, p)
-        out: list[dict[str, Any]] = []
-        for tenant, sub in (await self.db.execute(stmt)).all():
-            ev = evaluate(sub, tenant_status=tenant.status, now=now)
-            row_status = ev.status.value if ev.status else "NONE"
-            if status:
-                wanted = status.upper()
-                if wanted == "EXEMPT":
-                    if not ev.exempt:
-                        continue
-                elif wanted != row_status or (ev.exempt and wanted == "ACTIVE"):
-                    continue
-            last = last_payments.get(tenant.id)
-            out.append(
-                {
-                    "tenant_id": tenant.id,
-                    "tenant_name": tenant.name,
-                    "status": row_status,
-                    "exempt": ev.exempt,
-                    "exempt_reason": sub.exempt_reason if sub else None,
-                    "billing_enabled": billing_enabled_for(tenant.id),
-                    "trial_ends_at": sub.trial_ends_at if sub else None,
-                    "plan_code": sub.plan_code if sub else None,
-                    "current_period_end": sub.current_period_end if sub else None,
-                    "last_payment_at": last.applied_at if last else None,
-                    "last_payment_amount_tzs": Decimal(last.amount_tzs) if last else None,
-                }
-            )
-        return out
-
-    async def admin_update_plan(
-        self,
-        *,
-        code: str,
-        actor_id: UUID,
-        price_tzs: Decimal | None,
-        label: str | None,
-        promotion_label: str | None,
-        clear_promotion: bool,
-        is_active: bool | None,
-        sort_order: int | None,
-    ) -> PlatformSubscriptionPlan:
-        plan = (
-            await self.db.execute(
-                select(PlatformSubscriptionPlan)
-                .where(PlatformSubscriptionPlan.code == code.upper())
-                .with_for_update()
-            )
-        ).scalar_one_or_none()
-        if plan is None:
-            raise NotFoundError("Plan not found")
-        before = {
-            "price_tzs": str(plan.price_tzs),
-            "label": plan.label,
-            "promotion_label": plan.promotion_label,
-            "is_active": plan.is_active,
-            "sort_order": plan.sort_order,
-        }
-        if price_tzs is not None:
-            if price_tzs <= 0 or price_tzs != price_tzs.quantize(Decimal("0.01")):
-                raise DomainValidationError("Price must be a positive TZS amount")
-            plan.price_tzs = str(price_tzs)
-        if label is not None:
-            plan.label = label.strip()
-        if clear_promotion:
-            plan.promotion_label = None
-        elif promotion_label is not None:
-            plan.promotion_label = promotion_label.strip() or None
-        if is_active is not None:
-            if not is_active:
-                others = (
-                    await self.db.execute(
-                        select(func.count()).where(
-                            PlatformSubscriptionPlan.is_active.is_(True),
-                            PlatformSubscriptionPlan.id != plan.id,
-                        )
-                    )
-                ).scalar_one()
-                if int(others) == 0:
-                    raise DomainValidationError("At least one plan must stay available")
-            plan.is_active = is_active
-        if sort_order is not None:
-            plan.sort_order = sort_order
-        plan.updated_by = actor_id
-        await self.db.flush()
-        await write_audit_log(
-            self.db,
-            tenant_id=None,
-            actor_id=actor_id,
-            action="platform_subscription.plan_updated",
-            target_type="platform_subscription_plan",
-            target_id=plan.id,
-            metadata={
-                "code": plan.code,
-                "before": before,
-                "after": {
-                    "price_tzs": str(plan.price_tzs),
-                    "label": plan.label,
-                    "promotion_label": plan.promotion_label,
-                    "is_active": plan.is_active,
-                    "sort_order": plan.sort_order,
-                },
-            },
-        )
-        return plan
-
-    async def admin_extend(
-        self, *, tenant_id: UUID, actor_id: UUID, days: int, reason: str
-    ) -> PlatformSubscription:
-        """Manual extension: never silent. Extends the paid period if the
-        tenant has ever paid, otherwise the trial, from whichever is later
-        of its current end and now."""
-        if not 1 <= days <= 366:
-            raise DomainValidationError("Extension must be between 1 and 366 days")
-        if len(reason.strip()) < 5:
-            raise DomainValidationError("A reason is required")
-        sub = await self.get(tenant_id, for_update=True)
-        if sub is None:
-            raise NotFoundError("This business has no platform subscription")
-        if sub.access_exempt:
-            raise DomainValidationError(
-                "This business has legacy access. Start its trial before extending."
-            )
-        now = datetime.now(UTC)
-        if sub.current_period_end is not None:
-            field = "current_period_end"
-            before = sub.current_period_end
-            sub.current_period_end = max(before, now) + timedelta(days=days)
-            after = sub.current_period_end
-        else:
-            field = "trial_ends_at"
-            before = sub.trial_ends_at or now
-            sub.trial_ends_at = max(before, now) + timedelta(days=days)
-            after = sub.trial_ends_at
-        tenant = await self.db.get(Tenant, tenant_id)
-        sub.status = _persisted_status(
-            evaluate(sub, tenant_status=tenant.status if tenant else None, now=now)
-        )
-        await self.db.flush()
-        await write_audit_log(
-            self.db,
-            tenant_id=tenant_id,
-            actor_id=actor_id,
-            action="platform_subscription.manual_extension",
-            target_type="platform_subscription",
-            target_id=sub.id,
-            metadata={
-                "field": field,
-                "days": days,
-                "reason": reason.strip(),
-                "before": before.isoformat(),
-                "after": after.isoformat(),
-            },
-        )
-        return sub
-
-    async def admin_start_trial(
-        self, *, tenant_id: UUID, actor_id: UUID, reason: str
-    ) -> PlatformSubscription:
-        """Moves a legacy/exempt tenant onto billing: a fresh trial from
-        now. The only way an exempt tenant ever becomes lockable."""
-        if len(reason.strip()) < 5:
-            raise DomainValidationError("A reason is required")
-        tenant = await self.db.get(Tenant, tenant_id)
-        if tenant is None or tenant.status not in (
-            TenantStatus.ACTIVE.value,
-            TenantStatus.SUSPENDED.value,
-        ):
-            raise NotFoundError("Approved business not found")
-        sub = await self.get(tenant_id, for_update=True)
-        if sub is None:
-            sub = PlatformSubscription(tenant_id=tenant_id, status=SubscriptionStatus.TRIAL.value)
-            self.db.add(sub)
-        elif not sub.access_exempt:
-            raise DomainValidationError("This business is already on platform billing")
-        now = datetime.now(UTC)
-        sub.access_exempt = False
-        sub.exempt_reason = None
-        sub.trial_started_at = now
-        sub.trial_ends_at = now + timedelta(days=get_settings().platform_subscription_trial_days)
-        sub.status = _persisted_status(evaluate(sub, tenant_status=tenant.status, now=now))
-        await self.db.flush()
-        await write_audit_log(
-            self.db,
-            tenant_id=tenant_id,
-            actor_id=actor_id,
-            action="platform_subscription.trial_started",
-            target_type="platform_subscription",
-            target_id=sub.id,
-            metadata={
-                "manual": True,
-                "reason": reason.strip(),
-                "trial_ends_at": sub.trial_ends_at.isoformat(),
-            },
-        )
-        return sub
-
 
 async def run_scheduler(db: AsyncSession) -> dict[str, int]:
     """One scheduler run: transitions + reminders, then the email outbox.
@@ -1264,6 +1100,7 @@ async def run_scheduler(db: AsyncSession) -> dict[str, int]:
 
 __all__ = [
     "PLATFORM_SUBSCRIPTION_FLOW",
+    "ActivationSource",
     "Evaluation",
     "PaymentState",
     "PlanView",
@@ -1276,5 +1113,6 @@ __all__ = [
     "format_local_date",
     "payment_state",
     "plan_views",
+    "purchasable_plan_filter",
     "run_scheduler",
 ]

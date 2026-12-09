@@ -100,7 +100,9 @@ interface NotificationItem {
     | "platform_trial_expired"
     | "platform_subscription_expiring"
     | "platform_subscription_expired"
-    | "platform_payment_success";
+    | "platform_payment_success"
+    | "platform_subscription_updated"
+    | "platform_plan_scheduled";
   occurred_at: string;
   amount: string | null;
   currency: string | null;
@@ -121,6 +123,8 @@ const NOTIFICATION_HREF: Record<NotificationItem["type"], string> = {
   platform_subscription_expiring: "/dashboard/account/subscription",
   platform_subscription_expired: "/dashboard/account/subscription",
   platform_payment_success: "/dashboard/account/subscription",
+  platform_subscription_updated: "/dashboard/account/subscription",
+  platform_plan_scheduled: "/dashboard/account/subscription",
 };
 
 export function NotificationsMenu({ userKey, enabled }: { userKey: string | null; enabled: boolean }) {
@@ -185,6 +189,22 @@ export function NotificationsMenu({ userKey, enabled }: { userKey: string | null
         return {
           title: t("notificationsPanel.platformPaymentSuccess"),
           body: t("notificationsPanel.platformPaymentSuccessBody", { amount, plan: item.name ?? "" }),
+        };
+      case "platform_subscription_updated":
+        return {
+          title: t("notificationsPanel.platformSubscriptionUpdated"),
+          body: t("notificationsPanel.platformSubscriptionUpdatedBody", {
+            plan: item.name ?? "",
+            expiry: item.expires_at ? format.dateTime(new Date(item.expires_at), { dateStyle: "medium", timeZone: "Africa/Dar_es_Salaam" }) : "",
+          }),
+        };
+      case "platform_plan_scheduled":
+        return {
+          title: t("notificationsPanel.platformPlanScheduled"),
+          body: t("notificationsPanel.platformPlanScheduledBody", {
+            plan: item.name ?? "",
+            date: item.expires_at ? format.dateTime(new Date(item.expires_at), { dateStyle: "medium", timeZone: "Africa/Dar_es_Salaam" }) : "",
+          }),
         };
       case "gateway_attention":
         return {

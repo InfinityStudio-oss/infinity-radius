@@ -23,6 +23,7 @@ import enSettings from "@/messages/en/settings.json";
 import enSms from "@/messages/en/sms.json";
 import enStatus from "@/messages/en/status.json";
 import enSubscription from "@/messages/en/subscription.json";
+import enSubscriptionAdmin from "@/messages/en/subscriptionAdmin.json";
 import enTopbar from "@/messages/en/topbar.json";
 import swAdmin from "@/messages/sw/admin.json";
 import swAi from "@/messages/sw/ai.json";
@@ -41,6 +42,7 @@ import swSettings from "@/messages/sw/settings.json";
 import swSms from "@/messages/sw/sms.json";
 import swStatus from "@/messages/sw/status.json";
 import swSubscription from "@/messages/sw/subscription.json";
+import swSubscriptionAdmin from "@/messages/sw/subscriptionAdmin.json";
 import swTopbar from "@/messages/sw/topbar.json";
 import type { Locale } from "@/lib/preferences";
 
@@ -65,6 +67,7 @@ export const CATALOGUE: Record<Locale, Messages> = {
     sms: enSms,
     status: enStatus,
     subscription: enSubscription,
+    subscriptionAdmin: enSubscriptionAdmin,
     topbar: enTopbar,
   },
   sw: {
@@ -85,6 +88,7 @@ export const CATALOGUE: Record<Locale, Messages> = {
     sms: swSms,
     status: swStatus,
     subscription: swSubscription,
+    subscriptionAdmin: swSubscriptionAdmin,
     topbar: swTopbar,
   },
 };

@@ -4,6 +4,7 @@ import { PendingPayoutsPanel } from "@/components/super-admin/pending-payouts-pa
 import { PlatformActivityPanel } from "@/components/super-admin/platform-activity-panel";
 import { PlatformTrendsPanel } from "@/components/super-admin/platform-trends-panel";
 import { SuperAdminSummaryCards } from "@/components/super-admin/super-admin-summary-cards";
+import { SubscriptionSummaryPanel } from "@/components/subscription/admin/subscription-summary-panel";
 
 export default async function SuperAdminOverviewPage() {
   const t = await getTranslations("admin.overview");
@@ -18,6 +19,8 @@ export default async function SuperAdminOverviewPage() {
       />
 
       <SuperAdminSummaryCards />
+
+      <SubscriptionSummaryPanel />
 
       <div className="grid grid-cols-1 gap-3 xl:grid-cols-3">
         <DashboardSection title={t("trends")} className="xl:col-span-2">

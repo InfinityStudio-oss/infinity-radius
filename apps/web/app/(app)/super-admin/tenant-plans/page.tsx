@@ -1,5 +1,6 @@
-import { PlatformSubscriptionsAdmin } from "@/components/subscription/platform-subscriptions-admin";
+import { redirect } from "next/navigation";
 
+/** Old location of the platform subscriptions overview. */
 export default function Page() {
-  return <PlatformSubscriptionsAdmin />;
+  redirect("/super-admin/subscriptions");
 }

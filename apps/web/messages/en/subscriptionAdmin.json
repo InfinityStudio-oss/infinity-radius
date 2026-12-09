@@ -1,0 +1,406 @@
+{
+  "tabs": {
+    "overview": "Subscriptions",
+    "payments": "Payments",
+    "plans": "Plans",
+    "revenue": "Revenue report"
+  },
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "reason": "Reason",
+    "reasonHint": "Required, at least 5 characters. Recorded in the audit log.",
+    "confirmCheck": "I confirm this change. It is recorded in the audit log.",
+    "confirm": "Confirm",
+    "saving": "Saving…",
+    "loadError": "Could not load platform subscriptions",
+    "actionFailed": "The change could not be saved.",
+    "noAccess": "You do not have permission to view this.",
+    "all": "All",
+    "yes": "Yes",
+    "no": "No",
+    "export": "Export CSV",
+    "exporting": "Exporting…",
+    "exportFailed": "The export could not be downloaded.",
+    "previous": "Previous",
+    "next": "Next",
+    "showing": "{from}–{to} of {total}",
+    "notifyTitle": "Notify the business",
+    "notifyInApp": "An in-app notification is always shown to the business.",
+    "notifyEmail": "Also send an email",
+    "notifySms": "Also send an SMS",
+    "source": "Source",
+    "sources": {
+      "ADMIN_OVERRIDE": "Admin override",
+      "PROMOTION": "Promotion",
+      "PAYMENT": "Payment",
+      "TRIAL": "Trial",
+      "LEGACY": "Legacy full access"
+    },
+    "separateNote": "Infinity Billing subscription revenue only. Tenant customer collections are never included.",
+    "months": "{count, plural, one {# month} other {# months}}",
+    "custom": "Custom",
+    "shortenWarning": "The new expiry ({next}) is earlier than the current expiry ({current}). This shortens time the business already has.",
+    "shortenAck": "I understand that this shortens the current period.",
+    "shortenServer": "This shortens the current period. Confirm below to continue."
+  },
+  "overview": {
+    "title": "Platform Subscriptions",
+    "description": "Who pays for Infinity Billing: trials, paid plans, expiries and subscription revenue.",
+    "enforcementOn": "Subscription enforcement is ON: businesses whose trial or subscription ended are restricted.",
+    "enforcementOff": "{count, plural, =0 {Subscription enforcement is OFF. No business is restricted.} other {Subscription enforcement is OFF, except for # pilot business(es).}}",
+    "kpi": {
+      "revenueToday": "Subscription revenue today",
+      "revenueMonth": "Subscription revenue this month",
+      "activePaid": "Active paid businesses",
+      "trial": "In trial",
+      "expired": "Expired",
+      "expiringSoon": "Expiring soon",
+      "renewals": "Renewals this month",
+      "newPaid": "New paid this month",
+      "pending": "Pending payments",
+      "review": "Payments needing review",
+      "exempt": "Full access (legacy)",
+      "suspended": "Suspended"
+    }
+  },
+  "tenants": {
+    "title": "Businesses",
+    "search": "Search name, owner or phone",
+    "statusFilter": "Filter by status",
+    "planFilter": "Filter by plan",
+    "allStatuses": "All statuses",
+    "allPlans": "All plans",
+    "empty": "No businesses match these filters.",
+    "col": {
+      "tenant": "Business",
+      "owner": "Owner",
+      "phone": "Phone",
+      "status": "Status",
+      "plan": "Current Plan",
+      "period": "Billing Period",
+      "amountPaid": "Amount Paid",
+      "start": "Subscription Start",
+      "end": "Subscription End",
+      "lastPayment": "Last Payment",
+      "paymentStatus": "Payment Status",
+      "daysRemaining": "Days Remaining",
+      "actions": "Actions"
+    },
+    "manage": "Manage",
+    "scheduled": "Changes to {plan} on {date}"
+  },
+  "paymentStatus": {
+    "PENDING": "Pending",
+    "COMPLETED": "Completed",
+    "FAILED": "Failed",
+    "CANCELLED": "Cancelled",
+    "EXPIRED": "Expired",
+    "REQUIRES_REVIEW": "Requires review"
+  },
+  "payments": {
+    "title": "Subscription Payments",
+    "description": "Every payment a business made (or attempted) for Infinity Billing. Status always comes from the payment provider.",
+    "period": "Period",
+    "periods": {
+      "all": "All time",
+      "today": "Today",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days",
+      "month": "This month",
+      "custom": "Custom range"
+    },
+    "from": "From",
+    "to": "To",
+    "plan": "Plan",
+    "status": "Status",
+    "tenant": "Business",
+    "allTenants": "All businesses",
+    "provider": "Provider",
+    "allProviders": "All providers",
+    "search": "Search business, owner, phone or reference",
+    "summary": "{total, plural, one {# payment} other {# payments}} · {completed} completed · {amount}",
+    "empty": "No subscription payments match these filters.",
+    "col": {
+      "tenant": "Business",
+      "owner": "Owner",
+      "plan": "Plan",
+      "duration": "Duration",
+      "amount": "Amount",
+      "currency": "Currency",
+      "date": "Payment Date",
+      "provider": "Provider",
+      "providerRef": "Provider Reference",
+      "internalRef": "Internal Reference",
+      "status": "Payment Status",
+      "activatedUntil": "Activated Until"
+    },
+    "open": "Open",
+    "detailTitle": "Subscription payment",
+    "detail": {
+      "tenant": "Business",
+      "plan": "Plan purchased",
+      "version": "Plan version",
+      "amount": "Amount",
+      "phone": "Phone",
+      "provider": "Provider",
+      "channel": "Channel",
+      "providerRef": "Provider reference",
+      "internalRef": "Internal reference",
+      "status": "Status",
+      "providerStatus": "Provider status",
+      "providerMessage": "Provider message",
+      "created": "Created",
+      "completed": "Completed",
+      "before": "Subscription before",
+      "after": "Subscription after",
+      "renewal": "Renewal"
+    },
+    "recheck": "Check status with provider",
+    "recheckNote": "A payment's status always comes from the provider. It cannot be set by hand.",
+    "rechecked": "Status checked with the provider."
+  },
+  "plans": {
+    "title": "Subscription Plans",
+    "description": "The plans businesses can buy. Changes apply to future purchases only.",
+    "create": "New plan",
+    "publicTitle": "Plans",
+    "customTitle": "Custom plans",
+    "customNote": "Negotiated plans that only one business can see and buy. Assign them from the business's page.",
+    "col": {
+      "name": "Plan Name",
+      "duration": "Duration",
+      "normal": "Normal Price",
+      "offer": "Offer Price",
+      "savings": "Savings",
+      "monthly": "Effective Monthly",
+      "status": "Status",
+      "order": "Display Order",
+      "promotion": "Promotion Label",
+      "version": "Version",
+      "purchases": "Purchases",
+      "business": "Business",
+      "note": "Internal note",
+      "actions": "Actions"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "ARCHIVED": "Archived"
+    },
+    "edit": "Edit",
+    "history": "History",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "archive": "Archive",
+    "editTitle": "Edit {plan}",
+    "createTitle": "New plan",
+    "fields": {
+      "label": "Display name",
+      "code": "Plan code",
+      "codeHint": "Letters, digits, - or _. Cannot be changed later.",
+      "duration": "Duration (months)",
+      "durationFixed": "Duration: {months}. A plan's duration never changes; create a new plan for a different duration.",
+      "price": "Offer price (TZS)",
+      "normal": "Normal price (TZS)",
+      "normalHint": "Leave empty to derive it from the 1-month price.",
+      "promotion": "Promotion label",
+      "order": "Display order",
+      "startActive": "Available for purchase immediately",
+      "internalNote": "Internal note (never shown to the business)"
+    },
+    "priceNote": "Price changes apply to future purchases only. Existing payments and expiry dates never change; a new plan version is recorded.",
+    "activateTitle": "Activate {plan}",
+    "activateBody": "Businesses will be able to buy {plan} again.",
+    "deactivateTitle": "Deactivate {plan}",
+    "deactivateBody": "Businesses can no longer buy {plan}. Businesses already on it keep their access until it expires.",
+    "archiveTitle": "Archive {plan}",
+    "archiveBody": "{plan} can never be bought again and is hidden from new choices. It stays in payment history: plans are never deleted.",
+    "historyTitle": "{plan}: version history",
+    "historyCol": {
+      "version": "Version",
+      "label": "Name",
+      "price": "Offer price",
+      "normal": "Normal price",
+      "promotion": "Promotion",
+      "from": "From",
+      "to": "To",
+      "reason": "Reason",
+      "purchases": "Purchases"
+    },
+    "current": "Current",
+    "derived": "derived",
+    "saved": "{plan} saved.",
+    "created": "{plan} created.",
+    "empty": "No plans."
+  },
+  "revenue": {
+    "title": "Subscription Revenue",
+    "description": "Completed Infinity Billing subscription payments only.",
+    "from": "From",
+    "to": "To",
+    "kpi": {
+      "gross": "Gross subscription revenue",
+      "count": "Payments",
+      "newPaid": "New paid businesses",
+      "renewals": "Renewals",
+      "avgDuration": "Average paid duration"
+    },
+    "avgMonths": "{value} months",
+    "byPlan": "Revenue by plan",
+    "byMonth": "Revenue by month",
+    "col": {
+      "plan": "Plan",
+      "month": "Month",
+      "payments": "Payments",
+      "revenue": "Revenue"
+    },
+    "empty": "No completed subscription payments in this period."
+  },
+  "tenant": {
+    "title": "Platform subscription",
+    "status": "Status",
+    "plan": "Current plan",
+    "trialStart": "Trial start",
+    "trialEnd": "Trial end",
+    "paidStart": "Paid subscription start",
+    "paidEnd": "Paid subscription end",
+    "lastPayment": "Last payment",
+    "totalPayments": "Total subscription payments",
+    "totalPaymentsValue": "{count, plural, one {# payment} other {# payments}} · {amount}",
+    "nextExpiry": "Next expiry",
+    "daysRemaining": "Days remaining",
+    "source": "Activation source",
+    "scheduled": "Scheduled: {plan} from {date}",
+    "legacy": "Full access (legacy). This business is not on platform billing yet.",
+    "noSubscription": "This business has no platform subscription yet.",
+    "billingOff": "Billing enforcement is off for this business, so it is never restricted.",
+    "actions": {
+      "changePlan": "Change plan",
+      "extend": "Extend",
+      "activate": "Activate without payment",
+      "setExpiry": "Set expiry",
+      "startTrial": "Start trial",
+      "customPlan": "Custom plan",
+      "cancelSchedule": "Cancel scheduled change"
+    },
+    "paymentsTitle": "Subscription payments",
+    "noPayments": "No subscription payments yet.",
+    "adjustmentsTitle": "Admin changes",
+    "adjustmentsNote": "Admin changes are recorded separately and are never payments.",
+    "noAdjustments": "No admin changes.",
+    "adjCol": {
+      "when": "When",
+      "change": "Change",
+      "plan": "Plan",
+      "expiry": "Expiry",
+      "source": "Source",
+      "by": "By",
+      "reason": "Reason"
+    },
+    "kind": {
+      "CHANGE_PLAN": "Plan changed",
+      "CORRECTION": "Correction",
+      "SCHEDULE_PLAN": "Plan change scheduled",
+      "CANCEL_SCHEDULE": "Scheduled change cancelled",
+      "EXTEND": "Extended",
+      "ACTIVATE": "Activated without payment",
+      "SET_EXPIRY": "Expiry set",
+      "START_TRIAL": "Trial started",
+      "ASSIGN_CUSTOM_PLAN": "Custom plan assigned"
+    },
+    "done": "{name}: subscription updated.",
+    "viewAllPayments": "View all subscription payments"
+  },
+  "dialogs": {
+    "changePlan": {
+      "title": "Change plan",
+      "mode": "Type of change",
+      "modes": {
+        "SCHEDULE": "Schedule for later",
+        "IMMEDIATE": "Change now",
+        "CORRECTION": "Correct an assignment"
+      },
+      "modeHints": {
+        "SCHEDULE": "The plan changes later. Dates do not change now.",
+        "IMMEDIATE": "The plan changes today. Choose what happens to the expiry.",
+        "CORRECTION": "Fixes a wrong assignment. May be backdated."
+      },
+      "plan": "New plan",
+      "inactive": "inactive",
+      "effectiveDate": "Effective date",
+      "effectiveScheduleHint": "Leave empty to change when the current period ends ({date}).",
+      "expiry": "Expiry",
+      "expiryModes": {
+        "KEEP": "Keep the current expiry",
+        "RECALCULATE": "Recalculate from the plan's duration",
+        "CUSTOM": "Set a custom expiry date"
+      },
+      "customExpiry": "New expiry date"
+    },
+    "extend": {
+      "title": "Extend subscription",
+      "body": "Adds time to {name}'s current paid period (or trial, if it has never paid), from its current end.",
+      "options": {
+        "d7": "+7 days",
+        "m1": "+1 month",
+        "m3": "+3 months",
+        "custom": "Until a date"
+      },
+      "until": "New end date"
+    },
+    "activate": {
+      "title": "Activate without payment",
+      "body": "Grants {name} access without a payment, for example a promotion or a support correction. It is recorded as an admin override, never as a payment.",
+      "plan": "Plan",
+      "length": "Length",
+      "byMonths": "Number of months",
+      "byDate": "Until a date",
+      "months": "Months",
+      "until": "Active until",
+      "category": "Why",
+      "categories": {
+        "PROMOTION": "Promotion",
+        "SUPPORT_CORRECTION": "Support correction",
+        "COMPLIMENTARY": "Complimentary period",
+        "TEST": "Test business"
+      },
+      "endLegacy": "End this business's legacy full access. From now on its access follows its subscription."
+    },
+    "setExpiry": {
+      "title": "Set expiry",
+      "body": "Sets the end of {name}'s current paid period (or trial, if it has never paid).",
+      "date": "New expiry date",
+      "current": "Current expiry: {date}"
+    },
+    "startTrial": {
+      "title": "Start free trial",
+      "body": "Moves {name} from full access onto platform billing with a fresh 7-day free trial."
+    },
+    "customPlan": {
+      "title": "Custom plan",
+      "body": "Creates a negotiated plan only {name} can see and buy.",
+      "label": "Plan name shown to the business",
+      "duration": "Duration (months)",
+      "price": "Price (TZS)",
+      "note": "Internal note (never shown to the business)",
+      "activateUntil": "Activate now, until (optional)",
+      "activateHint": "Leave empty to let the business buy it. Activating now grants access without a payment."
+    },
+    "cancelSchedule": {
+      "title": "Cancel scheduled change",
+      "body": "{name} stays on its current plan. The scheduled change to {plan} is cancelled."
+    }
+  },
+  "summary": {
+    "title": "Platform subscriptions",
+    "description": "What businesses pay Infinity Billing. Separate from tenant collections.",
+    "open": "Open subscriptions"
+  },
+  "suspension": {
+    "suspendTitle": "Suspend business",
+    "suspendBody": "{name} loses access to Infinity Billing until reactivated. A subscription payment never lifts a suspension.",
+    "reactivateTitle": "Reactivate business",
+    "reactivateBody": "{name} regains access, subject to its subscription status."
+  }
+}

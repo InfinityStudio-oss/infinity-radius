@@ -24,6 +24,9 @@ SUBSCRIPTION_TRIAL_STARTED = "subscription_trial_started"
 SUBSCRIPTION_TRIAL_REMINDER = "subscription_trial_reminder"
 SUBSCRIPTION_PAYMENT_RECEIVED = "subscription_payment_received"
 SUBSCRIPTION_EXPIRY_REMINDER = "subscription_expiry_reminder"
+# Sent only when a Platform Admin changes a tenant's subscription and opts
+# to notify by SMS; never for plan metadata (price/label) changes.
+SUBSCRIPTION_UPDATED = "subscription_updated"
 
 ADMIN = "platform_admin"
 TENANT = "tenant"
@@ -144,6 +147,15 @@ PLATFORM_EVENTS: dict[str, SmsEvent] = {
             "service interruption.",
             "Infinity Billing: Usajili wako unaisha tarehe {expiry}. Lipia mapema ili kuepuka "
             "kusimamishwa kwa huduma.",
+        ),
+        SmsEvent(
+            SUBSCRIPTION_UPDATED,
+            ("name", "business_name", "plan", "expiry"),
+            "automatic",
+            TENANT,
+            "Infinity Billing: Your subscription has been updated to {plan}. It is active "
+            "until {expiry}.",
+            "Infinity Billing: Usajili wako umebadilishwa kuwa {plan}. Unatumika hadi {expiry}.",
         ),
     )
 }

@@ -83,7 +83,11 @@
     "platformSubscriptionExpired": "Subscription expired",
     "platformSubscriptionExpiredBody": "Renew your Infinity Billing subscription to continue.",
     "platformPaymentSuccess": "Subscription payment received",
-    "platformPaymentSuccessBody": "{amount} received for your {plan} Infinity Billing subscription."
+    "platformPaymentSuccessBody": "{amount} received for your {plan} Infinity Billing subscription.",
+    "platformSubscriptionUpdated": "Subscription updated",
+    "platformSubscriptionUpdatedBody": "Infinity Billing: Your subscription has been updated to {plan}. It is active until {expiry}.",
+    "platformPlanScheduled": "Plan change scheduled",
+    "platformPlanScheduledBody": "Your Infinity Billing plan changes to {plan} on {date}."
   },
   "whatsNewPanel": {
     "title": "What's New",

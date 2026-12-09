@@ -729,13 +729,13 @@ def test_admin_routes_are_super_admin_only_and_changes_are_audited(selcom: Selco
         started = client.post(
             f"{ADMIN}/tenants/{tenant_id}/start-trial",
             headers=ah,
-            json={"reason": "Moving legacy tenant onto billing"},
+            json={"reason": "Moving legacy tenant onto billing", "confirm": True},
         )
         assert started.status_code == 200 and started.json()["data"]["status"] == "TRIAL"
         extended = client.post(
             f"{ADMIN}/tenants/{tenant_id}/extend",
             headers=ah,
-            json={"days": 5, "reason": "Router outage compensation"},
+            json={"days": 5, "reason": "Router outage compensation", "confirm": True},
         )
         assert extended.status_code == 200
         assert _sql(

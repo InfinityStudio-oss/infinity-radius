@@ -52,9 +52,11 @@ from app.models.payment_gateways import TenantPaymentGateway, TenantPaymentPrefe
 from app.models.platform_sms import PlatformSmsNotification, PlatformSmsSettings
 from app.models.platform_subscription import (
     PlatformSubscription,
+    PlatformSubscriptionAdjustment,
     PlatformSubscriptionNotice,
     PlatformSubscriptionPayment,
     PlatformSubscriptionPlan,
+    PlatformSubscriptionPlanVersion,
 )
 from app.models.tenancy import (
     Permission,
@@ -69,9 +71,11 @@ __all__ = [
     "PlatformSmsNotification",
     "PlatformSmsSettings",
     "PlatformSubscription",
+    "PlatformSubscriptionAdjustment",
     "PlatformSubscriptionNotice",
     "PlatformSubscriptionPayment",
     "PlatformSubscriptionPlan",
+    "PlatformSubscriptionPlanVersion",
     "AccessPoint",
     "CaptivePortalConfig",
     "CaptivePortalLogo",

@@ -1,86 +1,101 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ErrorState, LoadingSkeletonCard, PageHeader, StatusBadge, cn } from "@infinity-radius/ui";
-import { ApiClientError, apiMutate } from "@/lib/api-client";
+import { ErrorState, LoadingSkeletonCard, PageHeader, cn } from "@infinity-radius/ui";
 import type { ApiEnvelope } from "@/lib/api-types";
-import { useAccessToken } from "@/lib/hooks/use-access-token";
 import { useApiQuery } from "@/lib/hooks/use-api-query";
-import { FormField, KpiTile, Modal, NoticeBar, fieldClass } from "@/components/network/network-ui";
-import { formatSubscriptionDate, formatTzs, type PlatformPlan } from "@/lib/platform-subscription";
+import { KpiTile } from "@/components/network/network-ui";
+import { formatSubscriptionDate } from "@/lib/platform-subscription";
+import {
+  ADMIN_SUBSCRIPTIONS_BASE as BASE,
+  money,
+  queryString,
+  type AdminOverview,
+  type AdminPlanRow,
+  type AdminTenantRow,
+} from "@/lib/platform-subscription-admin";
+import {
+  PaymentStatusBadge,
+  SubscriptionAdminTabs,
+  SubscriptionStatusBadge,
+  Table,
+  fieldClass,
+  td,
+} from "@/components/subscription/admin/admin-ui";
 
-const BASE = "/api/v1/super-admin/platform-subscriptions";
-const FILTERS = ["", "TRIAL", "ACTIVE", "EXPIRING", "TRIAL_EXPIRED", "EXPIRED", "SUSPENDED", "EXEMPT"] as const;
+export type { AdminOverview, AdminTenantRow };
 
-export interface AdminOverview {
-  revenue_today_tzs: string;
-  revenue_month_tzs: string;
-  active_paid_tenants: number;
-  trial_tenants: number;
-  expired_tenants: number;
-  suspended_tenants: number;
-  exempt_tenants: number;
-  renewals_this_month: number;
-  enforcement_enabled: boolean;
-  pilot_tenants: number;
+const STATUSES = [
+  "",
+  "TRIAL",
+  "ACTIVE",
+  "EXPIRING",
+  "TRIAL_EXPIRED",
+  "EXPIRED",
+  "SUSPENDED",
+  "EXEMPT",
+] as const;
+
+/** The real platform subscription KPIs (also used on the Command Center). */
+export function SubscriptionKpis({ overview }: { overview: AdminOverview }) {
+  const t = useTranslations("subscriptionAdmin.overview.kpi");
+  const o = overview;
+  return (
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
+      <KpiTile label={t("revenueToday")} value={money(o.revenue_today_tzs)} />
+      <KpiTile label={t("revenueMonth")} value={money(o.revenue_month_tzs)} />
+      <KpiTile label={t("activePaid")} value={o.active_paid_tenants} tone="success" />
+      <KpiTile label={t("trial")} value={o.trial_tenants} />
+      <KpiTile
+        label={t("expired")}
+        value={o.expired_tenants}
+        tone={o.expired_tenants ? "danger" : "default"}
+      />
+      <KpiTile
+        label={t("expiringSoon")}
+        value={o.expiring_soon_tenants}
+        tone={o.expiring_soon_tenants ? "warning" : "default"}
+      />
+      <KpiTile
+        label={t("pending")}
+        value={o.pending_payments}
+        tone={o.pending_payments ? "warning" : "default"}
+      />
+      <KpiTile
+        label={t("review")}
+        value={o.payments_requiring_review}
+        tone={o.payments_requiring_review ? "danger" : "default"}
+      />
+      <KpiTile label={t("renewals")} value={o.renewals_this_month} />
+      <KpiTile label={t("newPaid")} value={o.new_paid_tenants_this_month} />
+      <KpiTile label={t("exempt")} value={o.exempt_tenants} tone="muted" />
+      <KpiTile label={t("suspended")} value={o.suspended_tenants} tone="muted" />
+    </div>
+  );
 }
 
-export interface AdminTenantRow {
-  tenant_id: string;
-  tenant_name: string;
-  status: string;
-  exempt: boolean;
-  exempt_reason: string | null;
-  billing_enabled: boolean;
-  trial_ends_at: string | null;
-  plan_code: string | null;
-  current_period_end: string | null;
-  last_payment_at: string | null;
-  last_payment_amount_tzs: string | null;
-}
-
-type Action = { kind: "extend" | "trial"; row: AdminTenantRow } | null;
-type Notice = { tone: "success" | "error"; text: string } | null;
-
-const VARIANT: Record<string, "success" | "warning" | "danger" | "neutral" | "pending"> = {
-  TRIAL: "pending",
-  ACTIVE: "success",
-  EXPIRING: "warning",
-  TRIAL_EXPIRED: "danger",
-  EXPIRED: "danger",
-  SUSPENDED: "danger",
-  PAYMENT_PENDING: "warning",
-};
-
-/** Platform Admin → Tenant Plans / Subscriptions. SUPER_ADMIN-only on the API. */
+/** Platform Admin → Subscriptions: overview metrics and every business's subscription. */
 export function PlatformSubscriptionsAdmin() {
-  const t = useTranslations("subscription.admin");
+  const t = useTranslations("subscriptionAdmin");
   const tStatus = useTranslations("subscription.status");
   const locale = useLocale();
-  const { token } = useAccessToken();
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("");
+  const [status, setStatus] = useState<(typeof STATUSES)[number]>("");
+  const [plan, setPlan] = useState("");
   const [search, setSearch] = useState("");
-  const [action, setAction] = useState<Action>(null);
-  const [notice, setNotice] = useState<Notice>(null);
   const overview = useApiQuery<ApiEnvelope<AdminOverview>>(`${BASE}/overview`);
-  const params = new URLSearchParams();
-  if (filter) params.set("status", filter);
-  if (search.trim()) params.set("search", search.trim());
-  const tenants = useApiQuery<ApiEnvelope<AdminTenantRow[]>>(`${BASE}/tenants?${params.toString()}`);
-  const plans = useApiQuery<ApiEnvelope<PlatformPlan[]>>(`${BASE}/plans`);
-
+  const tenants = useApiQuery<ApiEnvelope<AdminTenantRow[]>>(
+    `${BASE}/tenants${queryString({ status, plan, search: search.trim() })}`,
+  );
+  const plans = useApiQuery<ApiEnvelope<AdminPlanRow[]>>(`${BASE}/plans`);
   const o = overview.data?.data;
-  const refresh = () => {
-    overview.refetch();
-    tenants.refetch();
-    plans.refetch();
-  };
+  const date = (iso: string | null) => formatSubscriptionDate(iso, locale) || "—";
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t("title")} description={t("description")} />
-      <NoticeBar notice={notice} />
+      <PageHeader title={t("overview.title")} description={t("overview.description")} />
+      <SubscriptionAdminTabs />
       {o && (
         <p
           className={cn(
@@ -90,287 +105,139 @@ export function PlatformSubscriptionsAdmin() {
               : "border-amber-500/30 bg-amber-500/10",
           )}
         >
-          {o.enforcement_enabled ? t("enforcementOn") : t("enforcementOff", { count: o.pilot_tenants })}
+          {o.enforcement_enabled
+            ? t("overview.enforcementOn")
+            : t("overview.enforcementOff", { count: o.pilot_tenants })}
         </p>
       )}
       {overview.state === "loading" ? (
         <LoadingSkeletonCard />
       ) : overview.state === "error" || !o ? (
-        <ErrorState title={t("loadError")} onRetry={overview.refetch} />
+        <ErrorState
+          title={overview.error?.status === 403 ? t("common.noAccess") : t("common.loadError")}
+          onRetry={overview.refetch}
+        />
       ) : (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <KpiTile label={t("kpi.revenueToday")} value={`TZS ${formatTzs(o.revenue_today_tzs)}`} />
-          <KpiTile label={t("kpi.revenueMonth")} value={`TZS ${formatTzs(o.revenue_month_tzs)}`} />
-          <KpiTile label={t("kpi.activePaid")} value={o.active_paid_tenants} tone="success" />
-          <KpiTile label={t("kpi.trial")} value={o.trial_tenants} />
-          <KpiTile label={t("kpi.expired")} value={o.expired_tenants} tone={o.expired_tenants ? "danger" : "default"} />
-          <KpiTile label={t("kpi.renewals")} value={o.renewals_this_month} />
-          <KpiTile label={t("kpi.exempt")} value={o.exempt_tenants} tone="muted" />
-          <KpiTile label={t("kpi.suspended")} value={o.suspended_tenants} tone="muted" />
-        </div>
+        <SubscriptionKpis overview={o} />
       )}
+      <p className="text-on-surface-variant text-xs">{t("common.separateNote")}</p>
 
       <section className="flex flex-col gap-3">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-on-surface text-base font-bold">{t("tenantsTitle")}</h2>
-          <div className="flex gap-2">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+          <h2 className="text-on-surface text-base font-bold">{t("tenants.title")}</h2>
+          <div className="flex flex-col gap-2 sm:flex-row">
             <input
-              className={cn(fieldClass, "sm:w-56")}
-              placeholder={t("search")}
+              className={cn(fieldClass, "sm:w-60")}
+              placeholder={t("tenants.search")}
+              aria-label={t("tenants.search")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              aria-label={t("search")}
             />
             <select
               className={cn(fieldClass, "sm:w-44")}
-              value={filter}
-              onChange={(e) => setFilter(e.target.value as (typeof FILTERS)[number])}
-              aria-label={t("filter")}
+              aria-label={t("tenants.statusFilter")}
+              value={status}
+              onChange={(e) => setStatus(e.target.value as (typeof STATUSES)[number])}
             >
-              {FILTERS.map((f) => (
-                <option key={f} value={f}>
-                  {f ? (f === "EXEMPT" ? tStatus("LEGACY") : tStatus(f)) : t("all")}
+              {STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {s ? (s === "EXEMPT" ? tStatus("LEGACY") : tStatus(s)) : t("tenants.allStatuses")}
                 </option>
               ))}
+            </select>
+            <select
+              className={cn(fieldClass, "sm:w-44")}
+              aria-label={t("tenants.planFilter")}
+              value={plan}
+              onChange={(e) => setPlan(e.target.value)}
+            >
+              <option value="">{t("tenants.allPlans")}</option>
+              {(plans.data?.data ?? [])
+                .filter((p) => !p.is_custom)
+                .map((p) => (
+                  <option key={p.code} value={p.code}>
+                    {p.label}
+                  </option>
+                ))}
             </select>
           </div>
         </div>
         {tenants.state === "error" ? (
-          <ErrorState title={t("loadError")} onRetry={tenants.refetch} />
+          <ErrorState title={t("common.loadError")} onRetry={tenants.refetch} />
         ) : (
-          <div className="border-outline-variant/30 overflow-x-auto rounded-xl border">
-            <table className="w-full min-w-[820px] text-left text-sm">
-              <thead className="bg-surface-container-low text-on-surface-variant text-xs">
-                <tr>
-                  {["tenant", "status", "trialEnd", "plan", "subscriptionEnd", "lastPayment", "amount", "actions"].map((c) => (
-                    <th key={c} className="px-3 py-2 font-semibold">
-                      {t(`col.${c}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {(tenants.data?.data ?? []).map((row) => (
-                  <tr key={row.tenant_id} className="border-outline-variant/20 border-t">
-                    <td className="px-3 py-2 font-semibold">{row.tenant_name}</td>
-                    <td className="px-3 py-2">
-                      <StatusBadge
-                        variant={row.exempt ? "neutral" : (VARIANT[row.status] ?? "neutral")}
-                        label={row.exempt ? tStatus("LEGACY") : tStatus.has(row.status) ? tStatus(row.status) : row.status}
-                      />
-                    </td>
-                    <td className="px-3 py-2">{formatSubscriptionDate(row.trial_ends_at, locale) || "—"}</td>
-                    <td className="px-3 py-2">{row.plan_code ?? "—"}</td>
-                    <td className="px-3 py-2">{formatSubscriptionDate(row.current_period_end, locale) || "—"}</td>
-                    <td className="px-3 py-2">{formatSubscriptionDate(row.last_payment_at, locale) || "—"}</td>
-                    <td className="px-3 py-2 tabular-nums">
-                      {row.last_payment_amount_tzs ? `TZS ${formatTzs(row.last_payment_amount_tzs)}` : "—"}
-                    </td>
-                    <td className="px-3 py-2">
-                      {row.exempt ? (
-                        <button type="button" className="text-primary text-xs font-semibold" onClick={() => setAction({ kind: "trial", row })}>
-                          {t("startTrial")}
-                        </button>
-                      ) : (
-                        <button type="button" className="text-primary text-xs font-semibold" onClick={() => setAction({ kind: "extend", row })}>
-                          {t("extend")}
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table
+            minWidth={1400}
+            head={[
+              t("tenants.col.tenant"),
+              t("tenants.col.owner"),
+              t("tenants.col.phone"),
+              t("tenants.col.status"),
+              t("tenants.col.plan"),
+              t("tenants.col.period"),
+              t("tenants.col.amountPaid"),
+              t("tenants.col.start"),
+              t("tenants.col.end"),
+              t("tenants.col.lastPayment"),
+              t("tenants.col.paymentStatus"),
+              t("tenants.col.daysRemaining"),
+              t("tenants.col.actions"),
+            ]}
+          >
+            {(tenants.data?.data ?? []).map((row) => (
+              <tr key={row.tenant_id}>
+                <td className={cn(td, "font-semibold")}>{row.tenant_name}</td>
+                <td className={td}>{row.owner_name ?? "—"}</td>
+                <td className={cn(td, "whitespace-nowrap")}>{row.phone ?? "—"}</td>
+                <td className={td}>
+                  <SubscriptionStatusBadge status={row.status} exempt={row.exempt} />
+                </td>
+                <td className={td}>
+                  {row.plan_label ?? "—"}
+                  {row.plan_is_custom && (
+                    <span className="text-on-surface-variant ml-1 text-xs">
+                      ({t("common.custom")})
+                    </span>
+                  )}
+                  {row.scheduled_plan_code && (
+                    <p className="text-on-surface-variant text-xs">
+                      {t("tenants.scheduled", {
+                        plan: row.scheduled_plan_code,
+                        date: date(row.scheduled_plan_effective_at),
+                      })}
+                    </p>
+                  )}
+                </td>
+                <td className={td}>
+                  {row.billing_period_months
+                    ? t("common.months", { count: row.billing_period_months })
+                    : "—"}
+                </td>
+                <td className={cn(td, "tabular-nums")}>
+                  {row.last_payment_amount_tzs ? money(row.last_payment_amount_tzs) : "—"}
+                </td>
+                <td className={td}>{date(row.current_period_start)}</td>
+                <td className={td}>{date(row.current_period_end ?? row.trial_ends_at)}</td>
+                <td className={td}>{date(row.last_payment_at)}</td>
+                <td className={td}>
+                  <PaymentStatusBadge status={row.last_payment_status} />
+                </td>
+                <td className={cn(td, "tabular-nums")}>{row.days_remaining ?? "—"}</td>
+                <td className={td}>
+                  <Link
+                    href={`/super-admin/tenants/${row.tenant_id}#platform-subscription`}
+                    className="text-primary text-xs font-semibold"
+                  >
+                    {t("tenants.manage")}
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </Table>
+        )}
+        {tenants.state === "success" && (tenants.data?.data ?? []).length === 0 && (
+          <p className="text-on-surface-variant text-sm">{t("tenants.empty")}</p>
         )}
       </section>
-
-      <PlansEditor plans={plans.data?.data ?? []} token={token} onSaved={refresh} onNotice={setNotice} />
-
-      {action && (
-        <ActionDialog
-          action={action}
-          token={token}
-          onClose={() => setAction(null)}
-          onDone={(text) => {
-            setAction(null);
-            setNotice({ tone: "success", text });
-            refresh();
-          }}
-        />
-      )}
     </div>
-  );
-}
-
-function ActionDialog({
-  action,
-  token,
-  onClose,
-  onDone,
-}: {
-  action: NonNullable<Action>;
-  token: string | null;
-  onClose: () => void;
-  onDone: (text: string) => void;
-}) {
-  const t = useTranslations("subscription.admin");
-  const [days, setDays] = useState("7");
-  const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const extend = action.kind === "extend";
-
-  async function submit() {
-    setBusy(true);
-    setError(null);
-    try {
-      await apiMutate(`${BASE}/tenants/${action.row.tenant_id}/${extend ? "extend" : "start-trial"}`, {
-        accessToken: token,
-        method: "POST",
-        body: extend ? { days: Number(days), reason } : { reason },
-      });
-      onDone(extend ? t("extended", { name: action.row.tenant_name }) : t("trialStarted", { name: action.row.tenant_name }));
-    } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : t("actionFailed"));
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Modal open title={extend ? t("extendTitle") : t("startTrialTitle")} onClose={onClose} closeLabel={t("close")}>
-      <div className="flex flex-col gap-4">
-        <p className="text-on-surface-variant text-sm">
-          {extend ? t("extendBody", { name: action.row.tenant_name }) : t("startTrialBody", { name: action.row.tenant_name })}
-        </p>
-        {extend && (
-          <FormField label={t("days")}>
-            <input className={fieldClass} type="number" min={1} max={366} value={days} onChange={(e) => setDays(e.target.value)} />
-          </FormField>
-        )}
-        <FormField label={t("reason")} hint={t("reasonHint")}>
-          <textarea className={fieldClass} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
-        </FormField>
-        {error && (
-          <p role="alert" className="text-sm text-red-600">
-            {error}
-          </p>
-        )}
-        <button
-          type="button"
-          onClick={submit}
-          disabled={busy || reason.trim().length < 5 || (extend && !(Number(days) >= 1 && Number(days) <= 366))}
-          className="bg-primary text-on-primary rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
-        >
-          {extend ? t("extend") : t("startTrial")}
-        </button>
-      </div>
-    </Modal>
-  );
-}
-
-function PlansEditor({
-  plans,
-  token,
-  onSaved,
-  onNotice,
-}: {
-  plans: PlatformPlan[];
-  token: string | null;
-  onSaved: () => void;
-  onNotice: (n: Notice) => void;
-}) {
-  const t = useTranslations("subscription.admin");
-  const tSub = useTranslations("subscription");
-  const [drafts, setDrafts] = useState<Record<string, { price: string; promo: string; active: boolean; order: string }>>({});
-  const [saving, setSaving] = useState<string | null>(null);
-
-  function draftFor(p: PlatformPlan) {
-    return (
-      drafts[p.code] ?? {
-        price: String(Math.round(Number(p.price_tzs))),
-        promo: p.promotion_label ?? "",
-        active: p.is_active,
-        order: String(p.sort_order),
-      }
-    );
-  }
-
-  async function save(p: PlatformPlan) {
-    const d = draftFor(p);
-    setSaving(p.code);
-    try {
-      await apiMutate(`${BASE}/plans/${p.code}`, {
-        accessToken: token,
-        method: "PUT",
-        body: {
-          price_tzs: d.price,
-          promotion_label: d.promo,
-          clear_promotion: d.promo.trim() === "",
-          is_active: d.active,
-          sort_order: Number(d.order),
-        },
-      });
-      onNotice({ tone: "success", text: t("planSaved", { plan: p.label }) });
-      setDrafts((all) => {
-        const next = { ...all };
-        delete next[p.code];
-        return next;
-      });
-      onSaved();
-    } catch (err) {
-      onNotice({ tone: "error", text: err instanceof ApiClientError ? err.message : t("actionFailed") });
-    } finally {
-      setSaving(null);
-    }
-  }
-
-  return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-on-surface text-base font-bold">{t("plansTitle")}</h2>
-      <p className="text-on-surface-variant text-sm">{t("plansNote")}</p>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {plans.map((p) => {
-          const d = draftFor(p);
-          const set = (patch: Partial<typeof d>) => setDrafts((all) => ({ ...all, [p.code]: { ...d, ...patch } }));
-          return (
-            <div key={p.code} className="bg-surface-container-lowest border-outline-variant/30 flex flex-col gap-3 rounded-xl border p-4">
-              <div className="flex items-center justify-between">
-                <p className="text-on-surface font-semibold">
-                  {tSub("duration", { count: p.duration_months })} <span className="text-on-surface-variant text-xs">({p.code})</span>
-                </p>
-                <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" checked={d.active} onChange={(e) => set({ active: e.target.checked })} />
-                  {t("enabled")}
-                </label>
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                <FormField label={t("price")}>
-                  <input className={fieldClass} inputMode="numeric" value={d.price} onChange={(e) => set({ price: e.target.value.replace(/[^\d]/g, "") })} />
-                </FormField>
-                <FormField label={t("promotion")}>
-                  <input className={fieldClass} value={d.promo} maxLength={40} onChange={(e) => set({ promo: e.target.value })} />
-                </FormField>
-                <FormField label={t("order")}>
-                  <input className={fieldClass} inputMode="numeric" value={d.order} onChange={(e) => set({ order: e.target.value.replace(/[^\d]/g, "") })} />
-                </FormField>
-              </div>
-              <p className="text-on-surface-variant text-xs">
-                {Number(p.savings_tzs) > 0 ? tSub("save", { amount: formatTzs(p.savings_tzs) }) : tSub("flexible")} ·{" "}
-                {tSub("perMonth", { amount: formatTzs(p.monthly_equivalent_tzs) })}
-              </p>
-              <button
-                type="button"
-                onClick={() => save(p)}
-                disabled={saving === p.code || !d.price || Number(d.price) <= 0}
-                className="bg-surface-container-high text-on-surface self-start rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-50"
-              >
-                {t("savePlan")}
-              </button>
-            </div>
-          );
-        })}
-      </div>
-    </section>
   );
 }

@@ -398,7 +398,8 @@
       "subscription_trial_started": "Jaribio la bure limeanza / karibu",
       "subscription_trial_reminder": "Jaribio la bure linaisha",
       "subscription_payment_received": "Malipo ya usajili yamepokelewa",
-      "subscription_expiry_reminder": "Usajili unakaribia kuisha"
+      "subscription_expiry_reminder": "Usajili unakaribia kuisha",
+      "subscription_updated": "Usajili umebadilishwa na Msimamizi wa Jukwaa"
     },
     "status": {
       "queued": "Kwenye foleni",

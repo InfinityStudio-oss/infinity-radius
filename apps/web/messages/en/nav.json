@@ -16,7 +16,8 @@
     "insights": "Insights",
     "devices": "Devices",
     "accessServices": "Access Services",
-    "networkDiagnostics": "Diagnostics"
+    "networkDiagnostics": "Diagnostics",
+    "platformSubscriptions": "Platform Subscriptions"
   },
   "items": {
     "dashboard": "Dashboard",
@@ -63,6 +64,10 @@
     "platformSms": "Platform SMS Alerts",
     "networkOverview": "Overview",
     "networkHealth": "Network Health",
-    "platformSubscription": "Subscription"
+    "platformSubscription": "Subscription",
+    "subscriptionsOverview": "Subscriptions",
+    "subscriptionPayments": "Subscription Payments",
+    "subscriptionPlans": "Subscription Plans",
+    "subscriptionRevenue": "Subscription Revenue"
   }
 }

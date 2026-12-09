@@ -295,14 +295,19 @@ def test_realerts_after_cooldown_expires(
 
         first_sweep = asyncio.run(_check())
 
-        # Back-date the alert we just sent past the cooldown window.
+        # Back-date the alert we just sent past the cooldown window. audit_logs
+        # is append-only (trigger), so bypass triggers on this test connection only.
         assert ctx._conn is not None
         with ctx._conn.cursor() as cur:
-            cur.execute(
-                "UPDATE audit_logs SET created_at = now() - interval '61 minutes' "
-                "WHERE action = 'withdrawal.stale_alert_sent' AND target_id = %s",
-                (str(withdrawal_id),),
-            )
+            cur.execute("SET session_replication_role = replica")
+            try:
+                cur.execute(
+                    "UPDATE audit_logs SET created_at = now() - interval '61 minutes' "
+                    "WHERE action = 'withdrawal.stale_alert_sent' AND target_id = %s",
+                    (str(withdrawal_id),),
+                )
+            finally:
+                cur.execute("SET session_replication_role = DEFAULT")
 
         second_sweep = asyncio.run(_check())
 

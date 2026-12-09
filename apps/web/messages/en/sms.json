@@ -398,7 +398,8 @@
       "subscription_trial_started": "Free trial started / welcome",
       "subscription_trial_reminder": "Free trial ending",
       "subscription_payment_received": "Subscription payment received",
-      "subscription_expiry_reminder": "Subscription expiring"
+      "subscription_expiry_reminder": "Subscription expiring",
+      "subscription_updated": "Subscription updated by Platform Admin"
     },
     "status": {
       "queued": "Queued",

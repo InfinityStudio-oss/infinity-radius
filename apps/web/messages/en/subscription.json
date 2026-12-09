@@ -161,5 +161,7 @@
     "order": "Order",
     "savePlan": "Save",
     "planSaved": "{plan} saved."
-  }
+  },
+  "lastPayment": "Last payment",
+  "scheduledChange": "Your plan changes to {plan} on {date}."
 }

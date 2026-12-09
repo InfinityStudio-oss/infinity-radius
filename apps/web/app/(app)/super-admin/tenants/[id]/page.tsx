@@ -9,6 +9,10 @@ import { useApiQuery } from "@/lib/hooks/use-api-query";
 import { useAccessToken } from "@/lib/hooks/use-access-token";
 import { apiMutate, ApiClientError } from "@/lib/api-client";
 import { SettlementModeSection } from "@/components/super-admin/settlement-mode-section";
+import {
+  TenantSubscriptionSection,
+  TenantSuspensionDialog,
+} from "@/components/subscription/admin/tenant-subscription-section";
 
 interface TenantDetail {
   tenant: {
@@ -125,6 +129,7 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
   const [reasonText, setReasonText] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [suspension, setSuspension] = useState<"suspend" | "reactivate" | null>(null);
 
   async function runAction(path: string, body?: object) {
     setSubmitting(true);
@@ -294,6 +299,8 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
         </div>
       )}
 
+      <TenantSubscriptionSection tenantId={id} />
+
       <SettlementModeSection tenantId={id} payoutEnabled={data.data.payout_enabled} onChanged={refetch} />
 
       <div className="border-outline-variant/40 bg-surface-container-low rounded-lg border p-4">
@@ -324,7 +331,7 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
           <button
             type="button"
             disabled={submitting}
-            onClick={() => runAction("/suspend", { reason: null })}
+            onClick={() => setSuspension("suspend")}
             className="bg-error/15 text-error rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60"
           >
             {t("suspend")}
@@ -337,12 +344,25 @@ export default function TenantReviewPage({ params }: { params: Promise<{ id: str
           <button
             type="button"
             disabled={submitting}
-            onClick={() => runAction("/reactivate")}
+            onClick={() => setSuspension("reactivate")}
             className="bg-success/15 text-success rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60"
           >
             {t("reactivate")}
           </button>
         </div>
+      )}
+
+      {suspension && (
+        <TenantSuspensionDialog
+          tenantId={id}
+          tenantName={tenant.name}
+          kind={suspension}
+          onClose={() => setSuspension(null)}
+          onDone={() => {
+            setSuspension(null);
+            refetch();
+          }}
+        />
       )}
     </div>
   );

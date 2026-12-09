@@ -83,7 +83,11 @@
     "platformSubscriptionExpired": "Usajili umeisha",
     "platformSubscriptionExpiredBody": "Lipia usajili wako wa Infinity Billing ili kuendelea.",
     "platformPaymentSuccess": "Malipo ya usajili yamepokelewa",
-    "platformPaymentSuccessBody": "{amount} imepokelewa kwa usajili wako wa {plan} wa Infinity Billing."
+    "platformPaymentSuccessBody": "{amount} imepokelewa kwa usajili wako wa {plan} wa Infinity Billing.",
+    "platformSubscriptionUpdated": "Usajili umebadilishwa",
+    "platformSubscriptionUpdatedBody": "Infinity Billing: Usajili wako umebadilishwa kuwa {plan}. Unatumika hadi {expiry}.",
+    "platformPlanScheduled": "Mabadiliko ya mpango yamepangwa",
+    "platformPlanScheduledBody": "Mpango wako wa Infinity Billing utabadilika kuwa {plan} tarehe {date}."
   },
   "whatsNewPanel": {
     "title": "Mapya",

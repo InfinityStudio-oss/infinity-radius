@@ -238,6 +238,10 @@ function StatusCard({ sub, locale }: { sub: PlatformSubscription; locale: string
       label: t("nextRenewal"),
       value: sub.current_period_end ? formatSubscriptionDate(sub.current_period_end, locale) : "—",
     },
+    {
+      label: t("lastPayment"),
+      value: sub.last_payment_at ? formatSubscriptionDate(sub.last_payment_at, locale) : "—",
+    },
   ];
   return (
     <section className="bg-surface-container-lowest border-outline-variant/30 rounded-2xl border p-4 sm:p-5">
@@ -257,7 +261,15 @@ function StatusCard({ sub, locale }: { sub: PlatformSubscription; locale: string
         <p className="text-on-surface mt-3 text-sm">{t("daysRemaining", { count: sub.days_remaining })}</p>
       )}
       {sub.exempt && <p className="text-on-surface-variant mt-3 text-sm">{t("legacyNote")}</p>}
-      <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {sub.scheduled_plan_label && sub.scheduled_plan_effective_at && (
+        <p className="text-on-surface mt-3 text-sm">
+          {t("scheduledChange", {
+            plan: sub.scheduled_plan_label,
+            date: formatSubscriptionDate(sub.scheduled_plan_effective_at, locale),
+          })}
+        </p>
+      )}
+      <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {rows.map((row) => (
           <div key={row.label} className="bg-surface-container-low rounded-xl px-3 py-2">
             <dt className="text-on-surface-variant text-xs">{row.label}</dt>

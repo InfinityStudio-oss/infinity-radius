@@ -161,5 +161,7 @@
     "order": "Mpangilio",
     "savePlan": "Hifadhi",
     "planSaved": "{plan} imehifadhiwa."
-  }
+  },
+  "lastPayment": "Malipo ya mwisho",
+  "scheduledChange": "Mpango wako utabadilika kuwa {plan} tarehe {date}."
 }

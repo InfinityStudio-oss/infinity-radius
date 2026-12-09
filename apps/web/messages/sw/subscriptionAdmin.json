@@ -1,0 +1,406 @@
+{
+  "tabs": {
+    "overview": "Usajili",
+    "payments": "Malipo",
+    "plans": "Mipango",
+    "revenue": "Ripoti ya mapato"
+  },
+  "common": {
+    "close": "Funga",
+    "cancel": "Ghairi",
+    "reason": "Sababu",
+    "reasonHint": "Inahitajika, angalau herufi 5. Huhifadhiwa kwenye kumbukumbu za ukaguzi.",
+    "confirmCheck": "Ninathibitisha mabadiliko haya. Yanahifadhiwa kwenye kumbukumbu za ukaguzi.",
+    "confirm": "Thibitisha",
+    "saving": "Inahifadhi…",
+    "loadError": "Imeshindikana kupakia usajili wa jukwaa",
+    "actionFailed": "Mabadiliko hayakuweza kuhifadhiwa.",
+    "noAccess": "Huna ruhusa ya kuona hiki.",
+    "all": "Zote",
+    "yes": "Ndiyo",
+    "no": "Hapana",
+    "export": "Pakua CSV",
+    "exporting": "Inapakua…",
+    "exportFailed": "Faili haikuweza kupakuliwa.",
+    "previous": "Iliyotangulia",
+    "next": "Inayofuata",
+    "showing": "{from}–{to} kati ya {total}",
+    "notifyTitle": "Mjulishe mfanyabiashara",
+    "notifyInApp": "Taarifa ndani ya programu huonyeshwa kila mara kwa mfanyabiashara.",
+    "notifyEmail": "Tuma pia barua pepe",
+    "notifySms": "Tuma pia SMS",
+    "source": "Chanzo",
+    "sources": {
+      "ADMIN_OVERRIDE": "Uamuzi wa msimamizi",
+      "PROMOTION": "Promosheni",
+      "PAYMENT": "Malipo",
+      "TRIAL": "Jaribio",
+      "LEGACY": "Ufikiaji kamili (wa zamani)"
+    },
+    "separateNote": "Mapato ya usajili wa Infinity Billing pekee. Makusanyo ya wateja wa biashara hayajumuishwi kamwe.",
+    "months": "{count, plural, one {mwezi #} other {miezi #}}",
+    "custom": "Maalum",
+    "shortenWarning": "Tarehe mpya ya kuisha ({next}) ni kabla ya tarehe ya sasa ({current}). Hii inapunguza muda ambao biashara tayari inao.",
+    "shortenAck": "Ninaelewa kwamba hii inapunguza kipindi cha sasa.",
+    "shortenServer": "Hii inapunguza kipindi cha sasa. Thibitisha hapa chini ili kuendelea."
+  },
+  "overview": {
+    "title": "Usajili wa Jukwaa",
+    "description": "Nani analipia Infinity Billing: majaribio, mipango iliyolipiwa, tarehe za kuisha na mapato ya usajili.",
+    "enforcementOn": "Udhibiti wa usajili UMEWASHWA: biashara ambazo jaribio au usajili wake umeisha zimezuiliwa.",
+    "enforcementOff": "{count, plural, =0 {Udhibiti wa usajili UMEZIMWA. Hakuna biashara iliyozuiliwa.} other {Udhibiti wa usajili UMEZIMWA, isipokuwa kwa biashara # za majaribio.}}",
+    "kpi": {
+      "revenueToday": "Mapato ya usajili leo",
+      "revenueMonth": "Mapato ya usajili mwezi huu",
+      "activePaid": "Biashara zilizolipia",
+      "trial": "Kwenye jaribio",
+      "expired": "Zilizoisha",
+      "expiringSoon": "Zinazoisha karibuni",
+      "renewals": "Usasishaji mwezi huu",
+      "newPaid": "Waliolipa kwa mara ya kwanza mwezi huu",
+      "pending": "Malipo yanayosubiri",
+      "review": "Malipo yanayohitaji ukaguzi",
+      "exempt": "Ufikiaji kamili (wa zamani)",
+      "suspended": "Zilizosimamishwa"
+    }
+  },
+  "tenants": {
+    "title": "Biashara",
+    "search": "Tafuta jina, mmiliki au simu",
+    "statusFilter": "Chuja kwa hali",
+    "planFilter": "Chuja kwa mpango",
+    "allStatuses": "Hali zote",
+    "allPlans": "Mipango yote",
+    "empty": "Hakuna biashara inayolingana na vichujio hivi.",
+    "col": {
+      "tenant": "Biashara",
+      "owner": "Mmiliki",
+      "phone": "Simu",
+      "status": "Hali",
+      "plan": "Mpango wa Sasa",
+      "period": "Kipindi cha Malipo",
+      "amountPaid": "Kiasi Kilicholipwa",
+      "start": "Mwanzo wa Usajili",
+      "end": "Mwisho wa Usajili",
+      "lastPayment": "Malipo ya Mwisho",
+      "paymentStatus": "Hali ya Malipo",
+      "daysRemaining": "Siku Zilizobaki",
+      "actions": "Vitendo"
+    },
+    "manage": "Simamia",
+    "scheduled": "Itabadilika kuwa {plan} tarehe {date}"
+  },
+  "paymentStatus": {
+    "PENDING": "Yanasubiri",
+    "COMPLETED": "Yamekamilika",
+    "FAILED": "Yameshindikana",
+    "CANCELLED": "Yameghairiwa",
+    "EXPIRED": "Muda umeisha",
+    "REQUIRES_REVIEW": "Yanahitaji ukaguzi"
+  },
+  "payments": {
+    "title": "Malipo ya Usajili",
+    "description": "Kila malipo ambayo biashara ilifanya (au kujaribu) kwa Infinity Billing. Hali hutoka kwa mtoa huduma wa malipo kila mara.",
+    "period": "Kipindi",
+    "periods": {
+      "all": "Wakati wote",
+      "today": "Leo",
+      "7d": "Siku 7 zilizopita",
+      "30d": "Siku 30 zilizopita",
+      "month": "Mwezi huu",
+      "custom": "Chagua tarehe"
+    },
+    "from": "Kuanzia",
+    "to": "Hadi",
+    "plan": "Mpango",
+    "status": "Hali",
+    "tenant": "Biashara",
+    "allTenants": "Biashara zote",
+    "provider": "Mtoa huduma",
+    "allProviders": "Watoa huduma wote",
+    "search": "Tafuta biashara, mmiliki, simu au kumbukumbu",
+    "summary": "{total, plural, one {malipo #} other {malipo #}} · {completed} yamekamilika · {amount}",
+    "empty": "Hakuna malipo ya usajili yanayolingana na vichujio hivi.",
+    "col": {
+      "tenant": "Biashara",
+      "owner": "Mmiliki",
+      "plan": "Mpango",
+      "duration": "Muda",
+      "amount": "Kiasi",
+      "currency": "Sarafu",
+      "date": "Tarehe ya Malipo",
+      "provider": "Mtoa Huduma",
+      "providerRef": "Kumbukumbu ya Mtoa Huduma",
+      "internalRef": "Kumbukumbu ya Ndani",
+      "status": "Hali ya Malipo",
+      "activatedUntil": "Imewashwa Hadi"
+    },
+    "open": "Fungua",
+    "detailTitle": "Malipo ya usajili",
+    "detail": {
+      "tenant": "Biashara",
+      "plan": "Mpango ulionunuliwa",
+      "version": "Toleo la mpango",
+      "amount": "Kiasi",
+      "phone": "Simu",
+      "provider": "Mtoa huduma",
+      "channel": "Njia",
+      "providerRef": "Kumbukumbu ya mtoa huduma",
+      "internalRef": "Kumbukumbu ya ndani",
+      "status": "Hali",
+      "providerStatus": "Hali kwa mtoa huduma",
+      "providerMessage": "Ujumbe wa mtoa huduma",
+      "created": "Yameanzishwa",
+      "completed": "Yamekamilika",
+      "before": "Usajili kabla",
+      "after": "Usajili baada",
+      "renewal": "Usasishaji"
+    },
+    "recheck": "Hakiki hali kwa mtoa huduma",
+    "recheckNote": "Hali ya malipo hutoka kwa mtoa huduma kila mara. Haiwezi kuwekwa kwa mkono.",
+    "rechecked": "Hali imehakikiwa kwa mtoa huduma."
+  },
+  "plans": {
+    "title": "Mipango ya Usajili",
+    "description": "Mipango ambayo biashara zinaweza kununua. Mabadiliko yanahusu manunuzi yajayo pekee.",
+    "create": "Mpango mpya",
+    "publicTitle": "Mipango",
+    "customTitle": "Mipango maalum",
+    "customNote": "Mipango iliyokubaliwa ambayo biashara moja tu inaweza kuona na kununua. Iweke kutoka ukurasa wa biashara husika.",
+    "col": {
+      "name": "Jina la Mpango",
+      "duration": "Muda",
+      "normal": "Bei ya Kawaida",
+      "offer": "Bei ya Ofa",
+      "savings": "Akiba",
+      "monthly": "Gharama kwa Mwezi",
+      "status": "Hali",
+      "order": "Mpangilio",
+      "promotion": "Lebo ya Promosheni",
+      "version": "Toleo",
+      "purchases": "Manunuzi",
+      "business": "Biashara",
+      "note": "Maelezo ya ndani",
+      "actions": "Vitendo"
+    },
+    "status": {
+      "ACTIVE": "Inatumika",
+      "INACTIVE": "Haitumiki",
+      "ARCHIVED": "Imehifadhiwa"
+    },
+    "edit": "Hariri",
+    "history": "Historia",
+    "activate": "Washa",
+    "deactivate": "Zima",
+    "archive": "Hifadhi kumbukumbu",
+    "editTitle": "Hariri {plan}",
+    "createTitle": "Mpango mpya",
+    "fields": {
+      "label": "Jina linaloonyeshwa",
+      "code": "Msimbo wa mpango",
+      "codeHint": "Herufi, tarakimu, - au _. Hauwezi kubadilishwa baadaye.",
+      "duration": "Muda (miezi)",
+      "durationFixed": "Muda: {months}. Muda wa mpango haubadiliki kamwe; unda mpango mpya kwa muda tofauti.",
+      "price": "Bei ya ofa (TZS)",
+      "normal": "Bei ya kawaida (TZS)",
+      "normalHint": "Acha wazi ili ikokotolewe kutoka bei ya mwezi 1.",
+      "promotion": "Lebo ya promosheni",
+      "order": "Mpangilio",
+      "startActive": "Inapatikana kwa ununuzi mara moja",
+      "internalNote": "Maelezo ya ndani (hayaonyeshwi kwa biashara kamwe)"
+    },
+    "priceNote": "Mabadiliko ya bei yanahusu manunuzi yajayo pekee. Malipo yaliyopo na tarehe za kuisha hazibadiliki; toleo jipya la mpango huhifadhiwa.",
+    "activateTitle": "Washa {plan}",
+    "activateBody": "Biashara zitaweza kununua {plan} tena.",
+    "deactivateTitle": "Zima {plan}",
+    "deactivateBody": "Biashara haziwezi tena kununua {plan}. Biashara ambazo tayari ziko kwenye mpango huu zinaendelea hadi muda wake uishe.",
+    "archiveTitle": "Hifadhi kumbukumbu {plan}",
+    "archiveBody": "{plan} hautaweza kununuliwa tena na umefichwa kwenye machaguo mapya. Unabaki kwenye historia ya malipo: mipango haifutwi kamwe.",
+    "historyTitle": "{plan}: historia ya matoleo",
+    "historyCol": {
+      "version": "Toleo",
+      "label": "Jina",
+      "price": "Bei ya ofa",
+      "normal": "Bei ya kawaida",
+      "promotion": "Promosheni",
+      "from": "Kuanzia",
+      "to": "Hadi",
+      "reason": "Sababu",
+      "purchases": "Manunuzi"
+    },
+    "current": "Sasa",
+    "derived": "imekokotolewa",
+    "saved": "{plan} umehifadhiwa.",
+    "created": "{plan} umeundwa.",
+    "empty": "Hakuna mipango."
+  },
+  "revenue": {
+    "title": "Mapato ya Usajili",
+    "description": "Malipo ya usajili wa Infinity Billing yaliyokamilika pekee.",
+    "from": "Kuanzia",
+    "to": "Hadi",
+    "kpi": {
+      "gross": "Jumla ya mapato ya usajili",
+      "count": "Malipo",
+      "newPaid": "Biashara mpya zilizolipa",
+      "renewals": "Usasishaji",
+      "avgDuration": "Wastani wa muda uliolipiwa"
+    },
+    "avgMonths": "Miezi {value}",
+    "byPlan": "Mapato kwa mpango",
+    "byMonth": "Mapato kwa mwezi",
+    "col": {
+      "plan": "Mpango",
+      "month": "Mwezi",
+      "payments": "Malipo",
+      "revenue": "Mapato"
+    },
+    "empty": "Hakuna malipo ya usajili yaliyokamilika katika kipindi hiki."
+  },
+  "tenant": {
+    "title": "Usajili wa jukwaa",
+    "status": "Hali",
+    "plan": "Mpango wa sasa",
+    "trialStart": "Mwanzo wa jaribio",
+    "trialEnd": "Mwisho wa jaribio",
+    "paidStart": "Mwanzo wa usajili uliolipiwa",
+    "paidEnd": "Mwisho wa usajili uliolipiwa",
+    "lastPayment": "Malipo ya mwisho",
+    "totalPayments": "Jumla ya malipo ya usajili",
+    "totalPaymentsValue": "{count, plural, one {malipo #} other {malipo #}} · {amount}",
+    "nextExpiry": "Kuisha kunakofuata",
+    "daysRemaining": "Siku zilizobaki",
+    "source": "Chanzo cha uwashaji",
+    "scheduled": "Imepangwa: {plan} kuanzia {date}",
+    "legacy": "Ufikiaji kamili (wa zamani). Biashara hii bado haiko kwenye malipo ya jukwaa.",
+    "noSubscription": "Biashara hii bado haina usajili wa jukwaa.",
+    "billingOff": "Udhibiti wa malipo umezimwa kwa biashara hii, hivyo haizuiliwi kamwe.",
+    "actions": {
+      "changePlan": "Badilisha mpango",
+      "extend": "Ongeza muda",
+      "activate": "Washa bila malipo",
+      "setExpiry": "Weka tarehe ya kuisha",
+      "startTrial": "Anzisha jaribio",
+      "customPlan": "Mpango maalum",
+      "cancelSchedule": "Ghairi mabadiliko yaliyopangwa"
+    },
+    "paymentsTitle": "Malipo ya usajili",
+    "noPayments": "Bado hakuna malipo ya usajili.",
+    "adjustmentsTitle": "Mabadiliko ya msimamizi",
+    "adjustmentsNote": "Mabadiliko ya msimamizi huhifadhiwa kando na kamwe si malipo.",
+    "noAdjustments": "Hakuna mabadiliko ya msimamizi.",
+    "adjCol": {
+      "when": "Lini",
+      "change": "Badiliko",
+      "plan": "Mpango",
+      "expiry": "Kuisha",
+      "source": "Chanzo",
+      "by": "Na",
+      "reason": "Sababu"
+    },
+    "kind": {
+      "CHANGE_PLAN": "Mpango umebadilishwa",
+      "CORRECTION": "Marekebisho",
+      "SCHEDULE_PLAN": "Mabadiliko ya mpango yamepangwa",
+      "CANCEL_SCHEDULE": "Mabadiliko yaliyopangwa yameghairiwa",
+      "EXTEND": "Muda umeongezwa",
+      "ACTIVATE": "Imewashwa bila malipo",
+      "SET_EXPIRY": "Tarehe ya kuisha imewekwa",
+      "START_TRIAL": "Jaribio limeanzishwa",
+      "ASSIGN_CUSTOM_PLAN": "Mpango maalum umewekwa"
+    },
+    "done": "{name}: usajili umesasishwa.",
+    "viewAllPayments": "Angalia malipo yote ya usajili"
+  },
+  "dialogs": {
+    "changePlan": {
+      "title": "Badilisha mpango",
+      "mode": "Aina ya badiliko",
+      "modes": {
+        "SCHEDULE": "Panga kwa baadaye",
+        "IMMEDIATE": "Badilisha sasa",
+        "CORRECTION": "Rekebisha mpango uliowekwa"
+      },
+      "modeHints": {
+        "SCHEDULE": "Mpango unabadilika baadaye. Tarehe hazibadiliki sasa.",
+        "IMMEDIATE": "Mpango unabadilika leo. Chagua kinachotokea kwa tarehe ya kuisha.",
+        "CORRECTION": "Hurekebisha mpango uliowekwa vibaya. Inaweza kurudishwa nyuma kitarehe."
+      },
+      "plan": "Mpango mpya",
+      "inactive": "haitumiki",
+      "effectiveDate": "Tarehe ya kuanza",
+      "effectiveScheduleHint": "Acha wazi ili ubadilike kipindi cha sasa kikiisha ({date}).",
+      "expiry": "Kuisha",
+      "expiryModes": {
+        "KEEP": "Baki na tarehe ya sasa ya kuisha",
+        "RECALCULATE": "Kokotoa upya kwa muda wa mpango",
+        "CUSTOM": "Weka tarehe maalum ya kuisha"
+      },
+      "customExpiry": "Tarehe mpya ya kuisha"
+    },
+    "extend": {
+      "title": "Ongeza muda wa usajili",
+      "body": "Huongeza muda kwenye kipindi cha sasa kilicholipiwa cha {name} (au jaribio, kama haijawahi kulipa), kuanzia mwisho wake wa sasa.",
+      "options": {
+        "d7": "+siku 7",
+        "m1": "+mwezi 1",
+        "m3": "+miezi 3",
+        "custom": "Hadi tarehe"
+      },
+      "until": "Tarehe mpya ya mwisho"
+    },
+    "activate": {
+      "title": "Washa bila malipo",
+      "body": "Humpa {name} ufikiaji bila malipo, kwa mfano promosheni au marekebisho ya huduma kwa wateja. Huhifadhiwa kama uamuzi wa msimamizi, kamwe si kama malipo.",
+      "plan": "Mpango",
+      "length": "Muda",
+      "byMonths": "Idadi ya miezi",
+      "byDate": "Hadi tarehe",
+      "months": "Miezi",
+      "until": "Inatumika hadi",
+      "category": "Kwa nini",
+      "categories": {
+        "PROMOTION": "Promosheni",
+        "SUPPORT_CORRECTION": "Marekebisho ya huduma kwa wateja",
+        "COMPLIMENTARY": "Kipindi cha bure",
+        "TEST": "Biashara ya majaribio"
+      },
+      "endLegacy": "Sitisha ufikiaji kamili wa zamani wa biashara hii. Kuanzia sasa ufikiaji wake utafuata usajili wake."
+    },
+    "setExpiry": {
+      "title": "Weka tarehe ya kuisha",
+      "body": "Huweka mwisho wa kipindi cha sasa kilicholipiwa cha {name} (au jaribio, kama haijawahi kulipa).",
+      "date": "Tarehe mpya ya kuisha",
+      "current": "Kuisha kwa sasa: {date}"
+    },
+    "startTrial": {
+      "title": "Anzisha jaribio la bure",
+      "body": "Huhamisha {name} kutoka ufikiaji kamili kwenda malipo ya jukwaa kwa jaribio jipya la bure la siku 7."
+    },
+    "customPlan": {
+      "title": "Mpango maalum",
+      "body": "Huunda mpango uliokubaliwa ambao {name} pekee anaweza kuona na kununua.",
+      "label": "Jina la mpango linaloonyeshwa kwa biashara",
+      "duration": "Muda (miezi)",
+      "price": "Bei (TZS)",
+      "note": "Maelezo ya ndani (hayaonyeshwi kwa biashara kamwe)",
+      "activateUntil": "Washa sasa, hadi (si lazima)",
+      "activateHint": "Acha wazi ili biashara iununue. Kuwasha sasa hutoa ufikiaji bila malipo."
+    },
+    "cancelSchedule": {
+      "title": "Ghairi mabadiliko yaliyopangwa",
+      "body": "{name} anabaki kwenye mpango wake wa sasa. Mabadiliko yaliyopangwa kwenda {plan} yameghairiwa."
+    }
+  },
+  "summary": {
+    "title": "Usajili wa jukwaa",
+    "description": "Kile ambacho biashara zinalipa Infinity Billing. Kando na makusanyo ya biashara.",
+    "open": "Fungua usajili"
+  },
+  "suspension": {
+    "suspendTitle": "Simamisha biashara",
+    "suspendBody": "{name} anapoteza ufikiaji wa Infinity Billing hadi irejeshwe. Malipo ya usajili hayaondoi usimamishaji kamwe.",
+    "reactivateTitle": "Rejesha biashara",
+    "reactivateBody": "{name} anarudishiwa ufikiaji, kulingana na hali ya usajili wake."
+  }
+}

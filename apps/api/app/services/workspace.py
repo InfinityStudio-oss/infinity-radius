@@ -252,7 +252,9 @@ class WorkspaceService:
         from its live state (so they can never be stale or duplicated)."""
         from app.models.platform_subscription import (
             PlatformSubscription,
+            PlatformSubscriptionAdjustment,
             PlatformSubscriptionPayment,
+            PlatformSubscriptionPlan,
         )
         from app.services.platform_subscriptions import (
             SubscriptionStatus,
@@ -330,6 +332,44 @@ class WorkspaceService:
                     currency=p.currency,
                     name=p.plan_label,
                     expires_at=p.period_end,
+                )
+            )
+        # Admin changes from the last 7 days: plan label and dates only,
+        # never the admin's reason or internal notes.
+        adjustments = (
+            await self.db.execute(
+                select(PlatformSubscriptionAdjustment)
+                .where(
+                    PlatformSubscriptionAdjustment.tenant_id == tenant_id,
+                    PlatformSubscriptionAdjustment.tenant_notified.is_(True),
+                    PlatformSubscriptionAdjustment.created_at >= now - timedelta(days=7),
+                )
+                .order_by(PlatformSubscriptionAdjustment.created_at.desc())
+                .limit(3)
+            )
+        ).scalars()
+        labels: dict[str, str] | None = None
+        for a in adjustments:
+            if labels is None:
+                labels = dict(
+                    (
+                        await self.db.execute(
+                            select(PlatformSubscriptionPlan.code, PlatformSubscriptionPlan.label)
+                        )
+                    )
+                    .tuples()
+                    .all()
+                )
+            scheduled = a.kind == "SCHEDULE_PLAN"
+            out.append(
+                NotificationItem(
+                    id=f"platform_adjustment:{a.id}",
+                    type="platform_plan_scheduled"
+                    if scheduled
+                    else "platform_subscription_updated",
+                    occurred_at=a.created_at,
+                    name=labels.get(a.new_plan_code or "") if a.new_plan_code else None,
+                    expires_at=a.effective_at if scheduled else (a.new_expiry or a.new_trial_end),
                 )
             )
         return out

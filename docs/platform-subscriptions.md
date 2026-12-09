@@ -18,9 +18,9 @@ Plans live in `platform_subscription_plans`, seeded by migration
 | ANNUAL     | 12 Months | 12     | 150,000     | 180,000 | 30,000 | 12,500      | Best Value |
 
 "Normal", "saving" and "≈ per month" are computed from the MONTHLY price, so
-they can never disagree with it. Tenants cannot change plans. A Super Admin
-can change the label, price, order and enabled state
-(`PUT /api/v1/super-admin/platform-subscriptions/plans/{code}`, audited).
+they can never disagree with it, unless a plan sets an explicit normal price.
+Tenants cannot change plans. Plan management is described under Platform
+Admin below.
 
 ## Lifecycle
 
@@ -132,17 +132,115 @@ notices. Running it again is safe.
 
 ## Platform Admin
 
-Super Admin → Tenant Plans:
+All admin APIs live under `/api/v1/super-admin/platform-subscriptions` and
+are checked against explicit platform permissions (see Permissions). The UI
+only hides what the signed-in user cannot do; the API enforces it.
 
-- **Overview:** revenue today and this month, active paid, in trial, expired,
-  suspended, full-access (exempt) tenants, renewals this month, and the
-  enforcement state.
-- **Tenant list:** status, trial end, plan, coverage end, last payment and
-  amount, with a status filter and search.
-- **Extend:** 1–366 days, reason required, audited.
-- **Start trial:** moves a full-access (legacy) tenant onto billing. Reason
-  required, audited.
-- **Plans:** edit the label and price, enable or disable, and reorder.
+### Pages
+
+- **Subscriptions** (`/super-admin/subscriptions`): real metrics (revenue
+  today and this month, active paid, trial, expired, expiring soon, suspended,
+  full access, renewals and new paid tenants this month, pending payments and
+  payments needing review) and every tenant with owner, phone, status, plan,
+  billing period, amount paid, start, end, last payment, payment status and
+  days remaining. Filter by status and plan; search by tenant, owner or
+  phone. "Manage" opens the tenant page.
+- **Subscription Payments** (`/super-admin/subscriptions/payments`): every
+  platform payment attempt with plan, duration, amount, provider and internal
+  references, status and the date it activated until. Filters: today, 7 days,
+  30 days, this month, custom range, plan, status, tenant, provider; search
+  by tenant, owner, phone, transaction or provider reference. The detail
+  view shows the masked phone, plan version, provider status and the
+  subscription end before and after. Pending and review payments can be
+  re-checked **with the provider**; an admin can never mark a payment
+  completed. CSV export masks phones, neutralises spreadsheet formulas, has
+  no credentials or raw provider payloads, and is audited.
+- **Subscription Plans** (`/super-admin/subscriptions/plans`): public plans
+  and per-tenant custom plans (see Plans and versions).
+- **Reports → Subscription Revenue**
+  (`/super-admin/reports/subscription-revenue`): gross revenue, payment
+  count, new paid tenants, renewals, revenue by plan and by month, and the
+  average paid duration. Completed, applied payments only.
+- **Tenant page → Platform subscription**: status, plan, activation source,
+  trial and paid dates, last payment, total payments, days remaining, any
+  scheduled plan change, the tenant's payments and the admin change history.
+- **Command Center**: a summary panel with the same real metrics.
+
+None of these include tenant customer collections.
+
+### Tenant overrides
+
+Every override needs a reason (at least 5 characters) and `confirm: true`.
+The UI always shows a confirmation dialog. Overrides never create payment or
+transaction rows: they are written to `platform_subscription_adjustments`
+(old and new plan, old and new expiry, source, reason, admin, request id,
+client IP) and to the audit log.
+
+| Action | Permission | Notes |
+| --- | --- | --- |
+| Change plan: schedule | `platform_subscriptions.manage` | Applied by the scheduler when due; a payment before then supersedes it. Can be cancelled. |
+| Change plan: now / correction | `manage` | Expiry: keep, recalculate from duration, or custom. Correction may be backdated. |
+| Extend | `manage` | +7 days, +1 month, +3 months, or until a date. |
+| Set expiry | `manage` | |
+| Start trial | `manage` | Moves a full-access (legacy) tenant onto billing. |
+| Activate without payment | `platform_subscriptions.override` | Category: promotion, support correction, complimentary, test. Source ADMIN_OVERRIDE or PROMOTION. |
+| Custom plan | `override` | Visible and buyable only by that tenant; the internal note is never shown to it. |
+
+Any change that **shortens** paid time is refused with 409
+`shortens_paid_time` unless the request acknowledges it, and acknowledging
+needs `platform_subscriptions.override`.
+
+The subscription's `activation_source` records how the current access came
+about: `PAYMENT`, `ADMIN_OVERRIDE`, `PROMOTION`, `TRIAL` or `LEGACY`.
+"Active paid" counts only `PAYMENT`.
+
+Suspension stays a separate tenant action (now behind a confirmation dialog).
+A payment or an override never lifts it.
+
+The tenant gets an in-app notification for every tenant-visible change,
+without the admin's reason. Email and SMS are opt-in per action:
+"Infinity Billing: Your subscription has been updated to {plan}. It is
+active until {expiry}." / "Infinity Billing: Usajili wako umebadilishwa kuwa
+{plan}. Unatumika hadi {expiry}." Plan catalogue edits send nothing.
+
+### Plans and versions
+
+- Editable: display name, offer price, normal price, promotion label, sort
+  order, active. **Duration and code cannot change**: a different duration is
+  a new plan.
+- A change to name or prices creates a new row in
+  `platform_subscription_plan_versions` and needs a reason. Each payment
+  stores the `plan_id` and `plan_version_id` it was bought at, so price
+  changes apply to future purchases only.
+- Deactivate: no new purchases; tenants already on the plan keep their paid
+  time. Archive instead of delete; archived plans cannot be bought or edited.
+- Custom plans belong to one tenant and need `platform_subscriptions.override`
+  to edit.
+
+### Permissions
+
+Seeded by migration `e2a4c6e8f0b1` and granted to `SUPER_ADMIN`:
+
+- `platform_subscriptions.view`, `platform_subscriptions.manage`,
+  `platform_subscriptions.override`
+- `platform_plans.view`, `platform_plans.manage`
+- `platform_subscription_payments.view`
+
+A narrower platform role can be given a subset through `role_permissions`.
+Tenant users never have them.
+
+### Immutability (database-enforced)
+
+Triggers added by `e2a4c6e8f0b1`:
+
+- A payment's amount, currency, plan snapshot, tenant and transaction cannot change, and
+  an applied activation cannot be undone.
+- A plan's code, duration and tenant cannot change. Plans with payments
+  cannot be deleted (foreign key).
+- Plan versions cannot change, except closing `effective_to` once.
+- Adjustments cannot be updated (they are removed only with their tenant).
+- `audit_logs` is append-only: no delete, no content update (only
+  `tenant_id`/`actor_id` may become NULL when a referenced row is removed).
 
 ## Migration and backfill
 
@@ -170,6 +268,24 @@ ON CONFLICT (tenant_id) DO NOTHING;
 - A Platform Admin moves an exempt tenant onto billing explicitly with
   "Start trial", which is audited.
 - Downgrade drops the four tables. No other table is modified.
+
+### Migration `e2a4c6e8f0b1` (admin controls)
+
+Revises `d5e7f9a1b3c6`. Additive:
+
+- plans: `normal_price_tzs`, `archived_at`, `tenant_id` (custom),
+  `internal_note`, `current_version`, `created_by`;
+- new `platform_subscription_plan_versions` (version 1 backfilled for every
+  plan) and `platform_subscription_adjustments`, both with RLS on;
+- payments: `plan_id`, `plan_version_id`, `previous_period_end`
+  (backfilled where it can be matched);
+- subscriptions: `activation_source` (backfilled `LEGACY`, `PAYMENT` or
+  `TRIAL`), `scheduled_plan_code`, `scheduled_plan_effective_at`;
+- the immutability triggers above, and the six permissions.
+
+It is applied to production manually, like every migration:
+`env -u DATABASE_URL ALLOW_PRODUCTION_MIGRATIONS=true .venv/Scripts/python.exe -m alembic upgrade head`.
+Deploy the API only after it has run.
 
 ## Rollout
 

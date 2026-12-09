@@ -44,6 +44,9 @@ NotificationType = Literal[
     "platform_subscription_expiring",
     "platform_subscription_expired",
     "platform_payment_success",
+    # A Platform Admin changed the subscription (never shows the reason).
+    "platform_subscription_updated",
+    "platform_plan_scheduled",
 ]
 
 

@@ -30,6 +30,9 @@ export interface PlatformSubscription {
   current_period_start: string | null;
   current_period_end: string | null;
   days_remaining: number | null;
+  last_payment_at: string | null;
+  scheduled_plan_label: string | null;
+  scheduled_plan_effective_at: string | null;
   pending_payment_id: string | null;
   payments_available: boolean;
 }
@@ -45,6 +48,8 @@ export interface PlatformPlan {
   promotion_label: string | null;
   is_active: boolean;
   sort_order: number;
+  /** Negotiated plan only this business can see. */
+  is_custom?: boolean;
 }
 
 export type PaymentState = "pending" | "success" | "failed" | "cancelled" | "review";

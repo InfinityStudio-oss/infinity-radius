@@ -16,7 +16,8 @@
     "insights": "Uchambuzi",
     "devices": "Vifaa",
     "accessServices": "Huduma za Ufikiaji",
-    "networkDiagnostics": "Uchunguzi"
+    "networkDiagnostics": "Uchunguzi",
+    "platformSubscriptions": "Usajili wa Jukwaa"
   },
   "items": {
     "dashboard": "Dashibodi",
@@ -63,6 +64,10 @@
     "platformSms": "Tahadhari za SMS za Jukwaa",
     "networkOverview": "Muhtasari",
     "networkHealth": "Afya ya Mtandao",
-    "platformSubscription": "Usajili"
+    "platformSubscription": "Usajili",
+    "subscriptionsOverview": "Usajili",
+    "subscriptionPayments": "Malipo ya Usajili",
+    "subscriptionPlans": "Mipango ya Usajili",
+    "subscriptionRevenue": "Mapato ya Usajili"
   }
 }

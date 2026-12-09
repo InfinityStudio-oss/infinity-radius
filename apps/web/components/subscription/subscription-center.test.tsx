@@ -40,6 +40,9 @@ const TRIAL: PlatformSubscription = {
   current_period_start: null,
   current_period_end: null,
   days_remaining: 3,
+  last_payment_at: null,
+  scheduled_plan_label: null,
+  scheduled_plan_effective_at: null,
   pending_payment_id: null,
   payments_available: true,
 };

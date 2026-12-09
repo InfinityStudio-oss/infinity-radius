@@ -31,6 +31,10 @@ _SUBJECTS = {
         "Payment received: Infinity Billing subscription",
         "Malipo yamepokelewa: usajili wa Infinity Billing",
     ),
+    "subscription_updated": (
+        "Your Infinity Billing subscription has been updated",
+        "Usajili wako wa Infinity Billing umebadilishwa",
+    ),
 }
 
 _BODIES = {
@@ -53,6 +57,10 @@ _BODIES = {
     "payment_success": (
         "Payment of <strong>TZS {amount}</strong> received. Your <strong>{plan}</strong> subscription for <strong>{business}</strong> is active until <strong>{date}</strong>.<br/>Reference: {reference}",
         "Malipo ya <strong>TZS {amount}</strong> yamepokelewa. Usajili wako wa <strong>{plan}</strong> kwa <strong>{business}</strong> unatumika hadi <strong>{date}</strong>.<br/>Kumbukumbu: {reference}",
+    ),
+    "subscription_updated": (
+        "Your Infinity Billing subscription for <strong>{business}</strong> has been updated to <strong>{plan}</strong>. It is active until <strong>{date}</strong>.",
+        "Usajili wako wa Infinity Billing kwa <strong>{business}</strong> umebadilishwa kuwa <strong>{plan}</strong>. Unatumika hadi <strong>{date}</strong>.",
     ),
 }
 

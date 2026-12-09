@@ -167,7 +167,15 @@ export const ADMIN_NAV: NavSection[] = [
     items: [
       { key: "dashboard", href: "/super-admin", icon: <LayoutDashboard />, exact: true },
       { key: "tenants", href: "/super-admin/tenants", icon: <Building2 /> },
-      { key: "tenantPlans", href: "/super-admin/tenant-plans", icon: <Layers /> },
+    ],
+  },
+  {
+    key: "platformSubscriptions",
+    items: [
+      { key: "subscriptionsOverview", href: "/super-admin/subscriptions", icon: <Crown />, exact: true },
+      { key: "subscriptionPayments", href: "/super-admin/subscriptions/payments", icon: <Receipt /> },
+      { key: "subscriptionPlans", href: "/super-admin/subscriptions/plans", icon: <Layers /> },
+      { key: "subscriptionRevenue", href: "/super-admin/reports/subscription-revenue", icon: <BarChart3 /> },
     ],
   },
   {
