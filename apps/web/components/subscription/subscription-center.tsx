@@ -527,7 +527,11 @@ function ResultDialog({
         {icon}
         <p className="text-on-surface text-base font-semibold">{t(`result.${state}.title`)}</p>
         <p className="text-on-surface-variant text-sm">
-          {t(`result.${state}.body`, { date: formatSubscriptionDate(payment.period_end, locale) })}
+          {state === "failed" && payment.failure_kind === "not_sent"
+            ? t("result.failed.notSent")
+            : t(`result.${state}.body`, {
+                date: formatSubscriptionDate(payment.period_end, locale),
+              })}
         </p>
         {state === "success" ? (
           <Link

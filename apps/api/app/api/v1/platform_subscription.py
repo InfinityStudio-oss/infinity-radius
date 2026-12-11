@@ -95,6 +95,7 @@ def _plan(v: PlanView) -> PlatformPlanRead:
 def _payment(
     payment: PlatformSubscriptionPayment, tx: Transaction, *, created: bool = True
 ) -> PlatformPaymentRead:
+    state = payment_state(tx.status, payment.applied_at is not None).value
     return PlatformPaymentRead(
         id=payment.id,
         plan_code=payment.plan_code,
@@ -102,7 +103,7 @@ def _payment(
         duration_months=payment.duration_months,
         amount_tzs=Decimal(payment.amount_tzs),
         currency=payment.currency,
-        state=payment_state(tx.status, payment.applied_at is not None).value,
+        state=state,
         transaction_status=tx.status,
         phone_masked=_mask_phone(tx.payer_phone),
         provider_reference=tx.provider_reference,
@@ -112,6 +113,7 @@ def _payment(
         period_start=payment.period_start,
         period_end=payment.period_end,
         created=created,
+        failure_kind="not_sent" if state == "failed" and tx.stk_requested_at is None else None,
     )
 
 

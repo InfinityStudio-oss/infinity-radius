@@ -101,6 +101,39 @@ _PAYMENT_STATUS_TO_COLLECTION_STATUS: dict[str, CollectionStatus] = {
 # is already terminal and takes precedence unconditionally.
 _NON_TERMINAL_MAPPED_TARGETS = frozenset({CollectionStatus.PENDING, CollectionStatus.INPROGRESS})
 
+_FAILURE_REASON_MAX = 300
+
+
+def describe_selcom_error(step: str, exc: Exception) -> str:
+    """A short, human-readable failure reason for the transaction row:
+    our step, Selcom's HTTP status and Selcom's own message (e.g. "Order
+    creation failed: HTTP 403 - Authentication failed. Source IP not
+    whitelisted"). str(exc) alone is only "Selcom Collection returned 403";
+    the useful part is in the response body. Selcom's error responses
+    never contain our credentials."""
+    parts = [f"{step} failed:"]
+    status_code = getattr(exc, "status_code", None)
+    if status_code is not None:
+        parts.append(f"HTTP {status_code}")
+    raw = getattr(exc, "raw_response", None)
+    detail: object = None
+    if isinstance(raw, dict):
+        detail = raw.get("message") or raw.get("result") or raw.get("resultcode")
+    elif isinstance(raw, str) and raw.strip():
+        detail = raw.strip()
+    if detail is None and status_code is None:
+        detail = str(exc)
+    if detail:
+        if status_code is not None:
+            parts.append("-")
+        parts.append(" ".join(str(detail).split()))
+    return " ".join(parts)[:_FAILURE_REASON_MAX]
+
+
+def _status_code_text(exc: Exception) -> str | None:
+    status_code = getattr(exc, "status_code", None)
+    return None if status_code is None else str(status_code)
+
 
 class SelcomPaymentFlowMismatchError(Exception):
     """A transaction was about to be finalized by a flow that doesn't own
@@ -214,13 +247,24 @@ class SelcomPaymentProvider:
             metadata=metadata or None,
         )
 
-    async def fail(self, transaction: Transaction, *, reason: str, actor_id: UUID | None) -> None:
+    async def fail(
+        self,
+        transaction: Transaction,
+        *,
+        reason: str,
+        actor_id: UUID | None,
+        provider_resultcode: str | None = None,
+    ) -> None:
+        """Records the reason on the row as well as in the audit log, so
+        Super Admin's payment detail shows why it failed."""
         await self.transition(
             transaction,
             to_status=CollectionStatus.FAILED,
             actor_id=actor_id,
             reason=reason,
             failed_at=datetime.now(UTC),
+            provider_message=reason[:_FAILURE_REASON_MAX],
+            provider_resultcode=provider_resultcode,
         )
 
     # -------------------------------------------------------- initiation
@@ -288,7 +332,12 @@ class SelcomPaymentProvider:
                 # response never contains our secrets.
                 provider_response=getattr(exc, "raw_response", None),
             )
-            await self.fail(transaction, reason=f"Order creation failed: {exc}", actor_id=actor_id)
+            await self.fail(
+                transaction,
+                reason=describe_selcom_error("Order creation", exc),
+                actor_id=actor_id,
+                provider_resultcode=_status_code_text(exc),
+            )
             return transaction
 
         transid = f"txn-{uuid4().hex}"
@@ -304,7 +353,12 @@ class SelcomPaymentProvider:
                 status_code=getattr(exc, "status_code", None),
                 provider_response=getattr(exc, "raw_response", None),
             )
-            await self.fail(transaction, reason=f"STK request failed: {exc}", actor_id=actor_id)
+            await self.fail(
+                transaction,
+                reason=describe_selcom_error("STK request", exc),
+                actor_id=actor_id,
+                provider_resultcode=_status_code_text(exc),
+            )
             return transaction
 
         await self.transition(

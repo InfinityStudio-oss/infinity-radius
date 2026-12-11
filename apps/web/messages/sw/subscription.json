@@ -69,7 +69,8 @@
     },
     "failed": {
       "title": "Malipo Yameshindikana",
-      "body": "Malipo hayakufanikiwa. Hujakatwa pesa kwa jaribio hili."
+      "body": "Malipo hayakufanikiwa. Hujakatwa pesa kwa jaribio hili.",
+      "notSent": "Huduma ya malipo haikuweza kuanzisha malipo haya, kwa hiyo hakuna ombi lililotumwa kwenye simu yako na hujakatwa pesa. Tafadhali jaribu tena baada ya dakika chache."
     },
     "cancelled": {
       "title": "Malipo yameghairiwa",

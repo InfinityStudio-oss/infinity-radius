@@ -20,6 +20,7 @@ from app.core.config import get_settings
 from app.core.enums import CollectionStatus
 from app.db.session import AsyncSessionLocal
 from app.integrations.selcom_collection.client import SelcomCollectionClient
+from app.integrations.selcom_collection.errors import SelcomCollectionAPIError
 from app.integrations.selcom_collection.schemas import (
     CreateOrderData,
     CreateOrderMinimalResponse,
@@ -594,6 +595,59 @@ def test_failed_cancelled_or_unknown_payments_never_activate(
         # A new attempt is allowed after a terminal failure.
         if expected != "review":
             assert _pay(owner).json()["data"]["id"] != payment["id"]
+
+
+def test_provider_refusal_records_the_reason_and_tells_the_tenant_no_prompt_was_sent(
+    selcom: SelcomFake, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def refused(self: SelcomCollectionClient, **kw: Any) -> Any:
+        raise SelcomCollectionAPIError(
+            "Selcom Collection returned 403",
+            status_code=403,
+            raw_response={
+                "resultcode": "403",
+                "result": "FAIL",
+                "message": "Authentication failed. Source IP not whitelisted",
+            },
+        )
+
+    monkeypatch.setattr(SelcomCollectionClient, "create_order_minimal", refused)
+    with SeededContext() as ctx:
+        tenant_id, owner = _tenant(ctx)
+        _subscription(ctx, tenant_id, trial_ends_in=timedelta(days=3))
+        data = _pay(owner).json()["data"]
+        assert data["state"] == "failed"
+        assert data["failure_kind"] == "not_sent"
+        assert selcom.pushes == []
+        row = _sql(
+            ctx,
+            "SELECT status, provider_resultcode, provider_message FROM public.transactions "
+            "WHERE tenant_id = %s",
+            (tenant_id,),
+        )
+        assert row == [
+            (
+                "FAILED",
+                "403",
+                "Order creation failed: HTTP 403 - "
+                "Authentication failed. Source IP not whitelisted",
+            )
+        ]
+        # The tenant API never carries the provider's raw text.
+        assert "whitelisted" not in str(data)
+
+
+def test_failure_after_the_prompt_was_sent_is_not_reported_as_not_sent(
+    selcom: SelcomFake,
+) -> None:
+    with SeededContext() as ctx:
+        tenant_id, owner = _tenant(ctx)
+        _subscription(ctx, tenant_id, trial_ends_in=timedelta(days=3))
+        payment = _pay(owner).json()["data"]
+        selcom.status = "REJECTED"
+        asyncio.run(_reconcile(_tx_of(ctx, payment["id"])))
+        polled = client.get(f"{BASE}/payments/{payment['id']}", headers=auth_header(user_id=owner))
+        assert polled.json()["data"]["failure_kind"] is None
 
 
 def test_amount_mismatch_is_ambiguous_and_never_activates(selcom: SelcomFake) -> None:

@@ -71,6 +71,8 @@ export interface PlatformPayment {
   period_start: string | null;
   period_end: string | null;
   created: boolean;
+  /** "not_sent": the provider refused to start the payment; no prompt reached the phone. */
+  failure_kind?: "not_sent" | null;
 }
 
 /** Whole shillings with thousands separators, e.g. "81,000". */

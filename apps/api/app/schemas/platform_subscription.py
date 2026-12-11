@@ -70,6 +70,9 @@ class PlatformPaymentRead(BaseModel):
     period_start: datetime | None
     period_end: datetime | None
     created: bool = True
+    # "not_sent": failed before any payment prompt reached the phone (the
+    # provider refused to start it), so nothing could have been charged.
+    failure_kind: str | None = None
 
 
 class PlatformAdminOverview(BaseModel):

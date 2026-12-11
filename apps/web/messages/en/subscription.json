@@ -69,7 +69,8 @@
     },
     "failed": {
       "title": "Payment Failed",
-      "body": "The payment did not go through. You have not been charged for this attempt."
+      "body": "The payment did not go through. You have not been charged for this attempt.",
+      "notSent": "The payment service could not start this payment, so no prompt was sent to your phone and you have not been charged. Please try again in a few minutes."
     },
     "cancelled": {
       "title": "Payment cancelled",
