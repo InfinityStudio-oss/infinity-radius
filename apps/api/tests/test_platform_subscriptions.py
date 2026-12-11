@@ -637,6 +637,57 @@ def test_provider_refusal_records_the_reason_and_tells_the_tenant_no_prompt_was_
         assert "whitelisted" not in str(data)
 
 
+@pytest.mark.parametrize(
+    ("resultcode", "expected_state", "expected_status"),
+    [
+        ("403", "failed", "FAILED"),
+        ("998", "failed", "FAILED"),
+        ("999", "pending", "STK_SENT"),
+        ("927", "pending", "STK_SENT"),
+        ("000", "pending", "STK_SENT"),
+    ],
+)
+def test_a_refused_wallet_push_is_failed_at_once_and_unclear_codes_keep_waiting(
+    selcom: SelcomFake,
+    monkeypatch: pytest.MonkeyPatch,
+    resultcode: str,
+    expected_state: str,
+    expected_status: str,
+) -> None:
+    async def push(self: SelcomCollectionClient, **kw: Any) -> WalletPaymentResponse:
+        selcom.pushes.append(kw)
+        return WalletPaymentResponse(
+            reference=str(kw["order_id"]),
+            resultcode=resultcode,
+            result="FAIL",
+            message="Push request not delivered",
+        )
+
+    monkeypatch.setattr(SelcomCollectionClient, "wallet_payment", push)
+    with SeededContext() as ctx:
+        tenant_id, owner = _tenant(ctx)
+        _subscription(ctx, tenant_id, trial_ends_in=timedelta(days=3))
+        data = _pay(owner).json()["data"]
+        assert data["state"] == expected_state
+        row = _sql(
+            ctx,
+            "SELECT status, provider_resultcode, provider_message, stk_requested_at "
+            "FROM public.transactions WHERE tenant_id = %s",
+            (tenant_id,),
+        )[0]
+        assert row[0] == expected_status and row[1] == resultcode
+        if expected_state == "failed":
+            assert data["failure_kind"] == "not_sent"
+            assert row[2] == (
+                f"STK request refused: resultcode {resultcode} - FAIL Push request not delivered"
+            )
+            assert row[3] is None
+            # A new attempt is allowed straight away.
+            assert _pay(owner, plan="ANNUAL").status_code == 200
+        else:
+            assert data["failure_kind"] is None and row[3] is not None
+
+
 def test_failure_after_the_prompt_was_sent_is_not_reported_as_not_sent(
     selcom: SelcomFake,
 ) -> None:

@@ -130,6 +130,23 @@ def describe_selcom_error(step: str, exc: Exception) -> str:
     return " ".join(parts)[:_FAILURE_REASON_MAX]
 
 
+# Selcom resultcodes, the same convention as the Disbursement side
+# (docs/architecture.md, selcom_business interpret_resultcode): 000 success,
+# 111/927 in progress, 999 ambiguous, anything else a failure. For the
+# wallet push, "accepted" and "ambiguous" both keep waiting (the signed
+# order-status query settles it); only a definite refusal finalizes FAILED,
+# because FAILED is terminal and would ignore a later COMPLETED.
+_WALLET_PUSH_ACCEPTED_CODES = frozenset({"000", "111", "927"})
+_WALLET_PUSH_AMBIGUOUS_CODES = frozenset({"999"})
+
+
+def wallet_push_refused(resultcode: str | None) -> bool:
+    code = (resultcode or "").strip()
+    if not code:
+        return False
+    return code not in _WALLET_PUSH_ACCEPTED_CODES | _WALLET_PUSH_AMBIGUOUS_CODES
+
+
 def _status_code_text(exc: Exception) -> str | None:
     status_code = getattr(exc, "status_code", None)
     return None if status_code is None else str(status_code)
@@ -359,6 +376,31 @@ class SelcomPaymentProvider:
                 actor_id=actor_id,
                 provider_resultcode=_status_code_text(exc),
             )
+            return transaction
+
+        if wallet_push_refused(wallet_response.resultcode):
+            # HTTP 200, but Selcom says it did not send the prompt.
+            detail = " ".join(
+                part
+                for part in (wallet_response.result, wallet_response.message)
+                if part and part.strip()
+            )
+            reason = f"STK request refused: resultcode {wallet_response.resultcode}"
+            if detail:
+                reason = f"{reason} - {' '.join(detail.split())}"
+            self._logger.warning(
+                f"{self._flow.log_namespace}.wallet_payment_refused",
+                transaction_id=str(transaction.id),
+                resultcode=wallet_response.resultcode,
+                provider_message=wallet_response.message,
+            )
+            await self.fail(
+                transaction,
+                reason=reason,
+                actor_id=actor_id,
+                provider_resultcode=wallet_response.resultcode,
+            )
+            await self.repo.update(transaction, collection_transid=transid)
             return transaction
 
         await self.transition(
